@@ -1,0 +1,24 @@
+[project]
+name = "factory-backend"
+version = "0.1.0"
+description = "Factory info management backend"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.115.0",
+    "uvicorn[standard]==0.30.6",
+    "pydantic[email]==2.9.2",
+    "pydantic-settings==2.5.2",
+    "sqlalchemy==2.0.35",
+    "psycopg[binary]==3.2.3",
+    "alembic==1.13.3",
+    "passlib[bcrypt]==1.7.4",
+    "bcrypt==4.0.1",
+    "python-jose[cryptography]==3.3.0",
+    "python-multipart==0.0.12",
+    "redis==5.1.0",
+    "cryptography==43.0.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]

@@ -1,0 +1,36 @@
+import type { ReactNode } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { useAuthStore } from "@/features/auth/store";
+import { AppShell } from "@/components/layout/AppShell";
+import { DashboardPage } from "@/features/dashboard/DashboardPage";
+import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const token = useAuthStore((s) => s.token);
+  if (!token) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/"
+        element={
+          <RequireAuth>
+            <AppShell />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="layouts" element={<PlaceholderPage title="Layouts" />} />
+        <Route path="machines" element={<PlaceholderPage title="Machines" />} />
+        <Route path="settings" element={<PlaceholderPage title="Settings" />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
