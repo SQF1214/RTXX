@@ -1,6 +1,6 @@
 # Factory Info Management System
 
-工厂信息管理系统：可视化 2D layout 编辑 / drill-down 查看，KPI 实时监控。
+工厂信息管理系统：KPI 实时监控与生产信息管理。
 
 ## 技术栈
 见 [`.github/copilot-instructions.md`](.github/copilot-instructions.md) Rule 2。

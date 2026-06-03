@@ -25,7 +25,6 @@
 
 **前端**
 - React 18 + TypeScript + Vite
-- 画布：Konva.js + react-konva
 - UI：shadcn/ui + Tailwind CSS
 - 状态：Zustand（本地/画布/UI），TanStack Query（服务端数据）
 - 图表：ECharts（echarts-for-react）
@@ -34,7 +33,7 @@
 **后端**
 - Python 3.12 + FastAPI + Uvicorn
 - SQLAlchemy 2.0 + Alembic
-- PostgreSQL 16（layout 数据使用 JSONB）
+- PostgreSQL 16
 - Redis 7（缓存 / Pub-Sub）
 - 鉴权：JWT (RS256)
 
@@ -72,18 +71,10 @@ frontend/src/
 
 ---
 
-## Rule 4 — Layout JSON Schema 单一来源
-
-画布节点数据结构定义在 `frontend/src/features/layout-editor/types.ts`，
-后端 `backend/app/schemas/layout.py` 使用 Pydantic 镜像同一 schema。
-任何字段变更必须同时更新前后端并 bump `version` 字段。
-
----
-
 ## Rule 5 — 安全基线
 
 - JWT 使用 RS256，私钥仅后端持有，通过 env 或挂载文件注入；公钥可下发
-- 所有对 `layouts` 等业务实体的写操作必须校验用户对 `scope` 的权限
+- 所有业务实体的写操作必须校验用户对目标范围的权限
 - 所有 list 接口默认分页，`limit` 上限 100
 - WebSocket 连接必须携带并校验 JWT
 - 前端错误提示不暴露后端堆栈/内部信息；详细错误仅服务端结构化日志记录
@@ -111,3 +102,11 @@ docker compose up --build -d
 ```
 
 无需再次询问用户。仅当变更可能影响数据（如删除 volume、数据库 reset）时才需确认。
+
+---
+
+## Rule 8 — PRD 与需求同步维护
+
+- Master Data 与 Dashboard 的需求、字段、校验、API、用户流程或限制发生变化时，必须同步更新 `docs/master-data-prd.md`。
+- PRD 应精确描述当前已实现现状；已确认但未实现的需求必须单独标注为 planned / not implemented。
+- 后续实现需求前，先对照 PRD 明确变更范围；实现完成后再校准 PRD。
