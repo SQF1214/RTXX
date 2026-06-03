@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+import asyncio
+import logging
+import random
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.db.session import SessionLocal
+from app.models.simulator import KpiDataPoint, KpiDefinition
+
+logger = logging.getLogger(__name__)
+
+MAX_BATCH_POINTS = 10_000
+
+
+def _random_walk_series(min_val: float, max_val: float, count: int) -> list[float]:
+    """Generate a random walk series clamped to [min_val, max_val]. Step = 2% of range."""
+    step = (max_val - min_val) * 0.02
+    value = random.uniform(min_val, max_val)
+    result: list[float] = []
+    for _ in range(count):
+        value += random.uniform(-step, step)
+        value = max(min_val, min(max_val, value))
+        result.append(round(value, 4))
+    return result
+
+
+def generate_history(db: Session, kpi_def: KpiDefinition) -> int:
+    """Delete existing data points and generate a fresh historical batch. Returns count inserted."""
+    db.execute(delete(KpiDataPoint).where(KpiDataPoint.kpi_definition_id == kpi_def.id))
+
+    start = kpi_def.history_start
+    end = kpi_def.history_end
+    freq = kpi_def.frequency_seconds
+
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
+
+    total_seconds = int((end - start).total_seconds())
+    count = min(total_seconds // freq + 1, MAX_BATCH_POINTS)
+
+    if count <= 0:
+        db.commit()
+        return 0
+
+    values = _random_walk_series(kpi_def.min_value, kpi_def.max_value, count)
+    points: list[KpiDataPoint] = []
+    for i, val in enumerate(values):
+        ts = start + timedelta(seconds=i * freq)
+        if ts > end:
+            break
+        points.append(
+            KpiDataPoint(kpi_definition_id=kpi_def.id, timestamp=ts, value=val)
+        )
+
+    db.add_all(points)
+    db.commit()
+    return len(points)
+
+
+def get_last_value(db: Session, kpi_def_id: int) -> float | None:
+    row = db.execute(
+        select(KpiDataPoint.value)
+        .where(KpiDataPoint.kpi_definition_id == kpi_def_id)
+        .order_by(KpiDataPoint.timestamp.desc())
+        .limit(1)
+    ).first()
+    return row[0] if row else None
+
+
+# ── Live task manager ────────────────────────────────────────────────────────
+
+
+class SimulatorTaskManager:
+    def __init__(self) -> None:
+        self._tasks: dict[int, asyncio.Task[Any]] = {}
+
+    async def _run_kpi(self, kpi_id: int, frequency_seconds: int) -> None:
+        logger.info("Live simulation started for KPI %d", kpi_id)
+        while True:
+            await asyncio.sleep(frequency_seconds)
+            try:
+                with SessionLocal() as db:
+                    kpi_def = db.get(KpiDefinition, kpi_id)
+                    if kpi_def is None or not kpi_def.is_live:
+                        logger.info("Live simulation stopping for KPI %d (is_live=False or deleted)", kpi_id)
+                        break
+                    step = (kpi_def.max_value - kpi_def.min_value) * 0.02
+                    last = get_last_value(db, kpi_id)
+                    if last is None:
+                        value = random.uniform(kpi_def.min_value, kpi_def.max_value)
+                    else:
+                        value = last + random.uniform(-step, step)
+                        value = max(kpi_def.min_value, min(kpi_def.max_value, value))
+                    value = round(value, 4)
+                    db.add(
+                        KpiDataPoint(
+                            kpi_definition_id=kpi_id,
+                            timestamp=datetime.now(tz=timezone.utc),
+                            value=value,
+                        )
+                    )
+                    db.commit()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("Error in live simulation for KPI %d", kpi_id)
+
+    def start(self, kpi_id: int, frequency_seconds: int) -> None:
+        existing = self._tasks.get(kpi_id)
+        if existing and not existing.done():
+            return
+        self._tasks[kpi_id] = asyncio.create_task(self._run_kpi(kpi_id, frequency_seconds))
+
+    def stop(self, kpi_id: int) -> None:
+        task = self._tasks.pop(kpi_id, None)
+        if task and not task.done():
+            task.cancel()
+
+    async def resume_all(self) -> None:
+        """Called at app startup to resume all KPIs that were live before restart."""
+        with SessionLocal() as db:
+            live_kpis = db.execute(
+                select(KpiDefinition).where(KpiDefinition.is_live.is_(True))
+            ).scalars().all()
+        for kpi in live_kpis:
+            self.start(kpi.id, kpi.frequency_seconds)
+        if live_kpis:
+            logger.info("Resumed %d live KPI simulation(s) on startup", len(live_kpis))
+
+    async def stop_all(self) -> None:
+        for kpi_id in list(self._tasks.keys()):
+            self.stop(kpi_id)
+
+
+task_manager = SimulatorTaskManager()

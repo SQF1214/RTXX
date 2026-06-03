@@ -5,6 +5,7 @@ import { useAuthStore } from "@/features/auth/store";
 import { AppShell } from "@/components/layout/AppShell";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { MasterDataPage } from "@/features/master-data/MasterDataPage";
+import { SimulatorPage } from "@/features/simulator/SimulatorPage";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -28,6 +29,7 @@ export default function App() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="master-data" element={<MasterDataPage />} />
+        <Route path="simulator" element={<SimulatorPage />} />
         <Route path="machines" element={<PlaceholderPage title="Machines" />} />
         <Route path="settings" element={<PlaceholderPage title="Settings" />} />
       </Route>

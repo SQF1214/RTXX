@@ -184,10 +184,16 @@ Dashboard currently consumes Master Data and provides hierarchy navigation.
 ### 8.3 HPT View
 
 - Opens after selecting an HPT from MU View.
-- Shows Machine IDs under the selected HPT as horizontal bands.
+- Shows Machine IDs under the selected HPT as clickable horizontal bands.
 - Provides a back action to MU View.
 
-### 8.4 Dashboard Current Limitations
+### 8.4 Machine View
+
+- Opens after selecting a Machine ID from HPT View.
+- Provides a back action to HPT View.
+- Current implementation renders an intentionally blank dashboard canvas area for the selected machine.
+
+### 8.5 Dashboard Current Limitations
 
 - Dashboard does not yet show production KPIs.
 - Dashboard does not yet use charts or ECharts.

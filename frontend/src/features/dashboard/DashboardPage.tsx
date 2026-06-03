@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { fetchMasterData, HptItem, MachineItem, ManufacturingUnitItem, PlantItem } from "@/features/master-data/api";
 
-type DashboardView = "plant" | "mu" | "hpt";
+type DashboardView = "plant" | "mu" | "hpt" | "machine";
 
 export function DashboardPage() {
   const [plantId, setPlantId] = useState<number | null>(null);
   const [selectedMuId, setSelectedMuId] = useState<number | null>(null);
   const [selectedHptId, setSelectedHptId] = useState<number | null>(null);
+  const [selectedMachineId, setSelectedMachineId] = useState<number | null>(null);
   const [view, setView] = useState<DashboardView>("plant");
   const query = useQuery({ queryKey: ["master-data", "dashboard"], queryFn: () => fetchMasterData("") });
   const plants = query.data?.items ?? [];
@@ -25,23 +26,35 @@ export function DashboardPage() {
     [plant, selectedMuId]
   );
   const selectedHpt = useMemo(() => selectedMu?.hpts.find((item) => item.id === selectedHptId) ?? null, [selectedHptId, selectedMu]);
+  const selectedMachine = useMemo(
+    () => selectedHpt?.machines.find((item) => item.id === selectedMachineId) ?? null,
+    [selectedHpt, selectedMachineId]
+  );
 
   function selectPlant(nextPlantId: number) {
     setPlantId(nextPlantId);
     setSelectedMuId(null);
     setSelectedHptId(null);
+    setSelectedMachineId(null);
     setView("plant");
   }
 
   function openMu(mu: ManufacturingUnitItem) {
     setSelectedMuId(mu.id);
     setSelectedHptId(null);
+    setSelectedMachineId(null);
     setView("mu");
   }
 
   function openHpt(hpt: HptItem) {
     setSelectedHptId(hpt.id);
+    setSelectedMachineId(null);
     setView("hpt");
+  }
+
+  function openMachine(machine: MachineItem) {
+    setSelectedMachineId(machine.id);
+    setView("machine");
   }
 
   return (
@@ -60,7 +73,22 @@ export function DashboardPage() {
         ) : null}
         {plant && view === "mu" ? <MuView plant={plant} selectedMu={selectedMu} onBack={() => setView("plant")} onOpenHpt={openHpt} /> : null}
         {plant && view === "hpt" ? (
-          <HptView plant={plant} selectedMu={selectedMu} selectedHpt={selectedHpt} onBack={() => setView("mu")} />
+          <HptView
+            plant={plant}
+            selectedMu={selectedMu}
+            selectedHpt={selectedHpt}
+            onBack={() => setView("mu")}
+            onOpenMachine={openMachine}
+          />
+        ) : null}
+        {plant && view === "machine" ? (
+          <MachineView
+            plant={plant}
+            selectedMu={selectedMu}
+            selectedHpt={selectedHpt}
+            selectedMachine={selectedMachine}
+            onBack={() => setView("hpt")}
+          />
         ) : null}
       </main>
     </div>
@@ -169,11 +197,13 @@ function HptView({
   selectedMu,
   selectedHpt,
   onBack,
+  onOpenMachine,
 }: {
   plant: PlantItem;
   selectedMu: ManufacturingUnitItem | null;
   selectedHpt: HptItem | null;
   onBack: () => void;
+  onOpenMachine: (machine: MachineItem) => void;
 }) {
   if (!selectedMu || !selectedHpt) return <EmptyState text="Select an HPT from MU View." />;
   const machines = selectedHpt.machines;
@@ -187,10 +217,39 @@ function HptView({
       {machines.length > 0 ? (
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           {machines.map((machine) => (
-            <MachineBand key={machine.id} machine={machine} />
+            <MachineBand key={machine.id} machine={machine} onClick={() => onOpenMachine(machine)} />
           ))}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function MachineView({
+  plant,
+  selectedMu,
+  selectedHpt,
+  selectedMachine,
+  onBack,
+}: {
+  plant: PlantItem;
+  selectedMu: ManufacturingUnitItem | null;
+  selectedHpt: HptItem | null;
+  selectedMachine: MachineItem | null;
+  onBack: () => void;
+}) {
+  if (!selectedMu || !selectedHpt || !selectedMachine) return <EmptyState text="Select a machine from HPT View." />;
+
+  return (
+    <div className="flex h-full min-h-[520px] flex-col gap-4">
+      <ViewTitle
+        icon={<MonitorCog className="h-4 w-4" />}
+        title={selectedMachine.machine_id}
+        subtitle={`${plant.name} / ${selectedMu.name} / ${selectedHpt.name} / Machine View`}
+      >
+        <BackButton label="HPT View" onClick={onBack} />
+      </ViewTitle>
+      <div className="flex min-h-0 flex-1 rounded-md border border-dashed bg-background" />
     </div>
   );
 }
@@ -244,15 +303,24 @@ function AreaColumn({ title, code, icon, onClick }: { title: string; code: strin
   );
 }
 
-function MachineBand({ machine }: { machine: MachineItem }) {
+function MachineBand({ machine, onClick }: { machine: MachineItem; onClick: () => void }) {
   return (
-    <div className="flex min-h-28 flex-1 rounded-md border bg-background">
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "group flex min-h-28 flex-1 rounded-md border bg-background text-left transition-colors hover:border-slate-400 hover:bg-slate-50",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      )}
+    >
       <div className="flex w-56 shrink-0 items-center gap-2 border-r px-4 text-sm font-semibold">
         <MonitorCog className="h-4 w-4 text-muted-foreground" />
         <span className="truncate">{machine.machine_id}</span>
       </div>
-      <div className="flex-1" />
-    </div>
+      <div className="flex flex-1 items-center justify-end px-4">
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      </div>
+    </button>
   );
 }
 

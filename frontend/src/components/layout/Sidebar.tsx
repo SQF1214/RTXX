@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom";
-import { Database, LayoutDashboard, Settings, Cpu } from "lucide-react";
+import { Activity, Database, LayoutDashboard, Settings, Cpu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/master-data", label: "Master Data", icon: Database },
+  { to: "/simulator", label: "Simulator", icon: Activity },
   { to: "/machines", label: "Machines", icon: Cpu },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
