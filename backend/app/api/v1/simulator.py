@@ -84,8 +84,17 @@ def update_kpi(
     kpi = _require_kpi(db, kpi_id)
     for field, value in payload.model_dump(exclude_none=True).items():
         setattr(kpi, field, value)
+    if kpi.min_value >= kpi.max_value:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="min_value must be less than max_value")
+    if kpi.history_start >= kpi.history_end:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="history_start must be before history_end")
+    if kpi.frequency_seconds < 60:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="frequency must be at least 1 minute")
     db.commit()
     db.refresh(kpi)
+    if kpi.is_live:
+        task_manager.stop(kpi_id)
+        task_manager.start(kpi_id, kpi.frequency_seconds)
     return _kpi_out(db, kpi)
 
 

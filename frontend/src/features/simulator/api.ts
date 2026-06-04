@@ -1,5 +1,7 @@
 import { apiFetch } from "@/lib/api";
 
+export type KpiPattern = "random_walk" | "pure_random";
+
 export interface KpiDefinition {
   id: number;
   machine_id: number;
@@ -10,6 +12,7 @@ export interface KpiDefinition {
   history_start: string;
   history_end: string;
   frequency_seconds: number;
+  pattern: KpiPattern;
   is_live: boolean;
   data_point_count: number;
   created_at: string;
@@ -38,6 +41,7 @@ export interface KpiDefinitionCreate {
   history_start: string;
   history_end: string;
   frequency_seconds: number;
+  pattern: KpiPattern;
 }
 
 export interface KpiDefinitionUpdate {
@@ -48,6 +52,7 @@ export interface KpiDefinitionUpdate {
   history_start?: string;
   history_end?: string;
   frequency_seconds?: number;
+  pattern?: KpiPattern;
 }
 
 export function listKpis(machine_id?: number): Promise<KpiDefinition[]> {

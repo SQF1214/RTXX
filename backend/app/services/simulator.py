@@ -29,6 +29,11 @@ def _random_walk_series(min_val: float, max_val: float, count: int) -> list[floa
     return result
 
 
+def _pure_random_series(min_val: float, max_val: float, count: int) -> list[float]:
+    """Generate independently uniform-random values within [min_val, max_val]."""
+    return [round(random.uniform(min_val, max_val), 4) for _ in range(count)]
+
+
 def generate_history(db: Session, kpi_def: KpiDefinition) -> int:
     """Delete existing data points and generate a fresh historical batch. Returns count inserted."""
     db.execute(delete(KpiDataPoint).where(KpiDataPoint.kpi_definition_id == kpi_def.id))
@@ -49,7 +54,11 @@ def generate_history(db: Session, kpi_def: KpiDefinition) -> int:
         db.commit()
         return 0
 
-    values = _random_walk_series(kpi_def.min_value, kpi_def.max_value, count)
+    values = (
+        _pure_random_series(kpi_def.min_value, kpi_def.max_value, count)
+        if getattr(kpi_def, "pattern", "random_walk") == "pure_random"
+        else _random_walk_series(kpi_def.min_value, kpi_def.max_value, count)
+    )
     points: list[KpiDataPoint] = []
     for i, val in enumerate(values):
         ts = start + timedelta(seconds=i * freq)
@@ -93,7 +102,9 @@ class SimulatorTaskManager:
                         break
                     step = (kpi_def.max_value - kpi_def.min_value) * 0.02
                     last = get_last_value(db, kpi_id)
-                    if last is None:
+                    if getattr(kpi_def, "pattern", "random_walk") == "pure_random":
+                        value = random.uniform(kpi_def.min_value, kpi_def.max_value)
+                    elif last is None:
                         value = random.uniform(kpi_def.min_value, kpi_def.max_value)
                     else:
                         value = last + random.uniform(-step, step)

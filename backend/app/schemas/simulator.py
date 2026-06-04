@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, model_validator
+
+KpiPattern = Literal["random_walk", "pure_random"]
 
 
 class KpiDefinitionCreate(BaseModel):
@@ -14,6 +17,7 @@ class KpiDefinitionCreate(BaseModel):
     history_start: datetime
     history_end: datetime
     frequency_seconds: int
+    pattern: KpiPattern = "random_walk"
 
     @model_validator(mode="after")
     def validate_ranges(self) -> KpiDefinitionCreate:
@@ -25,8 +29,8 @@ class KpiDefinitionCreate(BaseModel):
             raise ValueError("min_value must be less than max_value")
         if self.history_start >= self.history_end:
             raise ValueError("history_start must be before history_end")
-        if self.frequency_seconds < 1:
-            raise ValueError("frequency_seconds must be >= 1")
+        if self.frequency_seconds < 60:
+            raise ValueError("frequency_seconds must be >= 60 (at least 1 minute)")
         return self
 
 
@@ -38,6 +42,7 @@ class KpiDefinitionUpdate(BaseModel):
     history_start: datetime | None = None
     history_end: datetime | None = None
     frequency_seconds: int | None = None
+    pattern: KpiPattern | None = None
 
 
 class KpiDefinitionOut(BaseModel):
@@ -50,6 +55,7 @@ class KpiDefinitionOut(BaseModel):
     history_start: datetime
     history_end: datetime
     frequency_seconds: int
+    pattern: str
     is_live: bool
     data_point_count: int = 0
     created_at: datetime

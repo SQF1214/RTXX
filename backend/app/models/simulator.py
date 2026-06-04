@@ -22,6 +22,7 @@ class KpiDefinition(Base):
     history_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     history_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     frequency_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    pattern: Mapped[str] = mapped_column(String(20), nullable=False, default="random_walk")
     is_live: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
