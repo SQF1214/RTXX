@@ -16,7 +16,7 @@ from app.schemas.simulator import (
     KpiDefinitionOut,
     KpiDefinitionUpdate,
 )
-from app.services.simulator import generate_history, task_manager
+from app.services.simulator import generate_history, generate_next_point, task_manager
 
 router = APIRouter()
 
@@ -133,7 +133,14 @@ def start_live(
     kpi.is_live = True
     db.commit()
     db.refresh(kpi)
-    task_manager.start(kpi_id, kpi.frequency_seconds)
+    try:
+        generate_next_point(db, kpi)
+        task_manager.start(kpi_id, kpi.frequency_seconds)
+    except RuntimeError as exc:
+        kpi.is_live = False
+        db.commit()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
+    db.refresh(kpi)
     return _kpi_out(db, kpi)
 
 

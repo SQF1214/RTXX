@@ -226,8 +226,25 @@ function KpiDetail({
     },
   });
 
-  const startMut = useMutation({ mutationFn: () => startLive(kpi.id), onSuccess: onChanged });
-  const stopMut = useMutation({ mutationFn: () => stopLive(kpi.id), onSuccess: onChanged });
+  const startMut = useMutation({
+    mutationFn: () => startLive(kpi.id),
+    onSuccess: (updated) => {
+      qc.setQueryData<KpiDefinition[]>(["simulator-kpis"], (items) =>
+        items?.map((item) => (item.id === updated.id ? updated : item))
+      );
+      qc.invalidateQueries({ queryKey: ["kpi-data", kpi.id] });
+      onChanged();
+    },
+  });
+  const stopMut = useMutation({
+    mutationFn: () => stopLive(kpi.id),
+    onSuccess: (updated) => {
+      qc.setQueryData<KpiDefinition[]>(["simulator-kpis"], (items) =>
+        items?.map((item) => (item.id === updated.id ? updated : item))
+      );
+      onChanged();
+    },
+  });
   const deleteMut = useMutation({ mutationFn: () => deleteKpi(kpi.id), onSuccess: onDeleted });
 
   const { data: dataResp } = useQuery({
@@ -293,6 +310,8 @@ function KpiDetail({
       </div>
 
       {generateMut.isError ? <p className="text-sm text-destructive">{(generateMut.error as Error).message}</p> : null}
+      {startMut.isError ? <p className="text-sm text-destructive">{(startMut.error as Error).message}</p> : null}
+      {stopMut.isError ? <p className="text-sm text-destructive">{(stopMut.error as Error).message}</p> : null}
 
       <div>
         <h3 className="mb-2 text-sm font-medium text-muted-foreground">

@@ -83,12 +83,36 @@ def get_last_value(db: Session, kpi_def_id: int) -> float | None:
     return row[0] if row else None
 
 
+def generate_next_point(db: Session, kpi_def: KpiDefinition) -> KpiDataPoint:
+    """Generate and persist one live KPI data point immediately."""
+    step = (kpi_def.max_value - kpi_def.min_value) * 0.02
+    last = get_last_value(db, kpi_def.id)
+    if getattr(kpi_def, "pattern", "random_walk") == "pure_random":
+        value = random.uniform(kpi_def.min_value, kpi_def.max_value)
+    elif last is None:
+        value = random.uniform(kpi_def.min_value, kpi_def.max_value)
+    else:
+        value = last + random.uniform(-step, step)
+        value = max(kpi_def.min_value, min(kpi_def.max_value, value))
+
+    point = KpiDataPoint(
+        kpi_definition_id=kpi_def.id,
+        timestamp=datetime.now(tz=timezone.utc),
+        value=round(value, 4),
+    )
+    db.add(point)
+    db.commit()
+    db.refresh(point)
+    return point
+
+
 # ── Live task manager ────────────────────────────────────────────────────────
 
 
 class SimulatorTaskManager:
     def __init__(self) -> None:
         self._tasks: dict[int, asyncio.Task[Any]] = {}
+        self._loop: asyncio.AbstractEventLoop | None = None
 
     async def _run_kpi(self, kpi_id: int, frequency_seconds: int) -> None:
         logger.info("Live simulation started for KPI %d", kpi_id)
@@ -100,42 +124,43 @@ class SimulatorTaskManager:
                     if kpi_def is None or not kpi_def.is_live:
                         logger.info("Live simulation stopping for KPI %d (is_live=False or deleted)", kpi_id)
                         break
-                    step = (kpi_def.max_value - kpi_def.min_value) * 0.02
-                    last = get_last_value(db, kpi_id)
-                    if getattr(kpi_def, "pattern", "random_walk") == "pure_random":
-                        value = random.uniform(kpi_def.min_value, kpi_def.max_value)
-                    elif last is None:
-                        value = random.uniform(kpi_def.min_value, kpi_def.max_value)
-                    else:
-                        value = last + random.uniform(-step, step)
-                        value = max(kpi_def.min_value, min(kpi_def.max_value, value))
-                    value = round(value, 4)
-                    db.add(
-                        KpiDataPoint(
-                            kpi_definition_id=kpi_id,
-                            timestamp=datetime.now(tz=timezone.utc),
-                            value=value,
-                        )
-                    )
-                    db.commit()
+                    generate_next_point(db, kpi_def)
             except asyncio.CancelledError:
                 raise
             except Exception:
                 logger.exception("Error in live simulation for KPI %d", kpi_id)
 
     def start(self, kpi_id: int, frequency_seconds: int) -> None:
-        existing = self._tasks.get(kpi_id)
-        if existing and not existing.done():
-            return
-        self._tasks[kpi_id] = asyncio.create_task(self._run_kpi(kpi_id, frequency_seconds))
+        def create_task() -> None:
+            existing = self._tasks.get(kpi_id)
+            if existing and not existing.done():
+                return
+            self._tasks[kpi_id] = asyncio.create_task(self._run_kpi(kpi_id, frequency_seconds))
+
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            if self._loop is None or not self._loop.is_running():
+                raise RuntimeError("Simulator event loop is not available") from None
+            self._loop.call_soon_threadsafe(create_task)
+        else:
+            create_task()
 
     def stop(self, kpi_id: int) -> None:
-        task = self._tasks.pop(kpi_id, None)
-        if task and not task.done():
-            task.cancel()
+        def cancel_task() -> None:
+            task = self._tasks.pop(kpi_id, None)
+            if task and not task.done():
+                task.cancel()
+
+        try:
+            cancel_task()
+        except RuntimeError:
+            if self._loop and self._loop.is_running():
+                self._loop.call_soon_threadsafe(cancel_task)
 
     async def resume_all(self) -> None:
         """Called at app startup to resume all KPIs that were live before restart."""
+        self._loop = asyncio.get_running_loop()
         with SessionLocal() as db:
             live_kpis = db.execute(
                 select(KpiDefinition).where(KpiDefinition.is_live.is_(True))
