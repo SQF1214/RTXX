@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { fetchMasterData } from "@/features/master-data/api";
+import { fetchMasterData, MachineItem } from "@/features/master-data/api";
 import {
   createKpi,
   deleteKpi,
@@ -68,6 +68,18 @@ function formatFrequency(seconds: number): string {
 
 function patternLabel(pattern: KpiPattern): string {
   return pattern === "pure_random" ? "Pure random" : "Random walk";
+}
+
+function findMachineDisplayName(plants: Awaited<ReturnType<typeof fetchMasterData>>["items"], machinePk: number): string {
+  for (const plant of plants) {
+    for (const mu of plant.manufacturing_units) {
+      for (const hpt of mu.hpts) {
+        const machine = hpt.machines.find((item: MachineItem) => item.id === machinePk);
+        if (machine) return machine.name || machine.machine_id;
+      }
+    }
+  }
+  return `Machine #${machinePk}`;
 }
 
 export function SimulatorPage() {
@@ -252,6 +264,11 @@ function KpiDetail({
     queryFn: () => getKpiData(kpi.id, 20),
     refetchInterval: kpi.is_live ? 5000 : false,
   });
+  const { data: masterData } = useQuery({
+    queryKey: ["master-data", "simulator-machine-label"],
+    queryFn: () => fetchMasterData(""),
+  });
+  const machineDisplayName = findMachineDisplayName(masterData?.items ?? [], kpi.machine_id);
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
@@ -259,7 +276,7 @@ function KpiDetail({
         <div>
           <h2 className="text-xl font-semibold">{kpi.name}</h2>
           <p className="text-sm text-muted-foreground">
-            Machine ID #{kpi.machine_id} · {kpi.unit}
+            {machineDisplayName} · {kpi.unit}
           </p>
         </div>
         <div className="flex gap-2">
@@ -471,7 +488,7 @@ function KpiForm({
             </div>
           </fieldset>
         ) : (
-          <div className="rounded-md border bg-slate-50 p-3 text-sm text-muted-foreground">Machine ID #{existing.machine_id}</div>
+          <ExistingMachineLabel machinePk={existing.machine_id} />
         )}
 
         <FormField label="KPI Name">
@@ -550,6 +567,16 @@ function FrequencyPicker({ seconds, onChange }: { seconds: number; onChange: (se
       </FormField>
     </div>
   );
+}
+
+function ExistingMachineLabel({ machinePk }: { machinePk: number }) {
+  const { data: masterData } = useQuery({
+    queryKey: ["master-data", "simulator-machine-label"],
+    queryFn: () => fetchMasterData(""),
+  });
+  const machineDisplayName = findMachineDisplayName(masterData?.items ?? [], machinePk);
+
+  return <div className="rounded-md border bg-slate-50 p-3 text-sm text-muted-foreground">{machineDisplayName}</div>;
 }
 
 function KvRow({ label, value }: { label: string; value: string }) {
