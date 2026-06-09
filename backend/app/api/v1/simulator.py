@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
-from app.models.master_data import Machine
+from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
 from app.models.simulator import KpiDataPoint, KpiDefinition
 from app.models.user import User
 from app.schemas.simulator import (
@@ -40,12 +40,29 @@ def _kpi_out(db: Session, kpi: KpiDefinition) -> KpiDefinitionOut:
 @router.get("/kpis", response_model=list[KpiDefinitionOut])
 def list_kpis(
     machine_id: int | None = Query(default=None),
+    owner_kind: str | None = Query(default=None, pattern="^(plant|mu|hpt|machine)$"),
+    owner_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> list[KpiDefinitionOut]:
     q = select(KpiDefinition).order_by(KpiDefinition.name)
     if machine_id is not None:
-        q = q.where(KpiDefinition.machine_id == machine_id)
+        q = q.where(KpiDefinition.owner_kind == "machine").where(KpiDefinition.machine_id == machine_id)
+    if owner_kind is not None or owner_id is not None:
+        if owner_kind is None or owner_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="owner_kind and owner_id must be provided together",
+            )
+        q = q.where(KpiDefinition.owner_kind == owner_kind)
+        if owner_kind == "plant":
+            q = q.where(KpiDefinition.plant_id == owner_id)
+        elif owner_kind == "mu":
+            q = q.where(KpiDefinition.manufacturing_unit_id == owner_id)
+        elif owner_kind == "hpt":
+            q = q.where(KpiDefinition.hpt_id == owner_id)
+        else:
+            q = q.where(KpiDefinition.machine_id == owner_id)
     kpis = db.execute(q).scalars().all()
     return [_kpi_out(db, k) for k in kpis]
 
@@ -56,9 +73,30 @@ def create_kpi(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> KpiDefinitionOut:
-    if db.get(Machine, payload.machine_id) is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Machine not found")
-    kpi = KpiDefinition(**payload.model_dump())
+    owner_id = payload.owner_id if payload.owner_id is not None else payload.machine_id
+    if owner_id is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="owner_id is required")
+
+    owner_fields: dict[str, int | str] = {"owner_kind": payload.owner_kind}
+    if payload.owner_kind == "plant":
+        if db.get(Plant, owner_id) is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plant not found")
+        owner_fields["plant_id"] = owner_id
+    elif payload.owner_kind == "mu":
+        if db.get(ManufacturingUnit, owner_id) is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Manufacturing Unit not found")
+        owner_fields["manufacturing_unit_id"] = owner_id
+    elif payload.owner_kind == "hpt":
+        if db.get(HighPerformanceTeam, owner_id) is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="HPT not found")
+        owner_fields["hpt_id"] = owner_id
+    else:
+        if db.get(Machine, owner_id) is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Machine not found")
+        owner_fields["machine_id"] = owner_id
+
+    kpi_payload = payload.model_dump(exclude={"owner_id", "machine_id", "owner_kind"})
+    kpi = KpiDefinition(**kpi_payload, **owner_fields)
     db.add(kpi)
     db.commit()
     db.refresh(kpi)

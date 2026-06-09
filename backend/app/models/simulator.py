@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -10,10 +10,59 @@ from app.db.base import Base
 
 class KpiDefinition(Base):
     __tablename__ = "kpi_definitions"
+    __table_args__ = (
+        CheckConstraint(
+            "owner_kind IN ('plant','mu','hpt','machine')",
+            name="ck_kpi_definitions_owner_kind",
+        ),
+        CheckConstraint(
+            """
+            (
+                owner_kind = 'plant'
+                AND plant_id IS NOT NULL
+                AND manufacturing_unit_id IS NULL
+                AND hpt_id IS NULL
+                AND machine_id IS NULL
+            )
+            OR (
+                owner_kind = 'mu'
+                AND plant_id IS NULL
+                AND manufacturing_unit_id IS NOT NULL
+                AND hpt_id IS NULL
+                AND machine_id IS NULL
+            )
+            OR (
+                owner_kind = 'hpt'
+                AND plant_id IS NULL
+                AND manufacturing_unit_id IS NULL
+                AND hpt_id IS NOT NULL
+                AND machine_id IS NULL
+            )
+            OR (
+                owner_kind = 'machine'
+                AND plant_id IS NULL
+                AND manufacturing_unit_id IS NULL
+                AND hpt_id IS NULL
+                AND machine_id IS NOT NULL
+            )
+            """,
+            name="ck_kpi_definitions_exact_owner",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    machine_id: Mapped[int] = mapped_column(
-        ForeignKey("machines.id", ondelete="CASCADE"), index=True, nullable=False
+    owner_kind: Mapped[str] = mapped_column(String(16), nullable=False, default="machine", server_default="machine")
+    plant_id: Mapped[int | None] = mapped_column(
+        ForeignKey("plants.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    manufacturing_unit_id: Mapped[int | None] = mapped_column(
+        ForeignKey("manufacturing_units.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    hpt_id: Mapped[int | None] = mapped_column(
+        ForeignKey("high_performance_teams.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    machine_id: Mapped[int | None] = mapped_column(
+        ForeignKey("machines.id", ondelete="CASCADE"), index=True, nullable=True
     )
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     unit: Mapped[str] = mapped_column(String(32), nullable=False)

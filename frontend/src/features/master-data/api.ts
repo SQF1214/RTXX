@@ -6,6 +6,7 @@ export interface MachineItem {
   machine_id: string;
   name: string | null;
   serial_number: string | null;
+  display_order: number;
   is_active: boolean;
   updated_at: string;
 }
@@ -15,6 +16,7 @@ export interface HptItem {
   manufacturing_unit_id: number;
   code: string;
   name: string;
+  display_order: number;
   is_active: boolean;
   updated_at: string;
   machines: MachineItem[];
@@ -25,6 +27,7 @@ export interface ManufacturingUnitItem {
   plant_id: number;
   code: string;
   name: string;
+  display_order: number;
   is_active: boolean;
   updated_at: string;
   hpts: HptItem[];
@@ -57,11 +60,13 @@ export interface MasterDataHierarchy {
 export interface NamedMasterDataPayload {
   code: string;
   name: string;
+  display_order?: number;
 }
 
 export interface NamedMasterDataUpdatePayload {
   code?: string;
   name?: string;
+  display_order?: number;
   is_active?: boolean;
 }
 
@@ -69,12 +74,14 @@ export interface MachinePayload {
   machine_id: string;
   name?: string | null;
   serial_number?: string | null;
+  display_order?: number;
 }
 
 export interface MachineUpdatePayload {
   machine_id?: string;
   name?: string | null;
   serial_number?: string | null;
+  display_order?: number;
   is_active?: boolean;
 }
 

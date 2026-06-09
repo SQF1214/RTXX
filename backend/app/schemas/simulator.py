@@ -6,10 +6,13 @@ from typing import Literal
 from pydantic import BaseModel, model_validator
 
 KpiPattern = Literal["random_walk", "pure_random"]
+KpiOwnerKind = Literal["plant", "mu", "hpt", "machine"]
 
 
 class KpiDefinitionCreate(BaseModel):
-    machine_id: int
+    owner_kind: KpiOwnerKind = "machine"
+    owner_id: int | None = None
+    machine_id: int | None = None
     name: str
     unit: str
     min_value: float
@@ -21,6 +24,10 @@ class KpiDefinitionCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_ranges(self) -> KpiDefinitionCreate:
+        if self.owner_id is None and self.machine_id is None:
+            raise ValueError("owner_id is required")
+        if self.owner_id is not None and self.machine_id is not None:
+            raise ValueError("provide owner_id or machine_id, not both")
         if len(self.name.strip()) < 2:
             raise ValueError("name must be at least 2 characters")
         if len(self.unit.strip()) < 1:
@@ -47,7 +54,11 @@ class KpiDefinitionUpdate(BaseModel):
 
 class KpiDefinitionOut(BaseModel):
     id: int
-    machine_id: int
+    owner_kind: KpiOwnerKind
+    plant_id: int | None = None
+    manufacturing_unit_id: int | None = None
+    hpt_id: int | None = None
+    machine_id: int | None = None
     name: str
     unit: str
     min_value: float

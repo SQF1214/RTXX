@@ -1,5 +1,9 @@
 import { apiFetch } from "@/lib/api";
 
+export type DisplayMode = "today_summary" | "trend_chart";
+export type ChartType = "line" | "bar";
+export type YAxisMode = "auto" | "zero" | "tight";
+
 export interface DashboardWidgetKpi {
   id: number;
   machine_id: number;
@@ -15,10 +19,15 @@ export interface DashboardWidget {
   machine_id: number;
   kpi_definition_id: number;
   title: string | null;
-  display_mode: "today_summary" | "trend_chart";
-  chart_type: "line" | "bar";
+  display_mode: DisplayMode;
+  chart_type: ChartType;
   time_window_days: number;
-  column_span: 1 | 2;
+  date_offset: number;
+  y_axis_mode: YAxisMode;
+  grid_row: number;
+  grid_column: number;
+  grid_row_span: number;
+  grid_column_span: number;
   order_index: number;
   created_at: string;
   updated_at: string;
@@ -50,18 +59,28 @@ export interface WidgetData {
 export interface WidgetCreate {
   kpi_definition_id: number;
   title?: string | null;
-  display_mode: "today_summary" | "trend_chart";
-  chart_type: "line" | "bar";
+  display_mode: DisplayMode;
+  chart_type: ChartType;
   time_window_days: number;
-  column_span: 1 | 2;
+  date_offset?: number;
+  y_axis_mode?: YAxisMode;
+  grid_row: number;
+  grid_column: number;
+  grid_row_span: number;
+  grid_column_span: number;
 }
 
 export interface WidgetUpdate {
   title?: string | null;
-  display_mode?: "today_summary" | "trend_chart";
-  chart_type?: "line" | "bar";
+  display_mode?: DisplayMode;
+  chart_type?: ChartType;
   time_window_days?: number;
-  column_span?: 1 | 2;
+  date_offset?: number;
+  y_axis_mode?: YAxisMode;
+  grid_row?: number;
+  grid_column?: number;
+  grid_row_span?: number;
+  grid_column_span?: number;
 }
 
 export function listWidgets(machineId: number): Promise<DashboardWidget[]> {

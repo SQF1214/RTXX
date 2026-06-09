@@ -1,6 +1,9 @@
-import { NavLink } from "react-router-dom";
-import { Activity, Database, LayoutDashboard, Settings, Cpu } from "lucide-react";
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { Activity, ChevronDown, ClipboardList, Cpu, Database, Factory, Layers3, LayoutDashboard, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const goodyearLogo = new URL("../../assets/goodyearlogo.png", import.meta.url).href;
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -10,32 +13,94 @@ const NAV_ITEMS = [
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
+const KPI_ITEMS = [
+  { to: "/kpi-record/plant", label: "Plant KPI", icon: Factory },
+  { to: "/kpi-record/mu", label: "MU KPI", icon: Layers3 },
+];
+
 export function Sidebar() {
+  const location = useLocation();
+  const kpiActive = location.pathname.startsWith("/kpi-record");
+  const [kpiOpen, setKpiOpen] = useState(kpiActive);
+
   return (
-    <aside className="flex h-full w-60 flex-col border-r bg-card">
-      <div className="flex h-14 items-center border-b px-5">
-        <span className="text-base font-semibold tracking-tight">Factory IMS</span>
+    <aside className="flex h-full w-64 flex-col border-r border-[#e2e8f0] bg-white">
+      <div className="flex h-16 items-center border-b border-[#141D42] bg-[#141D42] px-3">
+        <img src={goodyearLogo} alt="Goodyear" className="h-full max-h-14 w-full object-contain" />
       </div>
-      <nav className="flex-1 space-y-1 p-3">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
-                isActive
-                  ? "bg-accent text-accent-foreground font-medium"
-                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-              )
-            }
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-          </NavLink>
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4">
+        <div className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400">Main Menu</div>
+
+        {NAV_ITEMS.slice(0, 2).map((item) => (
+          <NavItem key={item.to} {...item} />
         ))}
+
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setKpiOpen((v) => !v)}
+            className={cn(
+              "flex min-h-[42px] w-full items-center gap-[10px] border-l-4 border-transparent px-5 text-left text-[14px] font-medium transition-colors",
+              kpiActive
+                ? "border-l-[#004ea8] bg-[#f8fafc] text-[#004ea8]"
+                : "text-slate-600 hover:bg-[#f8fafc] hover:text-slate-900"
+            )}
+          >
+            <ClipboardList className="h-4 w-4 shrink-0" />
+            KPI Record
+            <ChevronDown
+              className={cn(
+                "ml-auto h-3.5 w-3.5 shrink-0 transition-transform",
+                kpiOpen ? "rotate-0" : "-rotate-90"
+              )}
+            />
+          </button>
+          {kpiOpen ? (
+            <div>
+              {KPI_ITEMS.map((item) => (
+                <NavItem key={item.to} {...item} indented />
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="pt-1">
+          {NAV_ITEMS.slice(2).map((item) => (
+            <NavItem key={item.to} {...item} />
+          ))}
+        </div>
       </nav>
       <div className="border-t p-3 text-xs text-muted-foreground">v0.1.0</div>
     </aside>
+  );
+}
+
+function NavItem({
+  to,
+  label,
+  icon: Icon,
+  indented = false,
+}: {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  indented?: boolean;
+}) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        cn(
+          "flex min-h-[42px] items-center gap-[10px] border-l-4 border-transparent px-5 text-left text-[14px] font-medium transition-colors",
+          indented ? "pl-14 text-[13px] font-medium" : "",
+          isActive
+            ? "border-l-[#004ea8] bg-[#f8fafc] text-[#004ea8]"
+            : "text-slate-600 hover:bg-[#f8fafc] hover:text-slate-900"
+        )
+      }
+    >
+      <Icon className="h-4 w-4 shrink-0" />
+      {label}
+    </NavLink>
   );
 }

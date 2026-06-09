@@ -58,6 +58,8 @@ def apply_named_update(entity: Plant | ManufacturingUnit | HighPerformanceTeam, 
         entity.name = payload.name.strip()
     if payload.is_active is not None:
         entity.is_active = payload.is_active
+    if payload.display_order is not None and hasattr(entity, "display_order"):
+        entity.display_order = payload.display_order  # type: ignore[assignment]
     entity.updated_by_id = user_id
 
 
@@ -149,6 +151,7 @@ def create_manufacturing_unit(
         plant_id=plant_id,
         code=normalize_code(payload.code),
         name=payload.name.strip(),
+        display_order=payload.display_order,
         created_by_id=current_user.id,
         updated_by_id=current_user.id,
     )
@@ -197,6 +200,7 @@ def create_hpt(
         manufacturing_unit_id=manufacturing_unit_id,
         code=normalize_code(payload.code),
         name=payload.name.strip(),
+        display_order=payload.display_order,
         created_by_id=current_user.id,
         updated_by_id=current_user.id,
     )
@@ -246,6 +250,7 @@ def create_machine(
         machine_id=normalize_code(payload.machine_id),
         name=payload.name.strip() if payload.name else None,
         serial_number=payload.serial_number.strip() if payload.serial_number else None,
+        display_order=payload.display_order,
         created_by_id=current_user.id,
         updated_by_id=current_user.id,
     )
@@ -271,6 +276,8 @@ def update_machine(
         machine.serial_number = payload.serial_number.strip() or None
     if payload.is_active is not None:
         machine.is_active = payload.is_active
+    if payload.display_order is not None:
+        machine.display_order = payload.display_order
     machine.updated_by_id = current_user.id
     commit_or_conflict(db)
     db.refresh(machine)

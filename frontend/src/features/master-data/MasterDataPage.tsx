@@ -25,6 +25,8 @@ import {
   updateManufacturingUnit,
   updatePlant,
 } from "@/features/master-data/api";
+import { KpiForm } from "@/features/simulator/SimulatorPage";
+import { KpiDefinition, KpiOwnerKind, listKpis } from "@/features/simulator/api";
 
 type SelectionKind = "plant" | "mu" | "hpt" | "machine";
 
@@ -39,16 +41,18 @@ type SelectedEntity =
 interface NamedDraft {
   code: string;
   name: string;
+  display_order: number;
 }
 
 interface MachineDraft {
   machine_id: string;
   name: string;
   serial_number: string;
+  display_order: number;
 }
 
-const emptyNamedDraft: NamedDraft = { code: "", name: "" };
-const emptyMachineDraft: MachineDraft = { machine_id: "", name: "", serial_number: "" };
+const emptyNamedDraft: NamedDraft = { code: "", name: "", display_order: 0 };
+const emptyMachineDraft: MachineDraft = { machine_id: "", name: "", serial_number: "", display_order: 0 };
 
 const levelLabels: Record<SelectionKind, string> = {
   plant: "Plant",
@@ -61,6 +65,7 @@ function namedPayload(draft: NamedDraft): NamedMasterDataPayload {
   return {
     code: draft.code.trim().toUpperCase(),
     name: draft.name.trim(),
+    display_order: draft.display_order,
   };
 }
 
@@ -100,6 +105,13 @@ function selectionFromEntity(entity: SelectedEntity | null): Selection {
 function selectedDisplayName(entity: SelectedEntity) {
   if (entity.kind === "machine") return entity.item.machine_id;
   return entity.item.name;
+}
+
+function dataOwner(entity: SelectedEntity): { kind: KpiOwnerKind; id: number; label: string } {
+  if (entity.kind === "plant") return { kind: "plant", id: entity.item.id, label: `Plant · ${entity.item.name}` };
+  if (entity.kind === "mu") return { kind: "mu", id: entity.item.id, label: `MU · ${entity.item.name}` };
+  if (entity.kind === "hpt") return { kind: "hpt", id: entity.item.id, label: `HPT · ${entity.item.name}` };
+  return { kind: "machine", id: entity.item.id, label: `Machine · ${entity.item.machine_id}` };
 }
 
 export function MasterDataPage() {
@@ -626,16 +638,111 @@ function TreeButton({
 }
 
 function ChildPanel({ selected, onSelect }: { selected: SelectedEntity; onSelect: (selection: Selection) => void }) {
+  const dataSection = <DataSection selected={selected} />;
   if (selected.kind === "plant") {
-    return <EntityList title="Manufacturing Units" items={selected.item.manufacturing_units} kind="mu" onSelect={onSelect} />;
+    return (
+      <div className="space-y-4">
+        <EntityList title="Manufacturing Units" items={selected.item.manufacturing_units} kind="mu" onSelect={onSelect} />
+        {dataSection}
+      </div>
+    );
   }
   if (selected.kind === "mu") {
-    return <EntityList title="High Performance Teams" items={selected.item.hpts} kind="hpt" onSelect={onSelect} />;
+    return (
+      <div className="space-y-4">
+        <EntityList title="High Performance Teams" items={selected.item.hpts} kind="hpt" onSelect={onSelect} />
+        {dataSection}
+      </div>
+    );
   }
   if (selected.kind === "hpt") {
-    return <MachineList items={selected.item.machines} onSelect={onSelect} />;
+    return (
+      <div className="space-y-4">
+        <MachineList items={selected.item.machines} onSelect={onSelect} />
+        {dataSection}
+      </div>
+    );
   }
-  return <MachineProfile machine={selected.item} />;
+  return (
+    <div className="space-y-4">
+      <MachineProfile machine={selected.item} />
+      {dataSection}
+    </div>
+  );
+}
+
+function DataSection({ selected }: { selected: SelectedEntity }) {
+  const [open, setOpen] = useState(false);
+  const qc = useQueryClient();
+  const owner = dataOwner(selected);
+  const queryKey = ["simulator-kpis", owner.kind, owner.id] as const;
+  const query = useQuery({
+    queryKey,
+    queryFn: () => listKpis({ owner_kind: owner.kind, owner_id: owner.id }),
+  });
+  const items = query.data ?? [];
+
+  function refresh() {
+    qc.invalidateQueries({ queryKey });
+    qc.invalidateQueries({ queryKey: ["simulator-kpis"] });
+  }
+
+  return (
+    <div className="rounded-md border bg-background">
+      <div className="flex items-center justify-between border-b px-4 py-3">
+        <div>
+          <h3 className="text-sm font-semibold">Data</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">{owner.label}</p>
+        </div>
+        <Button size="sm" type="button" onClick={() => setOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" />
+          Add Data
+        </Button>
+      </div>
+      <div className="divide-y">
+        {query.isLoading ? <div className="p-4 text-sm text-muted-foreground">Loading data...</div> : null}
+        {!query.isLoading && items.length === 0 ? <div className="p-4 text-sm text-muted-foreground">No data records.</div> : null}
+        {items.map((item) => (
+          <DataListItem key={item.id} item={item} />
+        ))}
+      </div>
+
+      {open ? (
+        <Modal title={`Add Data · ${owner.label}`} onClose={() => setOpen(false)}>
+          <KpiForm
+            fixedOwner={owner}
+            onSaved={() => {
+              refresh();
+              setOpen(false);
+            }}
+            onCancel={() => setOpen(false)}
+          />
+        </Modal>
+      ) : null}
+    </div>
+  );
+}
+
+function DataListItem({ item }: { item: KpiDefinition }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_96px_96px] items-center gap-3 px-4 py-3 text-sm">
+      <div className="min-w-0">
+        <div className="truncate font-medium">{item.name}</div>
+        <div className="mt-1 text-xs text-muted-foreground">
+          {item.pattern === "pure_random" ? "Pure random" : "Random walk"} · {item.data_point_count} pts
+        </div>
+      </div>
+      <div className="truncate text-xs text-muted-foreground">{item.unit}</div>
+      <span
+        className={cn(
+          "justify-self-end rounded-full px-2 py-0.5 text-[11px] font-medium",
+          item.is_live ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"
+        )}
+      >
+        {item.is_live ? "Live" : "Stopped"}
+      </span>
+    </div>
+  );
 }
 
 function EntityList({
@@ -785,12 +892,14 @@ function DetailsPanel({
         machine_id: selected.item.machine_id,
         name: selected.item.name ?? "",
         serial_number: selected.item.serial_number ?? "",
+        display_order: selected.item.display_order,
       });
       return;
     }
     setNamedDraft({
       code: selected.item.code,
       name: selected.item.name,
+      display_order: (selected.item as ManufacturingUnitItem | HptItem).display_order ?? 0,
     });
   }, [selected]);
 
@@ -823,6 +932,11 @@ function DetailsPanel({
             label="Serial"
             value={machineDraft.serial_number}
             onChange={(value) => setMachineDraft((current) => ({ ...current, serial_number: value }))}
+          />
+          <EditableNumberField
+            label="Display Order"
+            value={machineDraft.display_order}
+            onChange={(value) => setMachineDraft((current) => ({ ...current, display_order: value }))}
           />
           <ReadOnlyField label="HPT" value={selected.parent.name} />
           <ReadOnlyField label="Manufacturing Unit" value={selected.mu.name} />
@@ -860,6 +974,13 @@ function DetailsPanel({
       <div className="mt-4 space-y-3">
         <EditableField label="Code" value={namedDraft.code} onChange={(value) => setNamedDraft((current) => ({ ...current, code: value }))} required />
         <EditableField label="Name" value={namedDraft.name} onChange={(value) => setNamedDraft((current) => ({ ...current, name: value }))} required />
+        {selected.kind !== "plant" ? (
+          <EditableNumberField
+            label="Display Order"
+            value={namedDraft.display_order}
+            onChange={(value) => setNamedDraft((current) => ({ ...current, display_order: value }))}
+          />
+        ) : null}
         <ReadOnlyField label="Updated" value={new Date(entity.updated_at).toLocaleString()} />
         <StatusBadge active={entity.is_active} />
         <div className="flex flex-wrap gap-2 pt-2">
@@ -931,10 +1052,40 @@ function EditableField({
   );
 }
 
+function EditableNumberField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const inputId = useId();
+  return (
+    <div>
+      <Label htmlFor={inputId} className="text-xs uppercase text-muted-foreground">
+        {label}
+      </Label>
+      <p className="mt-0.5 text-[11px] text-muted-foreground">
+        0 = default (alphabetical). Set 1, 2, 3… to pin position.
+      </p>
+      <Input
+        id={inputId}
+        type="number"
+        min={0}
+        className="mt-1 w-28"
+        value={value}
+        onChange={(event) => onChange(Math.max(0, Number(event.target.value) || 0))}
+      />
+    </div>
+  );
+}
+
 function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="w-full max-w-sm rounded-md border bg-background p-4 shadow-lg">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border bg-background p-4 shadow-lg">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold">{title}</h2>
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>

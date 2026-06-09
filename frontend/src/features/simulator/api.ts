@@ -1,10 +1,15 @@
 import { apiFetch } from "@/lib/api";
 
 export type KpiPattern = "random_walk" | "pure_random";
+export type KpiOwnerKind = "plant" | "mu" | "hpt" | "machine";
 
 export interface KpiDefinition {
   id: number;
-  machine_id: number;
+  owner_kind: KpiOwnerKind;
+  plant_id: number | null;
+  manufacturing_unit_id: number | null;
+  hpt_id: number | null;
+  machine_id: number | null;
   name: string;
   unit: string;
   min_value: number;
@@ -33,7 +38,8 @@ export interface KpiDataResponse {
 }
 
 export interface KpiDefinitionCreate {
-  machine_id: number;
+  owner_kind: KpiOwnerKind;
+  owner_id: number;
   name: string;
   unit: string;
   min_value: number;
@@ -55,9 +61,17 @@ export interface KpiDefinitionUpdate {
   pattern?: KpiPattern;
 }
 
-export function listKpis(machine_id?: number): Promise<KpiDefinition[]> {
+export interface KpiListFilters {
+  machine_id?: number;
+  owner_kind?: KpiOwnerKind;
+  owner_id?: number;
+}
+
+export function listKpis(filters: KpiListFilters = {}): Promise<KpiDefinition[]> {
   const params = new URLSearchParams();
-  if (machine_id !== undefined) params.set("machine_id", String(machine_id));
+  if (filters.machine_id !== undefined) params.set("machine_id", String(filters.machine_id));
+  if (filters.owner_kind !== undefined) params.set("owner_kind", filters.owner_kind);
+  if (filters.owner_id !== undefined) params.set("owner_id", String(filters.owner_id));
   const qs = params.toString();
   return apiFetch<KpiDefinition[]>(`/simulator/kpis${qs ? `?${qs}` : ""}`);
 }

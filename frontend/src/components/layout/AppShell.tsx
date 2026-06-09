@@ -1,14 +1,20 @@
 import { Outlet } from "react-router-dom";
+import { useState } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 
 export function AppShell() {
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+
   return (
     <div className="flex h-full w-full overflow-hidden">
-      <Sidebar />
-      <div className="flex h-full flex-1 flex-col">
-        <Topbar />
-        <main className="flex-1 overflow-auto bg-muted/20 p-6">
+      {!sidebarHidden ? <Sidebar /> : null}
+      <div className="flex h-full min-w-0 flex-1 flex-col">
+        <Topbar
+          sidebarHidden={sidebarHidden}
+          onToggleSidebar={() => setSidebarHidden((prev) => !prev)}
+        />
+        <main className="min-h-0 min-w-0 flex-1 overflow-hidden bg-muted/20">
           <Outlet />
         </main>
       </div>

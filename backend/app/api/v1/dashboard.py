@@ -63,12 +63,48 @@ def _widget_out(widget: MachineDashboardWidget) -> MachineDashboardWidgetOut:
         display_mode=widget.display_mode,
         chart_type=widget.chart_type,
         time_window_days=widget.time_window_days,
-        column_span=widget.column_span,
+        date_offset=widget.date_offset,
+        y_axis_mode=widget.y_axis_mode,
+        grid_row=widget.grid_row,
+        grid_column=widget.grid_column,
+        grid_row_span=widget.grid_row_span,
+        grid_column_span=widget.grid_column_span,
         order_index=widget.order_index,
         created_at=widget.created_at,
         updated_at=widget.updated_at,
         kpi=widget.kpi_definition,
     )
+
+
+def _widget_grid_rect(widget: MachineDashboardWidget) -> tuple[int, int, int, int]:
+    return widget.grid_row, widget.grid_column, widget.grid_row_span, widget.grid_column_span
+
+
+def _rectangles_overlap(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> bool:
+    a_row, a_column, a_row_span, a_column_span = a
+    b_row, b_column, b_row_span, b_column_span = b
+    a_row_end = a_row + a_row_span - 1
+    a_column_end = a_column + a_column_span - 1
+    b_row_end = b_row + b_row_span - 1
+    b_column_end = b_column + b_column_span - 1
+    return not (a_row_end < b_row or b_row_end < a_row or a_column_end < b_column or b_column_end < a_column)
+
+
+def _validate_widget_grid(
+    db: Session,
+    machine_id: int,
+    candidate: MachineDashboardWidgetCreate,
+    widget_id: int | None = None,
+) -> None:
+    candidate_rect = (candidate.grid_row, candidate.grid_column, candidate.grid_row_span, candidate.grid_column_span)
+    for widget in _list_machine_widgets(db, machine_id):
+        if widget_id is not None and widget.id == widget_id:
+            continue
+        if _rectangles_overlap(candidate_rect, _widget_grid_rect(widget)):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Widget grid overlaps an existing widget",
+            )
 
 
 def _list_machine_widgets(db: Session, machine_id: int) -> list[MachineDashboardWidget]:
@@ -117,11 +153,17 @@ def create_machine_widget(
         display_mode=payload.display_mode,
         chart_type=payload.chart_type,
         time_window_days=payload.time_window_days,
-        column_span=payload.column_span,
+        date_offset=payload.date_offset,
+        y_axis_mode=payload.y_axis_mode,
+        grid_row=payload.grid_row,
+        grid_column=payload.grid_column,
+        grid_row_span=payload.grid_row_span,
+        grid_column_span=payload.grid_column_span,
         order_index=next_order_index,
         created_by_id=current_user.id,
         updated_by_id=current_user.id,
     )
+    _validate_widget_grid(db, machine_id, payload)
     db.add(widget)
     db.commit()
     return _widget_out(_require_widget(db, widget.id))
@@ -141,17 +183,28 @@ def update_machine_widget(
         "display_mode": payload.display_mode or widget.display_mode,
         "chart_type": payload.chart_type or widget.chart_type,
         "time_window_days": payload.time_window_days or widget.time_window_days,
-        "column_span": payload.column_span or widget.column_span,
+        "date_offset": payload.date_offset if payload.date_offset is not None else widget.date_offset,
+        "y_axis_mode": payload.y_axis_mode or widget.y_axis_mode,
+        "grid_row": payload.grid_row or widget.grid_row,
+        "grid_column": payload.grid_column or widget.grid_column,
+        "grid_row_span": payload.grid_row_span or widget.grid_row_span,
+        "grid_column_span": payload.grid_column_span or widget.grid_column_span,
     }
     validated = MachineDashboardWidgetCreate(**candidate)
     _require_machine_kpi(db, widget.machine_id, validated.kpi_definition_id)
+    _validate_widget_grid(db, widget.machine_id, validated, widget_id=widget.id)
 
     widget.kpi_definition_id = validated.kpi_definition_id
     widget.title = validated.title
     widget.display_mode = validated.display_mode
     widget.chart_type = validated.chart_type
     widget.time_window_days = validated.time_window_days
-    widget.column_span = validated.column_span
+    widget.date_offset = validated.date_offset
+    widget.y_axis_mode = validated.y_axis_mode
+    widget.grid_row = validated.grid_row
+    widget.grid_column = validated.grid_column
+    widget.grid_row_span = validated.grid_row_span
+    widget.grid_column_span = validated.grid_column_span
     widget.updated_by_id = current_user.id
     db.commit()
     return _widget_out(_require_widget(db, widget_id))

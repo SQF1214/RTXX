@@ -13,6 +13,7 @@ import {
   getKpiData,
   KpiDefinition,
   KpiDefinitionCreate,
+  KpiOwnerKind,
   KpiPattern,
   listKpis,
   startLive,
@@ -20,10 +21,11 @@ import {
   updateKpi,
 } from "@/features/simulator/api";
 
-type KpiFormState = Omit<KpiDefinitionCreate, "machine_id"> & { machine_id: number | null };
+type KpiFormState = Omit<KpiDefinitionCreate, "owner_id"> & { owner_id: number | null };
 
 const EMPTY_FORM: KpiFormState = {
-  machine_id: null,
+  owner_kind: "machine",
+  owner_id: null,
   name: "",
   unit: "",
   min_value: 0,
@@ -70,16 +72,29 @@ function patternLabel(pattern: KpiPattern): string {
   return pattern === "pure_random" ? "Pure random" : "Random walk";
 }
 
-function findMachineDisplayName(plants: Awaited<ReturnType<typeof fetchMasterData>>["items"], machinePk: number): string {
+function findOwnerDisplayName(
+  plants: Awaited<ReturnType<typeof fetchMasterData>>["items"],
+  kpi: Pick<KpiDefinition, "owner_kind" | "plant_id" | "manufacturing_unit_id" | "hpt_id" | "machine_id">,
+): string {
   for (const plant of plants) {
+    if (kpi.owner_kind === "plant" && plant.id === kpi.plant_id) return `Plant · ${plant.name}`;
     for (const mu of plant.manufacturing_units) {
+      if (kpi.owner_kind === "mu" && mu.id === kpi.manufacturing_unit_id) return `MU · ${mu.name}`;
       for (const hpt of mu.hpts) {
-        const machine = hpt.machines.find((item: MachineItem) => item.id === machinePk);
-        if (machine) return machine.name || machine.machine_id;
+        if (kpi.owner_kind === "hpt" && hpt.id === kpi.hpt_id) return `HPT · ${hpt.name}`;
+        const machine = hpt.machines.find((item: MachineItem) => item.id === kpi.machine_id);
+        if (kpi.owner_kind === "machine" && machine) return `Machine · ${machine.name || machine.machine_id}`;
       }
     }
   }
-  return `Machine #${machinePk}`;
+  return `${kpi.owner_kind} #${ownerId(kpi)}`;
+}
+
+function ownerId(kpi: Pick<KpiDefinition, "owner_kind" | "plant_id" | "manufacturing_unit_id" | "hpt_id" | "machine_id">): number | null {
+  if (kpi.owner_kind === "plant") return kpi.plant_id;
+  if (kpi.owner_kind === "mu") return kpi.manufacturing_unit_id;
+  if (kpi.owner_kind === "hpt") return kpi.hpt_id;
+  return kpi.machine_id;
 }
 
 export function SimulatorPage() {
@@ -268,7 +283,7 @@ function KpiDetail({
     queryKey: ["master-data", "simulator-machine-label"],
     queryFn: () => fetchMasterData(""),
   });
-  const machineDisplayName = findMachineDisplayName(masterData?.items ?? [], kpi.machine_id);
+  const ownerDisplayName = findOwnerDisplayName(masterData?.items ?? [], kpi);
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
@@ -276,7 +291,7 @@ function KpiDetail({
         <div>
           <h2 className="text-xl font-semibold">{kpi.name}</h2>
           <p className="text-sm text-muted-foreground">
-            {machineDisplayName} · {kpi.unit}
+            {ownerDisplayName} · {kpi.unit}
           </p>
         </div>
         <div className="flex gap-2">
@@ -365,18 +380,21 @@ function KpiDetail({
   );
 }
 
-function KpiForm({
+export function KpiForm({
   existing,
+  fixedOwner,
   onSaved,
   onCancel,
 }: {
   existing?: KpiDefinition;
+  fixedOwner?: { kind: KpiOwnerKind; id: number; label: string };
   onSaved: (kpi: KpiDefinition) => void;
   onCancel: () => void;
 }) {
   const initialForm = existing
     ? {
-        machine_id: existing.machine_id,
+        owner_kind: existing.owner_kind,
+        owner_id: ownerId(existing),
         name: existing.name,
         unit: existing.unit,
         min_value: existing.min_value,
@@ -386,7 +404,7 @@ function KpiForm({
         frequency_seconds: existing.frequency_seconds,
         pattern: existing.pattern,
       }
-    : { ...EMPTY_FORM };
+    : { ...EMPTY_FORM, owner_kind: fixedOwner?.kind ?? EMPTY_FORM.owner_kind, owner_id: fixedOwner?.id ?? EMPTY_FORM.owner_id };
   const [form, setForm] = useState<KpiFormState>(initialForm);
 
   const [selectedPlantId, setSelectedPlantId] = useState<number | null>(null);
@@ -419,14 +437,14 @@ function KpiForm({
         pattern: form.pattern,
       };
       if (existing) return updateKpi(existing.id, payload);
-      if (form.machine_id === null) throw new Error("Machine is required");
-      return createKpi({ ...payload, machine_id: form.machine_id });
+      if (form.owner_id === null) throw new Error("Owner is required");
+      return createKpi({ ...payload, owner_kind: form.owner_kind, owner_id: form.owner_id });
     },
     onSuccess: onSaved,
   });
 
   const valid =
-    (existing || form.machine_id !== null) &&
+    (existing || form.owner_id !== null) &&
     form.name.trim().length >= 2 &&
     form.unit.trim().length >= 1 &&
     form.min_value < form.max_value &&
@@ -438,9 +456,13 @@ function KpiForm({
       <h2 className="mb-4 text-lg font-semibold">{existing ? "Edit KPI Definition" : "New KPI Definition"}</h2>
 
       <div className="flex flex-col gap-4">
-        {!existing ? (
+        {!existing && fixedOwner ? (
+          <div className="rounded-md border bg-slate-50 p-3 text-sm text-muted-foreground">
+            Owner: <span className="font-medium text-foreground">{fixedOwner.label}</span>
+          </div>
+        ) : !existing ? (
           <fieldset className="rounded-md border p-3">
-            <legend className="px-1 text-xs font-medium text-muted-foreground">Select Machine</legend>
+            <legend className="px-1 text-xs font-medium text-muted-foreground">Select Owner</legend>
             <div className="flex flex-col gap-2">
               <CascadeSelect
                 label="Plant"
@@ -451,7 +473,7 @@ function KpiForm({
                   setSelectedPlantId(v);
                   setSelectedMuId(null);
                   setSelectedHptId(null);
-                  setForm((f) => ({ ...f, machine_id: null }));
+                  setForm((f) => ({ ...f, owner_kind: "plant", owner_id: v }));
                 }}
               />
               <CascadeSelect
@@ -463,7 +485,7 @@ function KpiForm({
                 onChange={(v) => {
                   setSelectedMuId(v);
                   setSelectedHptId(null);
-                  setForm((f) => ({ ...f, machine_id: null }));
+                  setForm((f) => ({ ...f, owner_kind: "mu", owner_id: v }));
                 }}
               />
               <CascadeSelect
@@ -474,21 +496,21 @@ function KpiForm({
                 options={hpts.map((h) => ({ value: h.id, label: `${h.code} · ${h.name}` }))}
                 onChange={(v) => {
                   setSelectedHptId(v);
-                  setForm((f) => ({ ...f, machine_id: null }));
+                  setForm((f) => ({ ...f, owner_kind: "hpt", owner_id: v }));
                 }}
               />
               <CascadeSelect
                 label="Machine"
-                value={form.machine_id}
+                value={form.owner_kind === "machine" ? form.owner_id : null}
                 placeholder="- select machine -"
                 disabled={!selectedHptId}
                 options={machines.map((m) => ({ value: m.id, label: m.machine_id + (m.name ? ` · ${m.name}` : "") }))}
-                onChange={(v) => setForm((f) => ({ ...f, machine_id: v }))}
+                onChange={(v) => setForm((f) => ({ ...f, owner_kind: "machine", owner_id: v }))}
               />
             </div>
           </fieldset>
         ) : (
-          <ExistingMachineLabel machinePk={existing.machine_id} />
+          <ExistingOwnerLabel kpi={existing} />
         )}
 
         <FormField label="KPI Name">
@@ -569,14 +591,14 @@ function FrequencyPicker({ seconds, onChange }: { seconds: number; onChange: (se
   );
 }
 
-function ExistingMachineLabel({ machinePk }: { machinePk: number }) {
+function ExistingOwnerLabel({ kpi }: { kpi: KpiDefinition }) {
   const { data: masterData } = useQuery({
-    queryKey: ["master-data", "simulator-machine-label"],
+    queryKey: ["master-data", "simulator-owner-label"],
     queryFn: () => fetchMasterData(""),
   });
-  const machineDisplayName = findMachineDisplayName(masterData?.items ?? [], machinePk);
+  const ownerDisplayName = findOwnerDisplayName(masterData?.items ?? [], kpi);
 
-  return <div className="rounded-md border bg-slate-50 p-3 text-sm text-muted-foreground">{machineDisplayName}</div>;
+  return <div className="rounded-md border bg-slate-50 p-3 text-sm text-muted-foreground">{ownerDisplayName}</div>;
 }
 
 function KvRow({ label, value }: { label: string; value: string }) {
