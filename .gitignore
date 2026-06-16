@@ -31,3 +31,7 @@ backend/secrets/
 
 # Docker
 *.log
+
+# Stray local artifacts (not used by code)
+/_A8002P86-Layout1-PLD.pdf
+/截屏*.png

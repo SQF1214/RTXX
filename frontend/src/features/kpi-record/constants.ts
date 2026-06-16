@@ -23,15 +23,16 @@ export const KPI_TYPE_OPTIONS: { value: KpiType; label: string }[] = [
   { value: "monthly", label: "Monthly" },
 ];
 
-// Categories — Plant has 4, MU / HPT both use the same 5.
-export type PlantKpiCategory = "safety" | "quality_waste" | "delivery" | "cost";
+// Categories — Plant / MU / HPT share the same five DOR groups.
 export type MuHptKpiCategory = "safety" | "quality" | "delivery" | "cost_waste" | "people";
+export type PlantKpiCategory = MuHptKpiCategory;
 
 export const PLANT_CATEGORY_OPTIONS: { value: PlantKpiCategory; label: string }[] = [
   { value: "safety", label: "Safety" },
-  { value: "quality_waste", label: "Quality / Waste" },
+  { value: "quality", label: "Quality" },
   { value: "delivery", label: "Delivery" },
-  { value: "cost", label: "Cost" },
+  { value: "cost_waste", label: "Cost / Waste" },
+  { value: "people", label: "People" },
 ];
 
 export const MU_HPT_CATEGORY_OPTIONS: { value: MuHptKpiCategory; label: string }[] = [

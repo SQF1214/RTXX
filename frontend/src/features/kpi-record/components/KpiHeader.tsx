@@ -6,7 +6,7 @@ export type KpiLevel = "plant" | "mu" | "hpt";
 
 const LEVEL_LABEL: Record<KpiLevel, string> = {
   plant: "Plant KPI",
-  mu: "MU KPI",
+  mu: "MU & HPT KPI",
   hpt: "HPT KPI",
 };
 

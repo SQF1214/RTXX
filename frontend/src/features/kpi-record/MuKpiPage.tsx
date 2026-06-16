@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { fetchMasterData } from "@/features/master-data/api";
 import { KpiHeader } from "./components/KpiHeader";
@@ -41,7 +40,6 @@ export function MuKpiPage() {
   const selectedHpt = muHpts.find((h) => h.id === hptId) ?? null;
   const hptViewControls = muHpts.length > 0 ? (
     <>
-      <Label className="text-xs uppercase tracking-wide text-muted-foreground">HPT View</Label>
       <button
         type="button"
         onClick={() => setHptId(null)}

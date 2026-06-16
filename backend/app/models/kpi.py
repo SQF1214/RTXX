@@ -18,8 +18,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 
-PLANT_KPI_CATEGORIES = ("safety", "quality_waste", "delivery", "cost")
 MU_KPI_CATEGORIES = ("safety", "quality", "delivery", "cost_waste", "people")
+PLANT_KPI_CATEGORIES = MU_KPI_CATEGORIES
 HPT_KPI_CATEGORIES = MU_KPI_CATEGORIES
 MU_HPT_KPI_CATEGORIES = ("safety", "quality", "delivery", "cost_waste", "people")
 
@@ -112,7 +112,7 @@ class PlantKpiRecord(_KpiRecordMixin, Base):
     __table_args__ = (
         UniqueConstraint("plant_id", "year", "category", "name", name="uq_plant_kpi_plant_year_cat_name"),
         CheckConstraint(
-            "category IN ('safety','quality_waste','delivery','cost')",
+            "category IN ('safety','quality','delivery','cost_waste','people')",
             name="ck_plant_kpi_category",
         ),
         CheckConstraint(

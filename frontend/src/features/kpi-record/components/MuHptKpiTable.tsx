@@ -14,7 +14,7 @@ import {
 } from "../constants";
 import { plantKpiApi, muHptKpiApi, muKpiApi, KpiDailyValue } from "../api";
 import { cn } from "@/lib/utils";
-import { Plus, Trash2 } from "lucide-react";
+import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 
 type KpiTableScope = "plant" | "mu" | "hpt";
 type KpiCategory = PlantKpiCategory | MuHptKpiCategory;
@@ -22,6 +22,7 @@ type InlineKpiRecord = KpiCommonFields & {
   id: number;
   category: KpiCategory;
 };
+type KpiMetaPatch = Pick<InlineKpiRecord, "category" | "name" | "owner" | "kpi_type">;
 
 interface Props {
   scope?: KpiTableScope;
@@ -40,7 +41,7 @@ const PLANT_CATEGORY_LABEL: Record<PlantKpiCategory, string> = Object.fromEntrie
 ) as Record<PlantKpiCategory, string>;
 
 const MU_HPT_CATEGORY_ORDER: MuHptKpiCategory[] = ["safety", "quality", "delivery", "cost_waste", "people"];
-const PLANT_CATEGORY_ORDER: PlantKpiCategory[] = ["safety", "quality_waste", "delivery", "cost"];
+const PLANT_CATEGORY_ORDER: PlantKpiCategory[] = ["safety", "quality", "delivery", "cost_waste", "people"];
 
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
@@ -55,10 +56,18 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
   const [showMonthSummary, setShowMonthSummary] = useState(true);
   const [showDailyColumns, setShowDailyColumns] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editingKpis, setEditingKpis] = useState(false);
+  const [addDraft, setAddDraft] = useState<{
+    category: KpiCategory;
+    name: string;
+    owner: string;
+    kpi_type: KpiType;
+  } | null>(null);
   const today = useMemo(() => new Date(), []);
   const todayDay = today.getFullYear() === year && today.getMonth() + 1 === dayMonth ? today.getDate() : null;
   const categoryOrder: KpiCategory[] = scope === "plant" ? PLANT_CATEGORY_ORDER : MU_HPT_CATEGORY_ORDER;
   const categoryLabel: Record<string, string> = scope === "plant" ? PLANT_CATEGORY_LABEL : MU_HPT_CATEGORY_LABEL;
+  const categoryOptions = scope === "plant" ? PLANT_CATEGORY_OPTIONS : MU_HPT_CATEGORY_OPTIONS;
   const queryKey = [scope === "plant" ? "plant-kpi" : scope === "mu" ? "mu-kpi" : "mu-hpt-kpi", targetId, year] as const;
   const dailyBatchKey = [
     scope === "plant" ? "plant-kpi-daily-batch" : scope === "mu" ? "mu-kpi-daily-batch" : "mu-hpt-kpi-daily-batch",
@@ -119,7 +128,7 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
   const refreshDaily = () =>
     queryClient.invalidateQueries({ queryKey: dailyBatchKey });
 
-  const updateMut = useMutation<unknown, Error, { id: number; patch: Partial<KpiCommonFields> }>({
+  const updateMut = useMutation<unknown, Error, { id: number; patch: Partial<KpiCommonFields> | Partial<KpiMetaPatch> }>({
     mutationFn: ({ id, patch }) =>
       scope === "plant"
         ? plantKpiApi.update(id, patch)
@@ -152,12 +161,14 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
     category: KpiCategory;
     name: string;
     kpi_type: KpiType;
+    owner?: string | null;
   }>({
     mutationFn: (payload: {
       year: number;
       category: KpiCategory;
       name: string;
       kpi_type: KpiType;
+      owner?: string | null;
     }) => {
       if (scope === "plant") {
         if (!isPlantCategory(payload.category)) throw new Error("Invalid Plant KPI category");
@@ -168,7 +179,10 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
         ? muKpiApi.create({ ...payload, category: payload.category, mu_id: targetId })
         : muHptKpiApi.create({ ...payload, category: payload.category, hpt_id: targetId });
     },
-    onSuccess: refresh,
+    onSuccess: () => {
+      setAddDraft(null);
+      refresh();
+    },
     onError: (err) => setError(err instanceof Error ? err.message : "Create failed"),
   });
   const deleteMut = useMutation({
@@ -196,6 +210,16 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
     updateMut.mutate({ id: rec.id, patch: { [field]: value } as Partial<InlineKpiRecord> });
   }
 
+  function handleCategoryChange(rec: InlineKpiRecord, category: KpiCategory) {
+    if (rec.category === category) return;
+    updateMut.mutate({ id: rec.id, patch: { category } });
+  }
+
+  function handleTypeChange(rec: InlineKpiRecord, kpiType: KpiType) {
+    if (rec.kpi_type === kpiType) return;
+    updateMut.mutate({ id: rec.id, patch: { kpi_type: kpiType } });
+  }
+
   function dailyCell(rec: InlineKpiRecord, day: number): KpiDailyValue | undefined {
     return (dailyByKpi[rec.id] ?? []).find((d) => d.month === dayMonth && d.day === day);
   }
@@ -213,10 +237,19 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
   }
 
   function addRow(category: KpiCategory) {
-    const name = window.prompt(`New KPI name (${categoryLabel[category]}):`)?.trim();
+    setAddDraft({ category, name: "", owner: "", kpi_type: "daily" });
+  }
+
+  function submitAddDraft() {
+    if (!addDraft) return;
+    const name = addDraft.name.trim();
     if (!name) return;
     createMut.mutate({
-      year, category, name, kpi_type: "daily",
+      year,
+      category: addDraft.category,
+      name,
+      owner: addDraft.owner.trim() || null,
+      kpi_type: addDraft.kpi_type,
     });
   }
   function deleteRow(rec: InlineKpiRecord) {
@@ -230,20 +263,35 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col gap-1">
-      <div className="flex items-center justify-start gap-3 overflow-x-auto px-1 pb-0.5 whitespace-nowrap">
-        {toolbarRight ? <div className="flex shrink-0 items-center gap-2">{toolbarRight}</div> : null}
-        <div className="flex shrink-0 items-center gap-2 text-xs">
-          <span className="text-muted-foreground">Columns:</span>
-          <ToggleButton active={showYearSummary} onClick={() => setShowYearSummary((v) => !v)}>
-            {year - 2}-{year} YTD
-          </ToggleButton>
-          <ToggleButton active={showMonthSummary} onClick={() => setShowMonthSummary((v) => !v)}>
-            12 Months
-          </ToggleButton>
-          <ToggleButton active={showDailyColumns} onClick={() => setShowDailyColumns((v) => !v)}>
-            Daily Days
-          </ToggleButton>
+      <div className="flex items-center gap-3 overflow-x-auto px-1 pb-0.5 whitespace-nowrap">
+        <div className="flex min-w-0 flex-1 items-center justify-start gap-3">
+          {toolbarRight ? <div className="flex shrink-0 items-center gap-2">{toolbarRight}</div> : null}
+          <div className="flex shrink-0 items-center gap-2 text-xs">
+            <span className="text-muted-foreground">Columns:</span>
+            <ToggleButton active={showYearSummary} onClick={() => setShowYearSummary((v) => !v)}>
+              {year - 2}-{year} YTD
+            </ToggleButton>
+            <ToggleButton active={showMonthSummary} onClick={() => setShowMonthSummary((v) => !v)}>
+              12 Months
+            </ToggleButton>
+            <ToggleButton active={showDailyColumns} onClick={() => setShowDailyColumns((v) => !v)}>
+              Daily Days
+            </ToggleButton>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setEditingKpis((value) => !value)}
+          className={cn(
+            "ml-auto inline-flex shrink-0 items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+            editingKpis
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-background text-muted-foreground hover:bg-accent",
+          )}
+        >
+          {editingKpis ? <Check className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
+          {editingKpis ? "Done" : "Edit KPI"}
+        </button>
       </div>
 
       {error ? (
@@ -305,8 +353,12 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
                       categoryLabel={categoryLabel[rec.category]}
                       rowsInCategory={rows.length}
                       onTextBlur={handleTextBlur}
+                      onCategoryChange={handleCategoryChange}
+                      onTypeChange={handleTypeChange}
                       onCellBlur={handleCellBlur}
                       onDailyBlur={handleDailyBlur}
+                      editingKpis={editingKpis}
+                      categoryOptions={categoryOptions}
                       dayMonth={dayMonth}
                       dailyCell={dailyCell}
                       showYearSummary={showYearSummary}
@@ -316,7 +368,7 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
                       onDelete={() => deleteRow(rec)}
                     />
                   )),
-                  <tr key={`add-${cat}`}>
+                  editingKpis ? <tr key={`add-${cat}`}>
                     <td
                       className="sticky left-0 z-10 border-b border-r bg-[#13284a]/90 px-2 py-1"
                       style={{ left: 0 }}
@@ -330,13 +382,86 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
                          <Plus className="h-3 w-3" /> Add KPI in {categoryLabel[cat]}
                       </button>
                     </td>
-                  </tr>,
+                  </tr> : null,
                 ];
               })}
             </tbody>
           </table>
         )}
       </div>
+      {addDraft ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={(event) => { if (event.target === event.currentTarget) setAddDraft(null); }}
+        >
+          <div className="w-full max-w-xl rounded-md border bg-background shadow-xl">
+            <div className="flex items-center justify-between border-b px-4 py-3">
+              <div className="text-sm font-semibold">Add KPI</div>
+              <button type="button" onClick={() => setAddDraft(null)} className="text-muted-foreground hover:text-foreground">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid gap-3 p-4 md:grid-cols-2">
+              <label className="grid gap-1 text-xs text-muted-foreground">
+                Category
+                <select
+                  className="h-9 rounded-md border bg-background px-2 text-sm text-foreground"
+                  value={addDraft.category}
+                  onChange={(event) => setAddDraft((draft) => draft ? { ...draft, category: event.target.value as KpiCategory } : draft)}
+                >
+                  {categoryOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-muted-foreground">
+                KPI Type
+                <select
+                  className="h-9 rounded-md border bg-background px-2 text-sm text-foreground"
+                  value={addDraft.kpi_type}
+                  onChange={(event) => setAddDraft((draft) => draft ? { ...draft, kpi_type: event.target.value as KpiType } : draft)}
+                >
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-muted-foreground md:col-span-2">
+                KPI
+                <input
+                  className="h-9 rounded-md border bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+                  value={addDraft.name}
+                  onChange={(event) => setAddDraft((draft) => draft ? { ...draft, name: event.target.value } : draft)}
+                  maxLength={160}
+                  autoFocus
+                />
+              </label>
+              <label className="grid gap-1 text-xs text-muted-foreground md:col-span-2">
+                Owner
+                <input
+                  className="h-9 rounded-md border bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+                  value={addDraft.owner}
+                  onChange={(event) => setAddDraft((draft) => draft ? { ...draft, owner: event.target.value } : draft)}
+                  maxLength={120}
+                />
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 border-t px-4 py-3">
+              <button type="button" onClick={() => setAddDraft(null)} className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={submitAddDraft}
+                disabled={!addDraft.name.trim() || createMut.isPending}
+                className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
+              >
+                Add KPI
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -382,8 +507,12 @@ interface RowProps {
   categoryLabel: string;
   rowsInCategory: number;
   onTextBlur: (rec: InlineKpiRecord, field: "name" | "owner", value: string) => void;
+  onCategoryChange: (rec: InlineKpiRecord, category: KpiCategory) => void;
+  onTypeChange: (rec: InlineKpiRecord, kpiType: KpiType) => void;
   onCellBlur: (rec: InlineKpiRecord, field: keyof InlineKpiRecord, value: string) => void;
   onDailyBlur: (rec: InlineKpiRecord, day: number, which: "actual" | "goal", value: string) => void;
+  editingKpis: boolean;
+  categoryOptions: Array<{ value: KpiCategory; label: string }>;
   dailyCell: (rec: InlineKpiRecord, day: number) => KpiDailyValue | undefined;
   dayMonth: number;
   showYearSummary: boolean;
@@ -395,7 +524,7 @@ interface RowProps {
 
 function KpiRowPair({
   rec, isFirstInCategory, categoryLabel, rowsInCategory,
-  onTextBlur, onCellBlur, onDailyBlur, dailyCell, showYearSummary, showMonthSummary, showDailyColumns, todayDay, onDelete,
+  onTextBlur, onCategoryChange, onTypeChange, onCellBlur, onDailyBlur, dailyCell, editingKpis, categoryOptions, showYearSummary, showMonthSummary, showDailyColumns, todayDay, onDelete,
 }: RowProps) {
   // Each KPI is 2 rows: actual (top) and goal (bottom italic).
   // Category cell spans 2 * rowsInCategory (only rendered on first row of first KPI).
@@ -416,28 +545,57 @@ function KpiRowPair({
           style={{ left: 90, zIndex: 12 }}
           className="sticky border-b border-r bg-card px-1 py-0.5 text-center align-middle"
         >
-          <InlineText
-            value={rec.owner ?? ""}
-            onBlur={(v) => onTextBlur(rec, "owner", v)}
-            className="w-full"
-          />
+          {editingKpis ? (
+            <InlineText
+              value={rec.owner ?? ""}
+              onBlur={(v) => onTextBlur(rec, "owner", v)}
+              className="w-full"
+            />
+          ) : (
+            <span className="block truncate px-1 text-[11px]">{rec.owner ?? ""}</span>
+          )}
         </td>
         <td
           style={{ left: 150, zIndex: 12 }}
           className="sticky border-b border-r bg-card px-2 py-0.5 align-middle"
         >
-          <InlineText
-            value={rec.name}
-            onBlur={(v) => onTextBlur(rec, "name", v)}
-            className="w-full font-medium"
-          />
+          {editingKpis ? (
+            <div className="grid gap-1">
+              <select
+                value={rec.category}
+                onChange={(event) => onCategoryChange(rec, event.target.value as KpiCategory)}
+                className="h-6 w-full rounded border bg-background px-1 text-[10px] text-muted-foreground outline-none focus:ring-1 focus:ring-ring"
+              >
+                {categoryOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+              <InlineText
+                value={rec.name}
+                onBlur={(v) => onTextBlur(rec, "name", v)}
+                className="w-full font-medium"
+              />
+            </div>
+          ) : (
+            <span className="block truncate px-1 text-[11px] font-medium">{rec.name}</span>
+          )}
         </td>
         <td
           rowSpan={2}
           style={{ left: 402, zIndex: 12 }}
           className="sticky border-b border-r bg-card px-1 py-0.5 text-center align-middle text-[10px] uppercase text-muted-foreground shadow-[2px_0_0_0_rgba(0,0,0,0.08)]"
         >
-          {rec.kpi_type}
+          {editingKpis ? (
+            <select
+              value={rec.kpi_type}
+              onChange={(event) => onTypeChange(rec, event.target.value as KpiType)}
+              className="h-7 w-full rounded border bg-background px-1 text-[10px] uppercase outline-none focus:ring-1 focus:ring-ring"
+            >
+              <option value="daily">daily</option>
+              <option value="weekly">weekly</option>
+              <option value="monthly">monthly</option>
+            </select>
+          ) : rec.kpi_type}
         </td>
         {showYearSummary ? (
           <>
@@ -466,14 +624,16 @@ function KpiRowPair({
           );
         }) : null}
         <td rowSpan={2} className="border-b border-r px-1 text-center align-middle">
-          <button
-            type="button"
-            onClick={onDelete}
-            title="Delete KPI"
-            className="text-muted-foreground hover:text-destructive"
-          >
-            <Trash2 className="h-3 w-3" />
-          </button>
+          {editingKpis ? (
+            <button
+              type="button"
+              onClick={onDelete}
+              title="Delete KPI"
+              className="text-muted-foreground hover:text-destructive"
+            >
+              <Trash2 className="h-3 w-3" />
+            </button>
+          ) : null}
         </td>
       </tr>
       <tr className="hover:bg-accent/40">

@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Activity, ChevronDown, ClipboardList, Cpu, Database, Factory, Layers3, LayoutDashboard, Settings } from "lucide-react";
+import { Activity, ChevronDown, ClipboardList, Cpu, Database, Factory, Layers3, LayoutDashboard, Network, RefreshCw, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const goodyearLogo = new URL("../../assets/goodyearlogo.png", import.meta.url).href;
 
 const NAV_ITEMS = [
+  { to: "/close-loop", label: "Close Loop Management", icon: RefreshCw },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/plant-digital-twin", label: "Plant Digital Twin", icon: Network },
   { to: "/master-data", label: "Master Data", icon: Database },
-  { to: "/simulator", label: "Simulator", icon: Activity },
+  { to: "/simulator", label: "Data Connection", icon: Activity },
   { to: "/machines", label: "Machines", icon: Cpu },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 const KPI_ITEMS = [
   { to: "/kpi-record/plant", label: "Plant KPI", icon: Factory },
-  { to: "/kpi-record/mu", label: "MU KPI", icon: Layers3 },
+  { to: "/kpi-record/mu", label: "MU & HPT KPI", icon: Layers3 },
 ];
 
 export function Sidebar() {

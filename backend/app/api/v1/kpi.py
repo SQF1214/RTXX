@@ -143,6 +143,40 @@ def _bulk_upsert_daily(
 plant_router = APIRouter()
 
 
+def _ensure_plant_dor_defaults(db: Session, plant_id: int, year: int) -> None:
+    existing = set(
+        db.execute(
+            select(PlantKpiRecord.category, PlantKpiRecord.name).where(
+                PlantKpiRecord.plant_id == plant_id,
+                PlantKpiRecord.year == year,
+            )
+        ).all()
+    )
+    inserted = False
+    for order, tmpl in enumerate(MU_DOR_TEMPLATE):
+        if (tmpl.category, tmpl.name) in existing:
+            continue
+        db.add(
+            PlantKpiRecord(
+                plant_id=plant_id,
+                year=year,
+                category=tmpl.category,
+                name=tmpl.name,
+                kpi_type=tmpl.kpi_type,
+                owner=tmpl.owner,
+                unit=tmpl.unit,
+                display_order=order,
+            )
+        )
+        inserted = True
+    if not inserted:
+        return
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+
+
 @plant_router.get("", response_model=PlantKpiRecordList)
 def list_plant_kpi(
     plant_id: int = Query(..., ge=1),
@@ -156,6 +190,7 @@ def list_plant_kpi(
     del current_user
     _require_parent(db, Plant, plant_id, "Plant")
     effective_year = year if year is not None else _current_year()
+    _ensure_plant_dor_defaults(db, plant_id, effective_year)
 
     stmt = select(PlantKpiRecord).where(
         PlantKpiRecord.plant_id == plant_id,
@@ -278,7 +313,7 @@ def upsert_plant_kpi_daily(
 
 
 # ====================================================================
-# MU KPI
+# MU & HPT KPI
 # ====================================================================
 
 mu_router = APIRouter()

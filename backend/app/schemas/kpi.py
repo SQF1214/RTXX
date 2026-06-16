@@ -5,8 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-PlantKpiCategory = Literal["safety", "quality_waste", "delivery", "cost"]
 MuKpiCategory = Literal["safety", "quality", "delivery", "cost_waste", "people"]
+PlantKpiCategory = MuKpiCategory
 HptKpiCategory = MuKpiCategory
 MuHptKpiCategory = MuKpiCategory
 

@@ -7,14 +7,21 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
-from app.models.simulator import KpiDataPoint, KpiDefinition
+from app.models.simulator import AlarmEvent, DataBusinessArea, KpiAlarmThreshold, KpiDataPoint, KpiDefinition
 from app.models.user import User
 from app.schemas.simulator import (
+    DataBusinessAreaCreate,
+    DataBusinessAreaOut,
+    DataBusinessAreaUpdate,
+    KpiAlarmThresholdOut,
+    KpiAlarmThresholdRow,
+    KpiAlarmThresholdUpdate,
     KpiDataResponse,
     KpiDataPointOut,
     KpiDefinitionCreate,
     KpiDefinitionOut,
     KpiDefinitionUpdate,
+    has_integer_value_in_range,
 )
 from app.services.simulator import generate_history, generate_next_point, task_manager
 
@@ -26,6 +33,14 @@ def _require_kpi(db: Session, kpi_id: int) -> KpiDefinition:
     if kpi is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="KPI definition not found")
     return kpi
+
+
+def _require_simulated(kpi: KpiDefinition) -> None:
+    if kpi.source_type != "automatic" or not kpi.is_simulated:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Data generation and live streaming are only available for simulated data sources",
+        )
 
 
 def _kpi_out(db: Session, kpi: KpiDefinition) -> KpiDefinitionOut:
@@ -96,6 +111,9 @@ def create_kpi(
         owner_fields["machine_id"] = owner_id
 
     kpi_payload = payload.model_dump(exclude={"owner_id", "machine_id", "owner_kind"})
+    if kpi_payload.get("data_business_area_id") is not None:
+        if db.get(DataBusinessArea, kpi_payload["data_business_area_id"]) is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Data business area not found")
     kpi = KpiDefinition(**kpi_payload, **owner_fields)
     db.add(kpi)
     db.commit()
@@ -120,14 +138,24 @@ def update_kpi(
     _: User = Depends(get_current_user),
 ) -> KpiDefinitionOut:
     kpi = _require_kpi(db, kpi_id)
-    for field, value in payload.model_dump(exclude_none=True).items():
+    update_fields = payload.model_dump(exclude_none=True)
+    if update_fields.get("data_business_area_id") is not None:
+        if db.get(DataBusinessArea, update_fields["data_business_area_id"]) is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Data business area not found")
+    for field, value in update_fields.items():
         setattr(kpi, field, value)
-    if kpi.min_value >= kpi.max_value:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="min_value must be less than max_value")
-    if kpi.history_start >= kpi.history_end:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="history_start must be before history_end")
-    if kpi.frequency_seconds < 60:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="frequency must be at least 1 minute")
+    if kpi.source_type == "automatic" and kpi.is_simulated:
+        if kpi.min_value >= kpi.max_value:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="min_value must be less than max_value")
+        if kpi.value_type == "integer" and not has_integer_value_in_range(kpi.min_value, kpi.max_value):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="integer value range must include at least one whole number",
+            )
+        if kpi.history_start >= kpi.history_end:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="history_start must be before history_end")
+        if kpi.frequency_seconds < 60:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="frequency must be at least 1 minute")
     db.commit()
     db.refresh(kpi)
     if kpi.is_live:
@@ -156,6 +184,7 @@ def generate_kpi_history(
     _: User = Depends(get_current_user),
 ) -> KpiDefinitionOut:
     kpi = _require_kpi(db, kpi_id)
+    _require_simulated(kpi)
     generate_history(db, kpi)
     db.refresh(kpi)
     return _kpi_out(db, kpi)
@@ -168,6 +197,7 @@ def start_live(
     _: User = Depends(get_current_user),
 ) -> KpiDefinitionOut:
     kpi = _require_kpi(db, kpi_id)
+    _require_simulated(kpi)
     kpi.is_live = True
     db.commit()
     db.refresh(kpi)
@@ -224,3 +254,144 @@ def get_kpi_data(
         total=total,
         items=[KpiDataPointOut.model_validate(p) for p in items],
     )
+
+
+@router.get("/business-areas", response_model=list[DataBusinessAreaOut])
+def list_business_areas(
+    include_inactive: bool = Query(default=True),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> list[DataBusinessAreaOut]:
+    q = select(DataBusinessArea).order_by(DataBusinessArea.display_order, DataBusinessArea.name)
+    if not include_inactive:
+        q = q.where(DataBusinessArea.is_active.is_(True))
+    rows = db.execute(q).scalars().all()
+    return [DataBusinessAreaOut.model_validate(r) for r in rows]
+
+
+@router.post("/business-areas", response_model=DataBusinessAreaOut, status_code=status.HTTP_201_CREATED)
+def create_business_area(
+    payload: DataBusinessAreaCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> DataBusinessAreaOut:
+    name = payload.name.strip()
+    existing = db.execute(
+        select(DataBusinessArea).where(func.lower(DataBusinessArea.name) == name.lower())
+    ).scalar_one_or_none()
+    if existing is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Data business area already exists")
+    area = DataBusinessArea(name=name, is_active=payload.is_active, display_order=payload.display_order)
+    db.add(area)
+    db.commit()
+    db.refresh(area)
+    return DataBusinessAreaOut.model_validate(area)
+
+
+@router.put("/business-areas/{area_id}", response_model=DataBusinessAreaOut)
+def update_business_area(
+    area_id: int,
+    payload: DataBusinessAreaUpdate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> DataBusinessAreaOut:
+    area = db.get(DataBusinessArea, area_id)
+    if area is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Data business area not found")
+    update_fields = payload.model_dump(exclude_none=True)
+    if "name" in update_fields:
+        name = update_fields["name"].strip()
+        if len(name) < 1:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="name must not be empty")
+        conflict = db.execute(
+            select(DataBusinessArea)
+            .where(func.lower(DataBusinessArea.name) == name.lower())
+            .where(DataBusinessArea.id != area_id)
+        ).scalar_one_or_none()
+        if conflict is not None:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Data business area already exists")
+        area.name = name
+    if "is_active" in update_fields:
+        area.is_active = update_fields["is_active"]
+    if "display_order" in update_fields:
+        area.display_order = update_fields["display_order"]
+    db.commit()
+    db.refresh(area)
+    return DataBusinessAreaOut.model_validate(area)
+
+
+@router.delete("/business-areas/{area_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_business_area(
+    area_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> Response:
+    area = db.get(DataBusinessArea, area_id)
+    if area is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Data business area not found")
+    db.delete(area)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/alarm-thresholds", response_model=list[KpiAlarmThresholdRow])
+def list_alarm_thresholds(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> list[KpiAlarmThresholdRow]:
+    kpis = db.execute(select(KpiDefinition).order_by(KpiDefinition.name)).scalars().all()
+    thresholds = {
+        t.kpi_definition_id: t
+        for t in db.execute(select(KpiAlarmThreshold)).scalars().all()
+    }
+    rows: list[KpiAlarmThresholdRow] = []
+    for kpi in kpis:
+        t = thresholds.get(kpi.id)
+        rows.append(
+            KpiAlarmThresholdRow(
+                kpi_id=kpi.id,
+                kpi_name=kpi.name,
+                unit=kpi.unit,
+                min_value=kpi.min_value,
+                max_value=kpi.max_value,
+                threshold=KpiAlarmThresholdOut.model_validate(t) if t else None,
+            )
+        )
+    return rows
+
+
+@router.put("/kpis/{kpi_id}/alarm-threshold", response_model=KpiAlarmThresholdOut)
+def upsert_alarm_threshold(
+    kpi_id: int,
+    payload: KpiAlarmThresholdUpdate,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> KpiAlarmThresholdOut:
+    _require_kpi(db, kpi_id)
+    threshold = db.execute(
+        select(KpiAlarmThreshold).where(KpiAlarmThreshold.kpi_definition_id == kpi_id)
+    ).scalar_one_or_none()
+    if threshold is None:
+        threshold = KpiAlarmThreshold(kpi_definition_id=kpi_id)
+        db.add(threshold)
+    threshold.low_value = payload.low_value
+    threshold.high_value = payload.high_value
+    threshold.is_enabled = payload.is_enabled
+    db.commit()
+    db.refresh(threshold)
+    return KpiAlarmThresholdOut.model_validate(threshold)
+
+
+@router.delete("/kpis/{kpi_id}/alarm-threshold", status_code=status.HTTP_204_NO_CONTENT)
+def delete_alarm_threshold(
+    kpi_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> Response:
+    threshold = db.execute(
+        select(KpiAlarmThreshold).where(KpiAlarmThreshold.kpi_definition_id == kpi_id)
+    ).scalar_one_or_none()
+    if threshold is not None:
+        db.delete(threshold)
+        db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

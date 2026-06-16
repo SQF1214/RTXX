@@ -107,6 +107,15 @@ docker compose up --build -d
 
 ## Rule 8 — PRD 与需求同步维护
 
-- Master Data 与 Dashboard 的需求、字段、校验、API、用户流程或限制发生变化时，必须同步更新 `docs/master-data-prd.md`。
-- PRD 应精确描述当前已实现现状；已确认但未实现的需求必须单独标注为 planned / not implemented。
-- 后续实现需求前，先对照 PRD 明确变更范围；实现完成后再校准 PRD。
+- 每个功能模块对应一份 PRD，集中存放于 `docs/prd/`，索引见 `docs/prd/README.md`：
+  - Master Data → `docs/prd/master-data-prd.md`
+  - Dashboard → `docs/prd/dashboard-prd.md`
+  - Simulator → `docs/prd/simulator-prd.md`
+  - KPI Record → `docs/prd/kpi-record-prd.md`
+  - Plant Digital Twin → `docs/prd/plant-twin-prd.md`
+  - Close Loop → `docs/prd/close-loop-prd.md`
+  - Auth → `docs/prd/auth-prd.md`
+- 当任一功能的需求、字段、校验、API、用户流程或限制发生变化时，必须在**同一次变更**中同步更新对应功能的 PRD；跨功能改动需更新所有受影响的 PRD。
+- PRD 只描述当前已实现现状；前瞻性规划放在 `docs/dms-digital-twin-roadmap.md`，不写入功能 PRD。Close Loop 等部分实现的模块，PRD 仅记录已实现部分，并在 out-of-scope 中标注 planned / not implemented。
+- 新增功能模块时，在 `docs/prd/` 下新建对应 PRD 并更新 `docs/prd/README.md` 索引与本规则的清单。
+- 后续实现需求前，先对照对应 PRD 明确变更范围；实现完成后再校准 PRD。

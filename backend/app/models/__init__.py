@@ -10,7 +10,16 @@ from app.models.kpi import (
     PlantKpiRecord,
 )
 from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
-from app.models.simulator import KpiDataPoint, KpiDefinition
+from app.models.plant_twin import PlantLayout
+from app.models.simulator import (
+    AlarmEvent,
+    AlarmInvestigation,
+    AlarmWhyWhy,
+    DataBusinessArea,
+    KpiAlarmThreshold,
+    KpiDataPoint,
+    KpiDefinition,
+)
 from app.models.user import User
 
 __all__ = [
@@ -27,7 +36,13 @@ __all__ = [
     "MuKpiDailyValue",
     "MuKpiRecord",
     "Plant",
+    "PlantLayout",
     "PlantKpiDailyValue",
     "PlantKpiRecord",
+    "DataBusinessArea",
+    "KpiAlarmThreshold",
+    "AlarmEvent",
+    "AlarmInvestigation",
+    "AlarmWhyWhy",
     "User",
 ]
