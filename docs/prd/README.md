@@ -22,6 +22,7 @@ behavior, not intended future behavior.
 | Plant Digital Twin | [plant-twin-prd.md](plant-twin-prd.md) | `features/plant-twin/` | `api/v1/plant_twin.py` |
 | Close Loop | [close-loop-prd.md](close-loop-prd.md) | `features/close-loop/` | `api/v1/close_loop.py` |
 | Auth | [auth-prd.md](auth-prd.md) | `features/auth/` | `api/v1/auth.py`, `api/v1/users.py` |
+| User & Roles | [user-roles-prd.md](user-roles-prd.md) | `features/user-roles/` | `api/v1/users.py`, `api/v1/roles.py`, `api/v1/job_titles.py` |
 
 ## Notes
 

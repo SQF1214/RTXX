@@ -27,6 +27,8 @@ export interface KpiDefinition {
   data_hub_topic: string | null;
   is_live: boolean;
   data_point_count: number;
+  latest_value: number | null;
+  latest_timestamp: string | null;
   created_at: string;
   updated_at: string;
 }

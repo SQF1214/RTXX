@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -23,7 +25,7 @@ from app.schemas.simulator import (
     KpiDefinitionUpdate,
     has_integer_value_in_range,
 )
-from app.services.simulator import generate_history, generate_next_point, task_manager
+from app.services.simulator import backfill_to_now, generate_history, generate_next_point, get_last_point, task_manager
 
 router = APIRouter()
 
@@ -49,6 +51,10 @@ def _kpi_out(db: Session, kpi: KpiDefinition) -> KpiDefinitionOut:
     ).scalar_one()
     out = KpiDefinitionOut.model_validate(kpi)
     out.data_point_count = count
+    last_point = get_last_point(db, kpi.id)
+    if last_point is not None:
+        out.latest_value = last_point.value
+        out.latest_timestamp = last_point.timestamp
     return out
 
 
@@ -202,7 +208,12 @@ def start_live(
     db.commit()
     db.refresh(kpi)
     try:
+        # 方案 A: roll history_end forward to now and backfill the gap so the
+        # historical segment connects seamlessly to the live (now) segment.
+        backfill_to_now(db, kpi)
         generate_next_point(db, kpi)
+        kpi.history_end = datetime.now(tz=timezone.utc)
+        db.commit()
         task_manager.start(kpi_id, kpi.frequency_seconds)
     except RuntimeError as exc:
         kpi.is_live = False
@@ -220,6 +231,8 @@ def stop_live(
 ) -> KpiDefinitionOut:
     kpi = _require_kpi(db, kpi_id)
     kpi.is_live = False
+    # 方案 A: freeze history_end at the moment live streaming stops.
+    kpi.history_end = datetime.now(tz=timezone.utc)
     db.commit()
     db.refresh(kpi)
     task_manager.stop(kpi_id)
@@ -238,10 +251,8 @@ def get_kpi_data(
     _require_kpi(db, kpi_id)
     q = select(KpiDataPoint).where(KpiDataPoint.kpi_definition_id == kpi_id)
     if since:
-        from datetime import datetime
         q = q.where(KpiDataPoint.timestamp >= datetime.fromisoformat(since))
     if until:
-        from datetime import datetime
         q = q.where(KpiDataPoint.timestamp <= datetime.fromisoformat(until))
     total = db.execute(
         select(func.count()).where(KpiDataPoint.kpi_definition_id == kpi_id)

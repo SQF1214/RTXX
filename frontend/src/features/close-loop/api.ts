@@ -18,6 +18,10 @@ export interface AlarmEvent {
   acknowledged_at: string | null;
   closed_at: string | null;
   resolution_type: AlarmResolutionType | null;
+  breach_count: number;
+  last_value: number | null;
+  last_triggered_at: string | null;
+  recovered_at: string | null;
   owner_kind: AlarmOwnerKind;
   plant_name: string | null;
   mu_name: string | null;

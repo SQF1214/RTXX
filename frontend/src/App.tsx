@@ -12,6 +12,7 @@ import { SimulatorPage } from "@/features/simulator/SimulatorPage";
 import { CloseLoopPage } from "@/features/close-loop/CloseLoopPage";
 import { InvestigationReportPage } from "@/features/close-loop/InvestigationReportPage";
 import { WhyWhyAnalysisPage } from "@/features/close-loop/WhyWhyAnalysisPage";
+import { UserRolesPage } from "@/features/user-roles/UserRolesPage";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 
 const PlantTwinPage = lazy(() =>
@@ -50,6 +51,7 @@ export default function App() {
           }
         />
         <Route path="master-data" element={<MasterDataPage />} />
+        <Route path="user-roles" element={<UserRolesPage />} />
         <Route path="kpi-record" element={<Navigate to="/kpi-record/plant" replace />} />
         <Route path="kpi-record/plant" element={<PlantKpiPage />} />
         <Route path="kpi-record/mu" element={<MuKpiPage />} />

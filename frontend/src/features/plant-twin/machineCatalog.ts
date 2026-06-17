@@ -62,3 +62,8 @@ export const MACHINE_ORDER: MachineType[] = [
   "assembly",
   "curing",
 ];
+
+/** Narrow an arbitrary string (e.g. master-data ``machine_type``) to a known model type, or null. */
+export function asMachineType(value: string | null | undefined): MachineType | null {
+  return value && value in MACHINE_SPECS ? (value as MachineType) : null;
+}

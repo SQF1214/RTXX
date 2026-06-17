@@ -50,10 +50,26 @@ enabled threshold, an `alarm_events` row is created with:
 
 - `kind`: `low` or `high`.
 - `threshold_value`: the breached limit.
-- `value`: the breaching value.
+- `value`: the breaching value (the worst breach seen while the alarm is active).
 - `status`: `open` (initial), `acknowledged`, or `closed`.
 - `resolution_type`: `quick_close`, `investigation`, or `why_why` once resolved.
 - `triggered_at`, `acknowledged_at`, `closed_at`.
+- `breach_count`, `last_value`, `last_triggered_at`, `recovered_at`: edge-trigger
+  dedup tracking (see below).
+
+### 4.1 Edge-trigger de-duplication
+
+Alarms are **edge-triggered**, so a sustained breach does not spam new rows:
+
+- At most **one active (non-closed) alarm exists per KPI**.
+- While the value keeps breaching the *same* `kind`, the active alarm is updated
+  in place: `breach_count` increments, `last_value` / `last_triggered_at` update,
+  and `value` keeps the worst (highest for `high`, lowest for `low`) breach.
+- When the value returns within bounds, the active alarm is marked
+  `recovered_at` but **stays open** until a human acknowledges/closes it.
+- A subsequent breach **re-arms** the same alarm (clears `recovered_at`). If the
+  breach `kind` flips (low↔high), a new alarm is opened instead.
+
 
 ## 5. Functional Requirements
 
@@ -65,6 +81,8 @@ enabled threshold, an `alarm_events` row is created with:
   machine (machine code · name and parent HPT; falls back to HPT / MU / plant name
   for non-machine KPIs), type (high/low with direction icon), breaching value,
   threshold value, and triggered time.
+- Active alarms whose value has returned within bounds show a "Recovered" badge;
+  alarms updated by repeated breaches show a `×N` breach counter.
 - An "open count" badge is shown when viewing Open or All.
 - The list auto-refreshes every 10 seconds and supports manual refresh.
 - Empty state guides the user to configure thresholds and run live KPIs.

@@ -54,6 +54,8 @@ export interface V3MachinePlacement {
   hpt_id: number;
   hpt_name: string;
   mu_name: string;
+  /** 3D model variant resolved from master data; null -> plain block. */
+  machine_type: string | null;
 }
 
 export interface V3Layout {
@@ -93,6 +95,7 @@ export interface V3MachineOption {
   id: number;
   machine_id: string;
   name: string | null;
+  machine_type: string | null;
 }
 
 export interface V3HptGroup {

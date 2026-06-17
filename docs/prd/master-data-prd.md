@@ -52,7 +52,7 @@ Master Data is organized as a strict parent-child hierarchy:
 | 1 | Plant | None | `code`, `name`, `is_active` | `code` is globally unique |
 | 2 | Manufacturing Unit | Plant | `code`, `name`, `is_active` | `code` is unique within a Plant |
 | 3 | HPT | Manufacturing Unit | `code`, `name`, `is_active` | `code` is unique within an MU |
-| 4 | Machine ID | HPT | `machine_id`, `name`, `serial_number`, `is_active` | `machine_id` is unique within an HPT |
+| 4 | Machine ID | HPT | `machine_id`, `name`, `serial_number`, `machine_type`, `is_active` | `machine_id` is unique within an HPT |
 
 Deleting a parent removes its child records through cascade behavior.
 
@@ -93,7 +93,10 @@ Users can create records at the valid hierarchy level:
 Create forms:
 
 - Plant, MU, and HPT require `code` and `name`.
-- Machine ID requires `machine_id`; `name` and `serial_number` are optional.
+- Machine ID requires `machine_id`; `name`, `serial_number`, and `machine_type` are optional.
+- `machine_type` selects the **3D model variant** used in the Plant Digital Twin
+  (one of `mixing`, `extruder`, `calendar`, `assembly`, `curing`); empty means a
+  plain block is rendered.
 - Codes and machine IDs are trimmed and normalized to uppercase before submission.
 - Successful creation selects the newly created record and refreshes Master Data queries.
 
@@ -102,7 +105,7 @@ Create forms:
 The right details panel supports editing the selected record.
 
 - Plant, MU, and HPT support editing `code` and `name`.
-- Machine ID supports editing `machine_id`, `name`, and `serial_number`.
+- Machine ID supports editing `machine_id`, `name`, `serial_number`, and `machine_type`.
 - The details panel displays last updated time.
 - Machine details additionally display parent HPT, MU, and Plant as read-only fields.
 - Save refreshes Master Data queries after success.

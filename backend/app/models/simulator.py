@@ -177,6 +177,12 @@ class AlarmEvent(Base):
     triggered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Edge-trigger dedup: while an alarm is active these track the ongoing breach so we
+    # do not create a new row on every breaching data point.
+    breach_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    last_value: Mapped[float | None] = mapped_column(Float, nullable=True)
+    last_triggered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    recovered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

@@ -175,6 +175,14 @@ function AlarmRow({
         >
           {alarm.status}
         </span>
+        {alarm.recovered_at && alarm.status !== "closed" ? (
+          <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-amber-700">
+            Recovered
+          </span>
+        ) : null}
+        {alarm.breach_count > 1 ? (
+          <span className="ml-1 text-[11px] text-muted-foreground">×{alarm.breach_count}</span>
+        ) : null}
       </td>
       <td className="px-4 py-2">
         <div className="font-medium">{alarm.kpi_name}</div>

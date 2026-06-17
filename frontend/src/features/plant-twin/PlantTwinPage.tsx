@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
+  ClipboardPaste,
+  Copy,
   Edit3,
   Grid3x3,
   Image as ImageIcon,
@@ -21,20 +23,21 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { MACHINE_ORDER, MACHINE_SPECS } from "@/features/plant-twin/machineCatalog";
-import type { MachineType } from "@/features/plant-twin/types";
+import { MACHINE_SPECS, asMachineType } from "@/features/plant-twin/machineCatalog";
 import { fetchMasterData } from "@/features/master-data/api";
 import {
   fetchV3Layout,
   fetchV3MachineOptions,
   saveV3Layout,
   type V3MachineOption,
+  type V3MachinePlacement,
 } from "./api";
 import { PlantSceneV3, V3_DEFAULT_CAM } from "./scene/PlantSceneV3";
-import { usePlantTwinStore } from "./store";
+import { DEFAULT_MODEL_SCALE, usePlantTwinStore } from "./store";
 
 export function PlantTwinPage() {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const queryClient = useQueryClient();
 
   const plantId = usePlantTwinStore((s) => s.plantId);
   const setPlant = usePlantTwinStore((s) => s.setPlant);
@@ -53,6 +56,36 @@ export function PlantTwinPage() {
   const setUnderlayVisible = usePlantTwinStore((s) => s.setUnderlayVisible);
   const setUnderlayOpacity = usePlantTwinStore((s) => s.setUnderlayOpacity);
 
+  // Copy/paste of placed machines (clipboard lives in the store).
+  const selection = usePlantTwinStore((s) => s.selection);
+  const copyMachine = usePlantTwinStore((s) => s.copyMachine);
+  const pasteMachine = usePlantTwinStore((s) => s.pasteMachine);
+  // Pasted copies are unbound (master_machine_id 0) until re-bound; they cannot
+  // be saved, so block Save and warn the user while any exist.
+  const hasUnbound = usePlantTwinStore((s) =>
+    s.machines.some((m) => m.master_machine_id <= 0)
+  );
+
+  // Cmd/Ctrl+C copies the selected machine, Cmd/Ctrl+V pastes a copy.
+  useEffect(() => {
+    if (!editMode) return;
+    function onKey(e: KeyboardEvent) {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const el = document.activeElement as HTMLElement | null;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      const key = e.key.toLowerCase();
+      if (key === "c" && selection?.kind === "machine") {
+        e.preventDefault();
+        copyMachine(selection.id);
+      } else if (key === "v") {
+        e.preventDefault();
+        pasteMachine();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editMode, selection, copyMachine, pasteMachine]);
+
   // Plant list (layout is shared per plant).
   const plantsQuery = useQuery({
     queryKey: ["master-data", ""],
@@ -67,22 +100,30 @@ export function PlantTwinPage() {
     }
   }, [plantId, plants, setPlant]);
 
-  // Shared layout for the active plant.
+  // Shared layout for the active plant. Focus/reconnect refetches are disabled so
+  // a background refresh can never silently wipe unsaved edits mid-session.
   const layoutQuery = useQuery({
     queryKey: ["v3-layout", plantId],
     queryFn: () => fetchV3Layout(plantId as number),
     enabled: plantId != null,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
+  // Hydrate from the server only when there are no unsaved local edits, so a
+  // late-arriving refetch cannot clobber a pasted/edited-but-unsaved layout.
   useEffect(() => {
-    if (layoutQuery.data) {
+    if (layoutQuery.data && !dirty) {
       hydrate(layoutQuery.data);
     }
-  }, [layoutQuery.data, hydrate]);
+  }, [layoutQuery.data, dirty, hydrate]);
 
   const saveMutation = useMutation({
     mutationFn: () => saveV3Layout(plantId as number, toMutation()),
     onSuccess: (layout) => {
+      // Keep the query cache in sync with what we just persisted so a later
+      // remount/refetch shows the saved layout instead of a stale copy.
+      queryClient.setQueryData(["v3-layout", plantId], layout);
       hydrate(layout);
       markSaved();
     },
@@ -198,14 +239,18 @@ export function PlantTwinPage() {
             </Button>
 
             <div className="ml-auto flex items-center gap-2">
-              {dirty ? (
+              {hasUnbound ? (
+                <span className="text-xs font-medium text-amber-600">
+                  Bind pasted copies before saving
+                </span>
+              ) : dirty ? (
                 <span className="text-xs font-medium text-amber-600">Unsaved changes</span>
               ) : null}
               <Button
                 variant="default"
                 size="sm"
                 className="gap-1.5"
-                disabled={!dirty || saveMutation.isPending || plantId == null}
+                disabled={!dirty || hasUnbound || saveMutation.isPending || plantId == null}
                 onClick={() => saveMutation.mutate()}
               >
                 {saveMutation.isPending ? (
@@ -307,7 +352,6 @@ function Inspector() {
   const selection = usePlantTwinStore((s) => s.selection);
   const machines = usePlantTwinStore((s) => s.machines);
   const buildings = usePlantTwinStore((s) => s.buildings);
-  const models = usePlantTwinStore((s) => s.models);
   const site = usePlantTwinStore((s) => s.site);
   const setSite = usePlantTwinStore((s) => s.setSite);
 
@@ -315,25 +359,22 @@ function Inspector() {
   const rotateMachine = usePlantTwinStore((s) => s.rotateMachine);
   const toggleMachineLock = usePlantTwinStore((s) => s.toggleMachineLock);
   const removeMachine = usePlantTwinStore((s) => s.removeMachine);
+  const copyMachine = usePlantTwinStore((s) => s.copyMachine);
+  const pasteMachine = usePlantTwinStore((s) => s.pasteMachine);
+  const clipboard = usePlantTwinStore((s) => s.clipboard);
   const updateBuilding = usePlantTwinStore((s) => s.updateBuilding);
   const toggleBuildingLock = usePlantTwinStore((s) => s.toggleBuildingLock);
   const removeBuilding = usePlantTwinStore((s) => s.removeBuilding);
-  const addModel = usePlantTwinStore((s) => s.addModel);
-  const updateModel = usePlantTwinStore((s) => s.updateModel);
-  const rotateModel = usePlantTwinStore((s) => s.rotateModel);
-  const toggleModelLock = usePlantTwinStore((s) => s.toggleModelLock);
-  const removeModel = usePlantTwinStore((s) => s.removeModel);
 
   const machine = selection?.kind === "machine" ? machines.find((m) => m.id === selection.id) : null;
   const building = selection?.kind === "building" ? buildings.find((b) => b.id === selection.id) : null;
-  const model = selection?.kind === "model" ? models.find((m) => m.id === selection.id) : null;
 
   return (
     <aside className="flex w-72 shrink-0 flex-col border-l border-slate-200 bg-white">
       <div className="border-b border-slate-100 px-4 py-3">
         <h2 className="text-sm font-semibold text-slate-800">Inspector</h2>
         <p className="text-xs text-slate-400">
-          {machines.length} machines · {models.length} models · {buildings.length} areas
+          {machines.length} machines · {buildings.length} areas
         </p>
       </div>
 
@@ -341,17 +382,16 @@ function Inspector() {
         {/* ── Add a master-data machine ── */}
         <MachinePicker plantId={plantId} />
 
-        <div className="border-t border-slate-100" />
-
-        {/* ── Add detailed 3D model (reused from V1) ── */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Add 3D Model</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {MACHINE_ORDER.map((type) => (
-              <ModelButton key={type} type={type} onClick={() => addModel(type)} />
-            ))}
-          </div>
-        </div>
+        {clipboard ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full gap-1.5"
+            onClick={() => pasteMachine()}
+          >
+            <ClipboardPaste className="h-4 w-4" /> Paste copied machine
+          </Button>
+        ) : null}
 
         <div className="border-t border-slate-100" />
 
@@ -371,9 +411,9 @@ function Inspector() {
         <div className="border-t border-slate-100" />
 
         {/* ── Selected element editor ── */}
-        {!machine && !building && !model ? (
+        {!machine && !building ? (
           <p className="text-sm text-slate-400">
-            Add a machine, 3D model or building, then select it in the scene to edit it.
+            Add a machine or building, then select it in the scene to edit it.
           </p>
         ) : null}
 
@@ -384,22 +424,18 @@ function Inspector() {
               <h3 className="truncate text-sm font-semibold text-slate-800">{machine.name}</h3>
             </div>
 
-            {/* Identity comes from master data and is read-only. */}
-            <Row label="Machine ID" value={machine.machine_id} />
-            <Row label="HPT" value={machine.hpt_name} />
-            <Row label="Unit" value={machine.mu_name} />
+            {machine.master_machine_id <= 0 ? (
+              <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                Unbound copy — pick a master-data machine in <b>Add Machine</b> above
+                to assign its id before saving.
+              </p>
+            ) : null}
 
-            <div className="grid grid-cols-3 gap-2">
-              <Field label="Width">
-                <SizeInput value={machine.width} disabled={machine.locked} onChange={(v) => updateMachine(machine.id, { width: v })} />
-              </Field>
-              <Field label="Depth">
-                <SizeInput value={machine.depth} disabled={machine.locked} onChange={(v) => updateMachine(machine.id, { depth: v })} />
-              </Field>
-              <Field label="Height">
-                <SizeInput value={machine.height} disabled={machine.locked} onChange={(v) => updateMachine(machine.id, { height: v })} />
-              </Field>
-            </div>
+            <Row label="Machine ID" value={machine.machine_id || "—"} />
+            <Row label="HPT" value={machine.hpt_name || "—"} />
+            <Row label="Unit" value={machine.mu_name || "—"} />
+
+            <MachineSizeEditor machine={machine} onUpdate={(patch) => updateMachine(machine.id, patch)} />
 
             <Field label="Color">
               <input
@@ -420,6 +456,17 @@ function Inspector() {
                 </Button>
                 <Button variant="outline" size="sm" className="flex-1 gap-1" disabled={machine.locked} onClick={() => rotateMachine(machine.id, Math.PI / 12)}>
                   <RotateCw className="h-4 w-4" /> 15°
+                </Button>
+              </div>
+            </Field>
+
+            <Field label="Copy / Paste">
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="flex-1 gap-1" onClick={() => copyMachine(machine.id)}>
+                  <Copy className="h-4 w-4" /> Copy
+                </Button>
+                <Button variant="outline" size="sm" className="flex-1 gap-1" disabled={!clipboard} onClick={() => pasteMachine()}>
+                  <ClipboardPaste className="h-4 w-4" /> Paste
                 </Button>
               </div>
             </Field>
@@ -492,90 +539,24 @@ function Inspector() {
             </Button>
           </div>
         ) : null}
-
-        {model ? (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: MACHINE_SPECS[model.type].color }} />
-              <h3 className="truncate text-sm font-semibold text-slate-800">{model.name}</h3>
-            </div>
-
-            <Field label="Name">
-              <Input
-                value={model.name}
-                disabled={model.locked}
-                onChange={(e) => updateModel(model.id, { name: e.target.value })}
-                className="h-9"
-              />
-            </Field>
-
-            <Row label="Type" value={MACHINE_SPECS[model.type].label} />
-
-            <Field label={`Scale — ${model.scale.toFixed(1)}×`}>
-              <div className="flex items-center gap-2">
-                <input
-                  type="range"
-                  min={0.2}
-                  max={20}
-                  step={0.1}
-                  value={model.scale}
-                  disabled={model.locked}
-                  onChange={(e) => updateModel(model.id, { scale: Number(e.target.value) })}
-                  className="h-1.5 flex-1 cursor-pointer accent-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-                />
-                <Input
-                  type="number"
-                  value={model.scale}
-                  min={0.2}
-                  max={20}
-                  step={0.1}
-                  disabled={model.locked}
-                  onChange={(e) => updateModel(model.id, { scale: Number(e.target.value) || 0.2 })}
-                  className="h-9 w-16 px-1 text-center"
-                />
-              </div>
-            </Field>
-
-            <Row label="Position" value={`X ${model.x.toFixed(0)} · Z ${model.z.toFixed(0)}`} />
-
-            <Field label="Rotate">
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" className="flex-1 gap-1" disabled={model.locked} onClick={() => rotateModel(model.id, -Math.PI / 12)}>
-                  <RotateCcw className="h-4 w-4" /> 15°
-                </Button>
-                <Button variant="outline" size="sm" className="flex-1 gap-1" disabled={model.locked} onClick={() => rotateModel(model.id, Math.PI / 12)}>
-                  <RotateCw className="h-4 w-4" /> 15°
-                </Button>
-              </div>
-            </Field>
-
-            <Button
-              variant={model.locked ? "default" : "outline"}
-              size="sm"
-              className="w-full gap-1.5"
-              onClick={() => toggleModelLock(model.id)}
-            >
-              {model.locked ? (
-                <><Lock className="h-4 w-4" /> Locked — click to unlock</>
-              ) : (
-                <><Lock className="h-4 w-4" /> Unlocked — click to lock</>
-              )}
-            </Button>
-
-            <Button variant="outline" size="sm" className="w-full gap-1.5 text-rose-600 hover:bg-rose-50 hover:text-rose-700" onClick={() => removeModel(model.id)}>
-              <Trash2 className="h-4 w-4" /> Delete model
-            </Button>
-          </div>
-        ) : null}
       </div>
     </aside>
   );
 }
 
-/** Picks a master-data machine (HPT grouped) and adds it to the layout. */
+/** Picks a master-data machine (HPT grouped) and adds it to the layout. When an
+ *  unbound copy is selected, the same picker re-binds it instead of placing new. */
 function MachinePicker({ plantId }: { plantId: number | null }) {
   const machines = usePlantTwinStore((s) => s.machines);
+  const selection = usePlantTwinStore((s) => s.selection);
   const addMachinePlacement = usePlantTwinStore((s) => s.addMachinePlacement);
+  const rebindMachine = usePlantTwinStore((s) => s.rebindMachine);
+
+  // If the selected machine is an unbound copy, this picker binds it.
+  const selectedMachine =
+    selection?.kind === "machine" ? machines.find((m) => m.id === selection.id) : null;
+  const bindingTarget =
+    selectedMachine && selectedMachine.master_machine_id <= 0 ? selectedMachine : null;
 
   const [hptId, setHptId] = useState<number | null>(null);
   const [machineId, setMachineId] = useState<number | null>(null);
@@ -587,9 +568,9 @@ function MachinePicker({ plantId }: { plantId: number | null }) {
   });
   const groups = optionsQuery.data?.groups ?? [];
 
-  // Machines already placed cannot be added again.
+  // Machines already placed (and bound) cannot be added/bound again.
   const placedIds = useMemo(
-    () => new Set(machines.map((m) => m.master_machine_id)),
+    () => new Set(machines.filter((m) => m.master_machine_id > 0).map((m) => m.master_machine_id)),
     [machines]
   );
 
@@ -616,18 +597,32 @@ function MachinePicker({ plantId }: { plantId: number | null }) {
     if (machineId == null || activeGroup == null) return;
     const option = activeGroup.machines.find((m) => m.id === machineId);
     if (!option) return;
-    addMachinePlacement({
+    const withGroup = {
       ...option,
       hpt_id: activeGroup.hpt_id,
       hpt_name: activeGroup.hpt_name,
       mu_name: activeGroup.mu_name,
-    });
+    };
+    if (bindingTarget) {
+      // Assign the chosen master machine to the selected unbound copy.
+      rebindMachine(bindingTarget.id, withGroup);
+    } else {
+      addMachinePlacement(withGroup);
+    }
     setMachineId(null);
   }
 
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Add Machine</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        {bindingTarget ? "Assign Machine ID" : "Add Machine"}
+      </h3>
+
+      {bindingTarget ? (
+        <p className="text-xs text-amber-600">
+          Pick a machine to bind the selected copy.
+        </p>
+      ) : null}
 
       {optionsQuery.isLoading ? (
         <p className="text-xs text-slate-400">Loading machines…</p>
@@ -675,7 +670,7 @@ function MachinePicker({ plantId }: { plantId: number | null }) {
             disabled={machineId == null}
             onClick={handleAdd}
           >
-            <Plus className="h-4 w-4" /> Place machine
+            <Plus className="h-4 w-4" /> {bindingTarget ? "Bind machine id" : "Place machine"}
           </Button>
         </>
       )}
@@ -683,19 +678,64 @@ function MachinePicker({ plantId }: { plantId: number | null }) {
   );
 }
 
-function ModelButton({ type, onClick }: { type: MachineType; onClick: () => void }) {
-  const spec = MACHINE_SPECS[type];
+function MachineSizeEditor({
+  machine,
+  onUpdate,
+}: {
+  machine: V3MachinePlacement;
+  onUpdate: (patch: Partial<Pick<V3MachinePlacement, "width" | "depth" | "height">>) => void;
+}) {
+  const modelType = asMachineType(machine.machine_type);
+
+  // Machines mapped to a 3D model are resized with a single uniform Scale that
+  // preserves the catalog's native proportions; plain blocks keep free W/D/H.
+  if (modelType) {
+    const native = MACHINE_SPECS[modelType].size;
+    const scale = machine.width / native.w || DEFAULT_MODEL_SCALE;
+    const apply = (s: number) => {
+      const next = Math.min(20, Math.max(0.2, s));
+      onUpdate({ width: native.w * next, depth: native.d * next, height: native.h * next });
+    };
+    return (
+      <Field label={`Scale — ${scale.toFixed(1)}×`}>
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            min={0.2}
+            max={20}
+            step={0.1}
+            value={scale}
+            disabled={machine.locked}
+            onChange={(e) => apply(Number(e.target.value))}
+            className="h-1.5 flex-1 cursor-pointer accent-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+          />
+          <Input
+            type="number"
+            value={Number(scale.toFixed(1))}
+            min={0.2}
+            max={20}
+            step={0.1}
+            disabled={machine.locked}
+            onChange={(e) => apply(Number(e.target.value) || 0.2)}
+            className="h-9 w-16 px-1 text-center"
+          />
+        </div>
+      </Field>
+    );
+  }
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
-      title={spec.description}
-    >
-      <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: spec.color }} />
-      {spec.label}
-      <Plus className="h-3 w-3 text-slate-400" />
-    </button>
+    <div className="grid grid-cols-3 gap-2">
+      <Field label="Width">
+        <SizeInput value={machine.width} disabled={machine.locked} onChange={(v) => onUpdate({ width: v })} />
+      </Field>
+      <Field label="Depth">
+        <SizeInput value={machine.depth} disabled={machine.locked} onChange={(v) => onUpdate({ depth: v })} />
+      </Field>
+      <Field label="Height">
+        <SizeInput value={machine.height} disabled={machine.locked} onChange={(v) => onUpdate({ height: v })} />
+      </Field>
+    </div>
   );
 }
 

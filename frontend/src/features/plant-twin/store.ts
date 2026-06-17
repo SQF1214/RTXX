@@ -5,17 +5,28 @@ import type {
   V3LayoutUpdate,
   V3MachineOption,
   V3MachinePlacement,
-  V3Model,
-  V3ModelType,
   V3Site,
   V3Underlay,
 } from "./api";
+import { MACHINE_SPECS, asMachineType } from "./machineCatalog";
 
-export type V3SelectedKind = "machine" | "building" | "model";
+export type V3SelectedKind = "machine" | "building";
 
 export interface V3Selection {
   kind: V3SelectedKind;
   id: string;
+}
+
+/** Visual props copied from a placed machine, ready to paste as an unbound copy. */
+export interface MachineClipboard {
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  height: number;
+  color: string;
+  rotation: number;
+  machine_type: string | null;
 }
 
 interface PlantTwinState {
@@ -29,7 +40,9 @@ interface PlantTwinState {
   buildings: V3Building[];
   /** Machine placements bound to master-data machines. */
   machines: V3MachinePlacement[];
-  models: V3Model[];
+
+  /** Copied machine visual props, available to paste as a new unbound copy. */
+  clipboard: MachineClipboard | null;
 
   selection: V3Selection | null;
   snapEnabled: boolean;
@@ -61,19 +74,21 @@ interface PlantTwinState {
   ) => void;
   toggleMachineLock: (id: string) => void;
   removeMachine: (id: string) => void;
+  /** Re-bind a placement to a different master-data machine (changes its id/type). */
+  rebindMachine: (
+    id: string,
+    option: V3MachineOption & { hpt_id: number; hpt_name: string; mu_name: string }
+  ) => void;
+  /** Copy the selected machine's visual props to the clipboard. */
+  copyMachine: (id: string) => void;
+  /** Paste an unbound copy of the clipboard machine; must be re-bound before saving. */
+  pasteMachine: () => void;
 
   addBuilding: () => void;
   moveBuilding: (id: string, x: number, z: number) => void;
   updateBuilding: (id: string, patch: Partial<Omit<V3Building, "id">>) => void;
   toggleBuildingLock: (id: string) => void;
   removeBuilding: (id: string) => void;
-
-  addModel: (type: V3ModelType) => void;
-  moveModel: (id: string, x: number, z: number) => void;
-  rotateModel: (id: string, delta: number) => void;
-  updateModel: (id: string, patch: Partial<Omit<V3Model, "id">>) => void;
-  toggleModelLock: (id: string) => void;
-  removeModel: (id: string) => void;
 }
 
 function uid(prefix: string): string {
@@ -83,16 +98,11 @@ function uid(prefix: string): string {
 const BUILDING_COLORS = ["#dbeafe", "#dcfce7", "#fef3c7", "#fae8ff", "#e0f2fe"];
 const MACHINE_COLORS = ["#f59e0b", "#14b8a6", "#6366f1", "#10b981", "#f43f5e", "#0ea5e9"];
 
+/** Default uniform scale applied to a model-backed machine when first placed. */
+export const DEFAULT_MODEL_SCALE = 1.5;
+
 const DEFAULT_SITE: V3Site = { width: 1000, depth: 750 };
 const DEFAULT_UNDERLAY: V3Underlay = { visible: true, opacity: 0.95 };
-
-const MODEL_LABELS: Record<V3ModelType, string> = {
-  mixing: "Mixing",
-  extruder: "Extruder",
-  calendar: "Calender",
-  assembly: "Assembly",
-  curing: "Curing",
-};
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -107,7 +117,8 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
   underlay: DEFAULT_UNDERLAY,
   buildings: [],
   machines: [],
-  models: [],
+
+  clipboard: null,
 
   selection: null,
   snapEnabled: true,
@@ -125,7 +136,7 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
       underlay: layout.underlay,
       buildings: layout.buildings,
       machines: layout.machines,
-      models: layout.models,
+      clipboard: null,
       loaded: true,
       dirty: false,
       selection: null,
@@ -139,7 +150,7 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
       site: s.site,
       underlay: s.underlay,
       buildings: s.buildings,
-      models: s.models,
+      models: [],
       machines: s.machines.map((m) => ({
         id: m.id,
         master_machine_id: m.master_machine_id,
@@ -179,14 +190,25 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
         return s;
       }
       const id = uid("mac");
+      // When the machine has a known 3D model type, default its footprint to the
+      // model's native size × DEFAULT_MODEL_SCALE so the detailed model renders
+      // at a readable size on the site while keeping its native proportions.
+      const modelType = asMachineType(option.machine_type);
+      const size = modelType
+        ? {
+            w: MACHINE_SPECS[modelType].size.w * DEFAULT_MODEL_SCALE,
+            d: MACHINE_SPECS[modelType].size.d * DEFAULT_MODEL_SCALE,
+            h: MACHINE_SPECS[modelType].size.h * DEFAULT_MODEL_SCALE,
+          }
+        : { w: 20, d: 20, h: 12 };
       const placement: V3MachinePlacement = {
         id,
         master_machine_id: option.id,
         x: 0,
         z: 0,
-        width: 20,
-        depth: 20,
-        height: 12,
+        width: size.w,
+        depth: size.d,
+        height: size.h,
         rotation: 0,
         color: MACHINE_COLORS[s.machines.length % MACHINE_COLORS.length],
         locked: false,
@@ -195,6 +217,7 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
         hpt_id: option.hpt_id,
         hpt_name: option.hpt_name,
         mu_name: option.mu_name,
+        machine_type: option.machine_type ?? null,
       };
       return {
         machines: [...s.machines, placement],
@@ -235,6 +258,91 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
       selection: s.selection?.id === id ? null : s.selection,
       dirty: true,
     })),
+
+  rebindMachine: (id, option) =>
+    set((s) => {
+      // Cannot bind to a master machine that is already placed elsewhere.
+      if (s.machines.some((m) => m.id !== id && m.master_machine_id === option.id)) {
+        return s;
+      }
+      return {
+        machines: s.machines.map((m) => {
+          if (m.id !== id) return m;
+          // Preserve the visual scale factor across a type change so the model
+          // keeps its on-site size instead of snapping back to native.
+          const oldType = asMachineType(m.machine_type);
+          const newType = asMachineType(option.machine_type ?? null);
+          let size = { width: m.width, depth: m.depth, height: m.height };
+          if (newType) {
+            const native = MACHINE_SPECS[newType].size;
+            const scale = oldType ? m.width / MACHINE_SPECS[oldType].size.w : DEFAULT_MODEL_SCALE;
+            size = { width: native.w * scale, depth: native.d * scale, height: native.h * scale };
+          }
+          return {
+            ...m,
+            ...size,
+            master_machine_id: option.id,
+            machine_id: option.machine_id,
+            name: option.name || option.machine_id,
+            hpt_id: option.hpt_id,
+            hpt_name: option.hpt_name,
+            mu_name: option.mu_name,
+            machine_type: option.machine_type ?? null,
+          };
+        }),
+        dirty: true,
+      };
+    }),
+
+  copyMachine: (id) =>
+    set((s) => {
+      const m = s.machines.find((x) => x.id === id);
+      if (!m) return s;
+      return {
+        clipboard: {
+          x: m.x,
+          z: m.z,
+          width: m.width,
+          depth: m.depth,
+          height: m.height,
+          color: m.color,
+          rotation: m.rotation,
+          machine_type: m.machine_type,
+        },
+      };
+    }),
+
+  pasteMachine: () =>
+    set((s) => {
+      const c = s.clipboard;
+      if (!c) return s;
+      const id = uid("mac");
+      // An unbound copy (master_machine_id 0). It renders from the copied type
+      // but must be re-bound to a real master-data machine before it can be saved.
+      const placement: V3MachinePlacement = {
+        id,
+        master_machine_id: 0,
+        x: c.x + 15,
+        z: c.z + 15,
+        width: c.width,
+        depth: c.depth,
+        height: c.height,
+        rotation: c.rotation,
+        color: c.color,
+        locked: false,
+        machine_id: "",
+        name: "Unassigned copy",
+        hpt_id: 0,
+        hpt_name: "",
+        mu_name: "",
+        machine_type: c.machine_type,
+      };
+      return {
+        machines: [...s.machines, placement],
+        selection: { kind: "machine", id },
+        dirty: true,
+      };
+    }),
 
   addBuilding: () =>
     set((s) => {
@@ -277,60 +385,6 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
   removeBuilding: (id) =>
     set((s) => ({
       buildings: s.buildings.filter((b) => b.id !== id),
-      selection: s.selection?.id === id ? null : s.selection,
-      dirty: true,
-    })),
-
-  addModel: (type) =>
-    set((s) => {
-      const id = uid("mdl");
-      const count = s.models.filter((m) => m.type === type).length + 1;
-      const model: V3Model = {
-        id,
-        type,
-        name: `${MODEL_LABELS[type]} ${count}`,
-        x: 0,
-        z: 0,
-        rotation: 0,
-        scale: 3,
-        locked: false,
-      };
-      return { models: [...s.models, model], selection: { kind: "model", id }, dirty: true };
-    }),
-
-  moveModel: (id, x, z) =>
-    set((s) => ({
-      models: s.models.map((m) => (m.id === id ? { ...m, x, z } : m)),
-      dirty: true,
-    })),
-
-  rotateModel: (id, delta) =>
-    set((s) => ({
-      models: s.models.map((m) =>
-        m.id === id ? { ...m, rotation: m.rotation + delta } : m
-      ),
-      dirty: true,
-    })),
-
-  updateModel: (id, patch) =>
-    set((s) => ({
-      models: s.models.map((m) =>
-        m.id === id
-          ? { ...m, ...patch, scale: patch.scale != null ? clamp(patch.scale, 0.2, 20) : m.scale }
-          : m
-      ),
-      dirty: true,
-    })),
-
-  toggleModelLock: (id) =>
-    set((s) => ({
-      models: s.models.map((m) => (m.id === id ? { ...m, locked: !m.locked } : m)),
-      dirty: true,
-    })),
-
-  removeModel: (id) =>
-    set((s) => ({
-      models: s.models.filter((m) => m.id !== id),
       selection: s.selection?.id === id ? null : s.selection,
       dirty: true,
     })),

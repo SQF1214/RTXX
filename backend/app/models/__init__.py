@@ -10,6 +10,7 @@ from app.models.kpi import (
     PlantKpiRecord,
 )
 from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
+from app.models.org import JobTitle, Role, UserOrgScope
 from app.models.plant_twin import PlantLayout
 from app.models.simulator import (
     AlarmEvent,
@@ -44,5 +45,8 @@ __all__ = [
     "AlarmEvent",
     "AlarmInvestigation",
     "AlarmWhyWhy",
+    "JobTitle",
+    "Role",
+    "UserOrgScope",
     "User",
 ]

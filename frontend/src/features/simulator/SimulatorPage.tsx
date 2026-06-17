@@ -93,6 +93,18 @@ function formatKpiValue(value: number, valueType: KpiValueType): string {
   return valueType === "integer" ? String(Math.round(value)) : String(value);
 }
 
+function formatRelativeTime(iso: string): string {
+  const then = new Date(iso).getTime();
+  const diffSec = Math.round((Date.now() - then) / 1000);
+  if (diffSec < 5) return "just now";
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
 function hasIntegerValueInRange(minValue: number, maxValue: number): boolean {
   return Math.ceil(minValue) <= Math.floor(maxValue);
 }
@@ -270,6 +282,8 @@ function KpiSimulatorTab() {
     queryKey: owner ? ["simulator-kpis", owner.kind, owner.id] : ["simulator-kpis", "none"],
     queryFn: () => (owner ? listKpis({ owner_kind: owner.kind, owner_id: owner.id }) : Promise.resolve([])),
     enabled: !!owner,
+    refetchInterval: (query) =>
+      (query.state.data ?? []).some((k) => k.is_live) ? 5000 : false,
   });
 
   const selectedKpi = kpis.find((k) => k.id === selectedKpiId) ?? null;
@@ -576,33 +590,46 @@ function KpiListItem({
         type="button"
         onClick={onSelect}
         className={cn(
-          "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors",
+          "flex w-full flex-col gap-1 rounded-md px-2 py-1.5 text-left text-xs transition-colors",
           isSelected ? "bg-accent text-accent-foreground font-medium" : "hover:bg-accent/60"
         )}
       >
-        <span className="min-w-0 flex-1 truncate font-medium">{kpi.name}</span>
-        {businessAreaName ? (
-          <span className="inline-flex max-w-[5rem] shrink-0 items-center gap-1 truncate rounded-full bg-[#004ea8]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#004ea8]">
-            <Tags className="h-3 w-3 shrink-0" />
-            <span className="truncate">{businessAreaName}</span>
+        <div className="flex w-full items-center gap-2">
+          <span className="min-w-0 flex-1 truncate font-medium">{kpi.name}</span>
+          {businessAreaName ? (
+            <span className="inline-flex max-w-[5rem] shrink-0 items-center gap-1 truncate rounded-full bg-[#004ea8]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#004ea8]">
+              <Tags className="h-3 w-3 shrink-0" />
+              <span className="truncate">{businessAreaName}</span>
+            </span>
+          ) : null}
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase",
+              isManual ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"
+            )}
+          >
+            {isManual ? "Manual" : "Auto"}
           </span>
-        ) : null}
-        <span
-          className={cn(
-            "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase",
-            isManual ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"
-          )}
-        >
-          {isManual ? "Manual" : "Auto"}
-        </span>
-        <span
-          className={cn(
-            "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase",
-            kpi.is_live ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground"
-          )}
-        >
-          {kpi.is_live ? "Live" : "Off"}
-        </span>
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase",
+              kpi.is_live ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground"
+            )}
+          >
+            {kpi.is_live ? "Live" : "Off"}
+          </span>
+        </div>
+        {kpi.latest_value != null && kpi.latest_timestamp ? (
+          <div className="flex w-full items-baseline justify-between gap-2 text-[10px] text-muted-foreground">
+            <span className="font-semibold tabular-nums text-slate-700">
+              {formatKpiValue(kpi.latest_value, kpi.value_type)}
+              {kpi.unit ? <span className="ml-0.5 font-normal text-muted-foreground">{kpi.unit}</span> : null}
+            </span>
+            <span className="shrink-0 tabular-nums">{formatRelativeTime(kpi.latest_timestamp)}</span>
+          </div>
+        ) : (
+          <div className="text-[10px] text-muted-foreground">No data yet</div>
+        )}
       </button>
     </li>
   );

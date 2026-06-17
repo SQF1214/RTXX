@@ -115,6 +115,7 @@ docker compose up --build -d
   - Plant Digital Twin → `docs/prd/plant-twin-prd.md`
   - Close Loop → `docs/prd/close-loop-prd.md`
   - Auth → `docs/prd/auth-prd.md`
+  - User & Roles → `docs/prd/user-roles-prd.md`
 - 当任一功能的需求、字段、校验、API、用户流程或限制发生变化时，必须在**同一次变更**中同步更新对应功能的 PRD；跨功能改动需更新所有受影响的 PRD。
 - PRD 只描述当前已实现现状；前瞻性规划放在 `docs/dms-digital-twin-roadmap.md`，不写入功能 PRD。Close Loop 等部分实现的模块，PRD 仅记录已实现部分，并在 out-of-scope 中标注 planned / not implemented。
 - 新增功能模块时，在 `docs/prd/` 下新建对应 PRD 并更新 `docs/prd/README.md` 索引与本规则的清单。

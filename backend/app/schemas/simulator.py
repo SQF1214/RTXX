@@ -123,6 +123,8 @@ class KpiDefinitionOut(BaseModel):
     data_hub_topic: str | None = None
     is_live: bool
     data_point_count: int = 0
+    latest_value: float | None = None
+    latest_timestamp: datetime | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -192,6 +194,10 @@ class AlarmEventOut(BaseModel):
     acknowledged_at: datetime | None = None
     closed_at: datetime | None = None
     resolution_type: str | None = None
+    breach_count: int = 1
+    last_value: float | None = None
+    last_triggered_at: datetime | None = None
+    recovered_at: datetime | None = None
     owner_kind: str
     plant_name: str | None = None
     mu_name: str | None = None

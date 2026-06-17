@@ -99,13 +99,18 @@ def get_last_value(db: Session, kpi_def_id: int) -> float | None:
     return row[0] if row else None
 
 
-def generate_next_point(db: Session, kpi_def: KpiDefinition) -> KpiDataPoint:
-    """Generate and persist one live KPI data point immediately."""
-    step = (kpi_def.max_value - kpi_def.min_value) * 0.02
+def get_last_point(db: Session, kpi_def_id: int) -> KpiDataPoint | None:
+    return db.execute(
+        select(KpiDataPoint)
+        .where(KpiDataPoint.kpi_definition_id == kpi_def_id)
+        .order_by(KpiDataPoint.timestamp.desc())
+        .limit(1)
+    ).scalar_one_or_none()
+
+
+def _next_walk_value(kpi_def: KpiDefinition, last: float | None) -> float:
+    """Compute the next value following the KPI's pattern, continuing from `last`."""
     value_type = getattr(kpi_def, "value_type", "decimal")
-    if value_type == "integer":
-        step = max(1.0, step)
-    last = get_last_value(db, kpi_def.id)
     if getattr(kpi_def, "pattern", "random_walk") == "pure_random":
         if value_type == "integer":
             min_int, max_int = _integer_bounds(kpi_def.min_value, kpi_def.max_value)
@@ -115,8 +120,55 @@ def generate_next_point(db: Session, kpi_def: KpiDefinition) -> KpiDataPoint:
     elif last is None:
         value = random.uniform(kpi_def.min_value, kpi_def.max_value)
     else:
+        step = (kpi_def.max_value - kpi_def.min_value) * 0.02
+        if value_type == "integer":
+            step = max(1.0, step)
         value = last + random.uniform(-step, step)
         value = max(kpi_def.min_value, min(kpi_def.max_value, value))
+    return _normalize_value(value, kpi_def.min_value, kpi_def.max_value, value_type)
+
+
+def backfill_to_now(db: Session, kpi_def: KpiDefinition) -> int:
+    """Fill the gap between the latest data point (or history_start) and now.
+
+    Used when live streaming starts so the historical segment connects seamlessly to
+    the live (now) segment instead of leaving a hole. Returns count inserted.
+    """
+    now = datetime.now(tz=timezone.utc)
+    freq = kpi_def.frequency_seconds
+    last_point = get_last_point(db, kpi_def.id)
+
+    if last_point is not None:
+        cursor = last_point.timestamp
+        if cursor.tzinfo is None:
+            cursor = cursor.replace(tzinfo=timezone.utc)
+        last_value = last_point.value
+    else:
+        cursor = kpi_def.history_start
+        if cursor.tzinfo is None:
+            cursor = cursor.replace(tzinfo=timezone.utc)
+        last_value = None
+
+    points: list[KpiDataPoint] = []
+    cursor = cursor + timedelta(seconds=freq)
+    while cursor < now and len(points) < MAX_BATCH_POINTS:
+        last_value = _next_walk_value(kpi_def, last_value)
+        points.append(
+            KpiDataPoint(kpi_definition_id=kpi_def.id, timestamp=cursor, value=last_value)
+        )
+        cursor = cursor + timedelta(seconds=freq)
+
+    if points:
+        db.add_all(points)
+        db.commit()
+    return len(points)
+
+
+def generate_next_point(db: Session, kpi_def: KpiDefinition) -> KpiDataPoint:
+    """Generate and persist one live KPI data point immediately."""
+    value_type = getattr(kpi_def, "value_type", "decimal")
+    last = get_last_value(db, kpi_def.id)
+    value = _next_walk_value(kpi_def, last)
 
     point = KpiDataPoint(
         kpi_definition_id=kpi_def.id,
@@ -131,7 +183,14 @@ def generate_next_point(db: Session, kpi_def: KpiDefinition) -> KpiDataPoint:
 
 
 def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) -> AlarmEvent | None:
-    """Check the KPI value against its alarm threshold and create an event if breached."""
+    """Check the KPI value against its alarm threshold using edge-trigger dedup.
+
+    At most one *active* (non-closed) alarm exists per KPI. While a breach persists we
+    update that single alarm instead of creating a new row on every breaching point.
+    When the value returns within bounds the active alarm is marked recovered (but kept
+    open until a human acknowledges/closes it); a later breach re-arms it (or creates a
+    new alarm if the breach kind changed).
+    """
     threshold = db.execute(
         select(KpiAlarmThreshold).where(KpiAlarmThreshold.kpi_definition_id == kpi_id)
     ).scalar_one_or_none()
@@ -145,9 +204,38 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
     elif threshold.low_value is not None and value < threshold.low_value:
         kind, threshold_value = "low", threshold.low_value
 
+    # The most recent still-active (non-closed) alarm for this KPI, if any.
+    active = db.execute(
+        select(AlarmEvent)
+        .where(AlarmEvent.kpi_definition_id == kpi_id, AlarmEvent.status != "closed")
+        .order_by(AlarmEvent.triggered_at.desc())
+        .limit(1)
+    ).scalar_one_or_none()
+
     if kind is None or threshold_value is None:
+        # Value is within bounds: mark an ongoing alarm as recovered (keep it open).
+        if active is not None and active.recovered_at is None:
+            active.recovered_at = timestamp
+            active.last_value = value
+            db.commit()
         return None
 
+    if active is not None and active.kind == kind:
+        # Same breach continuing (or re-breaching after a recovery): update in place.
+        active.last_value = value
+        active.last_triggered_at = timestamp
+        active.breach_count += 1
+        active.recovered_at = None
+        if value_is_more_extreme(kind, value, active.value):
+            active.value = value
+        db.commit()
+        db.refresh(active)
+        return active
+
+    # No active alarm, or the breach kind flipped (low<->high): open a fresh alarm.
+    if active is not None and active.recovered_at is None:
+        # The previous breach (of the other kind) has ended.
+        active.recovered_at = timestamp
     event = AlarmEvent(
         kpi_definition_id=kpi_id,
         kind=kind,
@@ -155,12 +243,20 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
         value=value,
         status="open",
         triggered_at=timestamp,
+        last_value=value,
+        last_triggered_at=timestamp,
+        breach_count=1,
     )
     db.add(event)
     db.commit()
     db.refresh(event)
     logger.info("Alarm triggered for KPI %d: %s breach (value=%s, threshold=%s)", kpi_id, kind, value, threshold_value)
     return event
+
+
+def value_is_more_extreme(kind: str, value: float, current: float) -> bool:
+    """Whether `value` is a worse breach than `current` for the given breach kind."""
+    return value > current if kind == "high" else value < current
 
 
 # ── Live task manager ────────────────────────────────────────────────────────

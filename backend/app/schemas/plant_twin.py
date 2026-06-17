@@ -66,6 +66,8 @@ class V3MachinePlacementOut(V3MachinePlacementIn):
     hpt_id: int
     hpt_name: str
     mu_name: str
+    # 3D model variant resolved from master data; None -> plain block.
+    machine_type: str | None = None
 
 
 # ── Layout request / response ────────────────────────────────────────────────
@@ -97,6 +99,7 @@ class V3MachineOption(BaseModel):
     id: int
     machine_id: str
     name: str | None = None
+    machine_type: str | None = None
 
 
 class V3HptGroup(BaseModel):

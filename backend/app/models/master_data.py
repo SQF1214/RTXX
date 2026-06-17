@@ -85,6 +85,10 @@ class Machine(Base):
     machine_id: Mapped[str] = mapped_column(String(64), nullable=False)
     name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     serial_number: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # Optional 3D model variant for the Plant Digital Twin. One of the values in
+    # ``app.schemas.master_data.MachineType`` (mixing/extruder/calendar/...).
+    # When NULL the twin falls back to a plain block.
+    machine_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
     display_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)

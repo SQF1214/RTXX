@@ -25,10 +25,19 @@ change set so it continues to describe the actual product behavior.
 - A **plant selector** to choose which plant's layout to view/edit.
 - Placement of machine blocks **bound to Master Data machines**, picked from an
   HPT-grouped dropdown; the same master machine cannot be placed twice in a
-  layout.
+  layout. A placed machine renders as its mapped **3D model** when its Master
+  Data `machine_type` is set, otherwise as a plain block.
+- **Copy / paste** of a placed machine (toolbar buttons or Cmd/Ctrl+C/V): a paste
+  creates an unbound copy that reuses the source's 3D model, size, colour and
+  rotation; it must be **re-bound** to a real master machine before it can be saved.
+- **Re-binding** a placement to a different master machine from the Inspector
+  (changing its machine id and 3D model), preserving the on-site scale.
 - Placement and editing of buildings (areas) on top of the backdrop.
-- Placement of detailed parametric 3D machine models, with uniform scale,
-  rotation and drag-to-move.
+- Rotation, uniform scaling and drag-to-move of placed machines.
+- A floating **status label** on every machine (status dot + name) that expands
+  into a **status board** (看板) with KPIs and active alarms when the camera zooms
+  in or the machine is selected. *Status/alarm data is demo-only* (deterministic
+  placeholder) until live telemetry is wired in.
 - Camera navigation (pan / orbit / zoom) and explicit **Save Layout** to the
   backend.
 
@@ -37,7 +46,8 @@ change set so it continues to describe the actual product behavior.
 - Access control / permissions: any authenticated user can view and edit any
   plant's layout (planned, not implemented).
 - Layout import/export files.
-- Real-time machine status visualization.
+- **Live** machine status / alarms: the status labels and boards show a
+  deterministic **demo** status (red/amber/green), not real telemetry (planned).
 - Multi-page PDFs: only the **first page** of the PDF is rendered.
 - Tiled (per-region) super-resolution: the whole page is rendered at one DPI
   level at a time, capped by the GPU texture limit.
@@ -58,6 +68,60 @@ with no PDF file renders no backdrop (the request 404s and is handled silently)
 instead of borrowing another plant's layout. The pdf.js web worker is bundled by
 Vite and loaded lazily with the route. All other scene objects are Three.js
 box primitives or the parametric machine models.
+
+### Machine 3D model mapping
+
+Each placed machine is rendered from its Master Data `machine_type`:
+
+- `machine_type` is a per-machine field stored in Master Data, one of
+  `mixing`, `extruder`, `calendar`, `assembly`, `curing`, or empty.
+- When set, the twin renders the matching detailed parametric model
+  (`MachineModel`), non-uniformly scaled to fit the placement's
+  `width × height × depth` footprint.
+- When empty (or an unknown value), the machine falls back to a plain block.
+- On placement, a machine with a known type defaults its footprint to the
+  model's native size × the default 1.5× scale; existing placements keep their
+  stored size. The Inspector resizes model-backed machines with a single uniform
+  **Scale** that keeps native proportions, so width/depth/height stay locked to
+  the catalog footprint × scale.
+- The mapping is resolved server-side: `machine_type` is returned on the layout
+  and machine-options responses (read-only, not part of the save payload).
+
+### Machine status label & board (demo)
+
+Every placed machine carries a floating, screen-aligned **status label** rendered
+as HTML (`drei <Html>`), not a textured plane — so there is no dark backdrop and
+the typography stays crisp at any zoom:
+
+- The **pill** always shows a coloured status dot + the machine name. The dot is
+  green (running), amber (warning), red (fault) or grey (idle); warning/fault
+  dots pulse. The selected machine's pill turns blue.
+- When the camera **zooms in** (within ~240 m of a machine) or the machine is
+  selected, the pill expands into a **status board** (看板) above it, showing:
+  a status badge, a 2×2 KPI grid (OEE, Output, Cycle, Temp) and an **active
+  alarms** list (code + description, severity-coloured) or "No active alarms".
+- Labels are non-interactive (`pointer-events: none`) so they never block
+  selecting or dragging the machine underneath.
+- **Status/alarm values are demo-only**: a deterministic placeholder derived from
+  the placement id (stable per machine), defined in `machineStatus.ts`. This is
+  the integration point for real telemetry (WebSocket / query) later — the board
+  UI already consumes the `MachineStatusDemo` shape.
+
+### Copy / paste & re-binding
+
+- A selected machine can be **copied** (Inspector button or Cmd/Ctrl+C) into a
+  per-session clipboard capturing its size, colour, rotation and 3D model type.
+- **Paste** (Inspector button, the top-of-Inspector button when a clipboard
+  exists, or Cmd/Ctrl+V) drops a new copy near the source. The copy is **unbound**
+  (no master machine) and labelled "Unassigned copy"; it renders from the copied
+  model type.
+- An unbound copy shows an amber warning and is **re-bound** by selecting an
+  unplaced master machine in the same **Add Machine** picker (which switches to
+  "Assign Machine ID" mode while an unbound copy is selected). Binding updates
+  the machine id / HPT / unit / model and keeps the current on-site scale.
+- **Save is blocked** while any placement is still unbound; the toolbar shows
+  "Bind pasted copies before saving". There is no standalone "Add 3D Model"
+  action — 3D models exist only on the place-machine path.
 
 ## 4. PDF Backdrop & Level of Detail
 
@@ -127,19 +191,25 @@ The editor uses a shared set of scene block components (`MachineBlock`,
 ### 7.2 Edit Mode (Edit Layout)
 
 - Add a machine bound to Master Data via the Inspector picker (HPT dropdown →
-  machine dropdown → *Place machine*); default block 20 × 20 × 12 m. Already-
-  placed machines are excluded from the dropdown; duplicates are blocked client-
-  and server-side.
+  machine dropdown → *Place machine*). A machine with a mapped 3D model type is
+  placed at its catalog footprint × the default 1.5× scale; a typeless machine is
+  placed as a plain 20 × 20 × 12 m block. Already-placed machines are excluded
+  from the dropdown; duplicates are blocked client- and server-side.
 - Add building/area (default 120 × 90 m).
-- Add one of the five detailed machine models (Mixing, Extruder, Calender,
-  Assembly, Curing) at a default 3× scale.
-- Drag to move; rotate machines/models in ±15° steps; scale models 0.2×–20×.
-- Edit machine visual props (width/depth/height/color); machine identity is
-  read-only (from Master Data). Lock / unlock and remove any object.
-- Inspector panel: machine picker, Add 3D Model buttons, site width/depth, quick
-  stats, and the selected-object edit form.
+- **Copy / paste** a selected machine (Inspector buttons or Cmd/Ctrl+C/V); the
+  pasted copy is unbound and is re-bound by selecting a machine in the **Add
+  Machine** picker (it switches to "Assign Machine ID" mode) before saving.
+- Drag to move; rotate machines in ±15° steps.
+- Edit machine size: model-backed machines use a single uniform **Scale**
+  (0.2×–20×) that preserves the catalog's native proportions; typeless block
+  machines keep free width/depth/height inputs. Color is editable for both;
+  machine identity (Machine ID / HPT / Unit) is shown read-only. Lock / unlock
+  and remove any object.
+- Inspector panel: machine picker, paste button (when a copy exists), site
+  width/depth, quick stats, and the selected-object edit form.
 - Grid snapping toggle (5 m alignment).
-- **Save Layout** button (shows an "Unsaved changes" indicator) and Reset View.
+- **Save Layout** button (shows an "Unsaved changes" indicator; disabled while
+  any pasted copy is still unbound) and Reset View.
 
 ### 7.3 Browse Mode
 
@@ -154,14 +224,17 @@ The editor uses a shared set of scene block components (`MachineBlock`,
 - Main area: 3D canvas with a loading overlay while the layout hydrates, a help
   hint (bottom-left, noting the PDF sharpens on zoom) and zoom buttons
   (bottom-right).
-- Inspector (edit mode): Master Data machine picker, Add 3D Model buttons, site
-  dimensions, and the selected-object editor (machine identity read-only).
+- Inspector (edit mode): Master Data machine picker (doubles as the re-bind
+  control for unbound copies), paste-copy button (when a machine has been
+  copied), site dimensions, and the selected-object editor (machine identity
+  shown read-only).
 
 ## 9. Implementation Notes
 
 - Frontend lives in `features/plant-twin/`: the page, Zustand store, API client,
-  and the `scene/` components (CAD PDF backdrop with zoom-aware LOD, ground,
-  scene blocks, and the detailed parametric machine models).
+  the `scene/` components (CAD PDF backdrop with zoom-aware LOD, ground, scene
+  blocks, and the detailed parametric machine models), and `machineStatus.ts`
+  (demo status/alarm source feeding the floating status labels/boards).
 - The layout is a backend-persisted, shared-per-plant resource, and placed
   machines are bound to Master Data.
 
@@ -170,7 +243,8 @@ The editor uses a shared set of scene block components (`MachineBlock`,
 - No access control: any authenticated user can edit any plant's layout.
 - Last write wins; there is no concurrent-edit locking or conflict resolution.
 - No import/export of layout files.
-- No live machine-status overlay.
+- Machine status labels/boards show **demo** data only; there is no live
+  telemetry feed yet.
 - Only the first PDF page is rendered; multi-page drawings are not supported.
 - Whole-page LOD only (no per-region tiling); maximum sharpness is bounded by the
   GPU texture limit (capped at 8192 px on the long edge).

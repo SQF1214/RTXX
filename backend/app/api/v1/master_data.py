@@ -250,6 +250,7 @@ def create_machine(
         machine_id=normalize_code(payload.machine_id),
         name=payload.name.strip() if payload.name else None,
         serial_number=payload.serial_number.strip() if payload.serial_number else None,
+        machine_type=payload.machine_type,
         display_order=payload.display_order,
         created_by_id=current_user.id,
         updated_by_id=current_user.id,
@@ -274,6 +275,8 @@ def update_machine(
         machine.name = payload.name.strip() or None
     if payload.serial_number is not None:
         machine.serial_number = payload.serial_number.strip() or None
+    if "machine_type" in payload.model_fields_set:
+        machine.machine_type = payload.machine_type
     if payload.is_active is not None:
         machine.is_active = payload.is_active
     if payload.display_order is not None:

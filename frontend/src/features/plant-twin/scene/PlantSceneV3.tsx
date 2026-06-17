@@ -5,9 +5,9 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { BuildingBlock } from "./BuildingBlock";
 import { MachineBlock } from "./MachineBlock";
-import { ModelMesh } from "./ModelMesh";
 import { usePlantTwinStore } from "../store";
 import { GroundV3 } from "./GroundV3";
+import { asMachineType } from "../machineCatalog";
 
 export const V3_DEFAULT_CAM = new THREE.Vector3(0, 680, 820);
 
@@ -21,14 +21,12 @@ export function PlantSceneV3({ controlsRef }: PlantSceneV3Props) {
   const underlay = usePlantTwinStore((s) => s.underlay);
   const machines = usePlantTwinStore((s) => s.machines);
   const buildings = usePlantTwinStore((s) => s.buildings);
-  const models = usePlantTwinStore((s) => s.models);
   const selection = usePlantTwinStore((s) => s.selection);
   const snap = usePlantTwinStore((s) => s.snapEnabled);
   const editMode = usePlantTwinStore((s) => s.editMode);
   const select = usePlantTwinStore((s) => s.select);
   const moveMachine = usePlantTwinStore((s) => s.moveMachine);
   const moveBuilding = usePlantTwinStore((s) => s.moveBuilding);
-  const moveModel = usePlantTwinStore((s) => s.moveModel);
 
   return (
     <Canvas
@@ -78,6 +76,8 @@ export function PlantSceneV3({ controlsRef }: PlantSceneV3Props) {
         <MachineBlock
           key={machine.id}
           machine={machine}
+          modelType={asMachineType(machine.machine_type)}
+          machineCode={machine.machine_id}
           selected={selection?.kind === "machine" && selection.id === machine.id}
           snap={snap}
           editMode={editMode}
@@ -85,20 +85,6 @@ export function PlantSceneV3({ controlsRef }: PlantSceneV3Props) {
           controlsRef={controlsRef}
           onSelect={() => select({ kind: "machine", id: machine.id })}
           onMove={(x, z) => moveMachine(machine.id, x, z)}
-        />
-      ))}
-
-      {models.map((model) => (
-        <ModelMesh
-          key={model.id}
-          model={model}
-          selected={selection?.kind === "model" && selection.id === model.id}
-          snap={snap}
-          editMode={editMode}
-          locked={model.locked}
-          controlsRef={controlsRef}
-          onSelect={() => select({ kind: "model", id: model.id })}
-          onMove={(x, z) => moveModel(model.id, x, z)}
         />
       ))}
 

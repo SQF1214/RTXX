@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Activity, ChevronDown, ClipboardList, Cpu, Database, Factory, Layers3, LayoutDashboard, Network, RefreshCw, Settings } from "lucide-react";
+import { Activity, ChevronDown, ClipboardList, Cpu, Database, Factory, Layers3, LayoutDashboard, Network, RefreshCw, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const goodyearLogo = new URL("../../assets/goodyearlogo.png", import.meta.url).href;
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/plant-digital-twin", label: "Plant Digital Twin", icon: Network },
   { to: "/master-data", label: "Master Data", icon: Database },
+  { to: "/user-roles", label: "User & Roles", icon: Users },
   { to: "/simulator", label: "Data Connection", icon: Activity },
   { to: "/machines", label: "Machines", icon: Cpu },
   { to: "/settings", label: "Settings", icon: Settings },

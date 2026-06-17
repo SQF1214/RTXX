@@ -90,12 +90,18 @@ Classification semantics:
     clamped to `[min, max]`.
   - `pure_random`: each point independently uniform in `[min, max]`.
   - `integer` value type rounds/clamps to integer bounds; `decimal` rounds to 4 dp.
-- **Live**: when started, a background task generates one new point every
-  `frequency_seconds` using the same pattern, evaluates the alarm threshold, and
-  stops when `is_live` becomes false or the KPI is deleted.
+- **Live**: when started, the historical end boundary rolls forward — the gap
+  between the latest data point and *now* is backfilled (continuing the pattern),
+  so the historical segment connects seamlessly to the live segment, and
+  `history_end` is set to `now`. A background task then generates one new point
+  every `frequency_seconds` using the same pattern, evaluates the alarm
+  threshold, and stops when `is_live` becomes false or the KPI is deleted. When
+  live stops, `history_end` is frozen at the stop time.
 - History generation and live streaming are only available for
   `source_type=automatic` data with `is_simulated=true`; the API returns 400 for
   non-simulated or manual data sources.
+- The KPI definition output includes `latest_value` and `latest_timestamp` (the
+  most recent data point), used by the UI to show the current reading.
 
 ## 5. Data Business Area
 
@@ -118,6 +124,10 @@ Each KPI definition can have at most one alarm threshold (unique per KPI).
   - `value > high_value` → raises a `high` alarm event.
   - `value < low_value` → raises a `low` alarm event.
   - Disabled thresholds are skipped.
+- Evaluation is **edge-triggered**: at most one active (non-closed) alarm exists
+  per KPI. A sustained breach updates that alarm (`breach_count`, `last_value`,
+  worst `value`) instead of creating new rows; a return within bounds marks it
+  `recovered_at` but keeps it open. See [close-loop-prd.md](close-loop-prd.md) §4.1.
 - Raised events are stored as `alarm_events` and surfaced in Close Loop.
 
 ## 7. UI Requirements
@@ -134,9 +144,12 @@ The Simulator page (sidebar label "Data Connection") is a tabbed workspace:
     count plus the sum of all descendant nodes' data counts.
   - **Middle** — the data (KPI definitions) attached to the currently selected
     node. Selecting any node (including a Plant) shows only its own data list, not
-    counts of child nodes. Each list item shows the data name, a live badge when
-    streaming, its Data Business Area (as a tag), and a pattern/frequency/points
-    summary. A "New" button creates data fixed to the selected node.
+    counts of child nodes. Each list item shows the data name, Auto/Manual and
+    live badges, its Data Business Area (as a tag), and a second line with the
+    **latest value** (with unit) and a **relative update time** ("Xs/Xm ago"), or
+    "No data yet" when empty. While any data on the node is live, the middle list
+    auto-refreshes every 5 seconds so the latest readings update without a manual
+    refresh. A "New" button creates data fixed to the selected node.
   - **Right** — detail / edit panel for the selected data record.
 - Selecting a tree node loads its KPIs filtered by `owner_kind` + `owner_id` and
   clears the current data selection.

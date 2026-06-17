@@ -48,6 +48,7 @@ def _plant_machine_index(db: Session, plant_id: int) -> dict[int, dict[str, obje
         index[machine.id] = {
             "machine_id": machine.machine_id,
             "name": machine.name or machine.machine_id,
+            "machine_type": machine.machine_type,
             "hpt_id": hpt.id,
             "hpt_name": hpt.name,
             "mu_name": mu.name,
@@ -86,6 +87,7 @@ def _build_layout_out(plant_id: int, data: dict, machine_index: dict[int, dict[s
                 hpt_id=resolved["hpt_id"],
                 hpt_name=resolved["hpt_name"],
                 mu_name=resolved["mu_name"],
+                machine_type=resolved["machine_type"],
             )
         )
 
@@ -120,7 +122,7 @@ def list_machine_options(
     for mu in mus:
         for hpt in sorted(mu.hpts, key=lambda h: (h.display_order, h.name)):
             machines = [
-                V3MachineOption(id=m.id, machine_id=m.machine_id, name=m.name)
+                V3MachineOption(id=m.id, machine_id=m.machine_id, name=m.name, machine_type=m.machine_type)
                 for m in sorted(hpt.machines, key=lambda m: (m.display_order, m.machine_id))
                 if m.is_active
             ]

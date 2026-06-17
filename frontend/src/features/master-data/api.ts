@@ -6,6 +6,7 @@ export interface MachineItem {
   machine_id: string;
   name: string | null;
   serial_number: string | null;
+  machine_type: string | null;
   display_order: number;
   is_active: boolean;
   updated_at: string;
@@ -74,6 +75,7 @@ export interface MachinePayload {
   machine_id: string;
   name?: string | null;
   serial_number?: string | null;
+  machine_type?: string | null;
   display_order?: number;
 }
 
@@ -81,6 +83,7 @@ export interface MachineUpdatePayload {
   machine_id?: string;
   name?: string | null;
   serial_number?: string | null;
+  machine_type?: string | null;
   display_order?: number;
   is_active?: boolean;
 }

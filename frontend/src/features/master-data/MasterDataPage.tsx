@@ -48,11 +48,22 @@ interface MachineDraft {
   machine_id: string;
   name: string;
   serial_number: string;
+  machine_type: string;
   display_order: number;
 }
 
 const emptyNamedDraft: NamedDraft = { code: "", name: "", display_order: 0 };
-const emptyMachineDraft: MachineDraft = { machine_id: "", name: "", serial_number: "", display_order: 0 };
+const emptyMachineDraft: MachineDraft = { machine_id: "", name: "", serial_number: "", machine_type: "", display_order: 0 };
+
+/** 3D model variants for the Plant Digital Twin. Empty = plain block. */
+const MACHINE_TYPE_OPTIONS: { value: string; label: string }[] = [
+  { value: "", label: "None (plain block)" },
+  { value: "mixing", label: "Mixing Machine" },
+  { value: "extruder", label: "Extruder" },
+  { value: "calendar", label: "Calender" },
+  { value: "assembly", label: "Tire Assembly Machine" },
+  { value: "curing", label: "Curing Machine" },
+];
 
 const levelLabels: Record<SelectionKind, string> = {
   plant: "Plant",
@@ -174,6 +185,7 @@ export function MasterDataPage() {
         machine_id: payload.machine_id.trim().toUpperCase(),
         name: payload.name.trim() || null,
         serial_number: payload.serial_number.trim() || null,
+        machine_type: payload.machine_type || null,
       }),
     onSuccess: async (item) => {
       setError(null);
@@ -205,6 +217,7 @@ export function MasterDataPage() {
           machine_id: machineDraft.machine_id.trim().toUpperCase(),
           name: machineDraft.name.trim() || null,
           serial_number: machineDraft.serial_number.trim() || null,
+          machine_type: machineDraft.machine_type || null,
         });
       }
       const namedDraft = draft as NamedDraft;
@@ -481,6 +494,12 @@ function MachineCreateForm({ disabled, onSubmit }: { disabled: boolean; onSubmit
               value={draft.serial_number}
               onChange={(value) => setDraft((current) => ({ ...current, serial_number: value }))}
               placeholder="Serial number"
+            />
+            <SelectField
+              label="3D Model Type"
+              value={draft.machine_type}
+              options={MACHINE_TYPE_OPTIONS}
+              onChange={(value) => setDraft((current) => ({ ...current, machine_type: value }))}
             />
             <ModalActions disabled={disabled} onCancel={() => setOpen(false)} />
           </form>
@@ -892,6 +911,7 @@ function DetailsPanel({
         machine_id: selected.item.machine_id,
         name: selected.item.name ?? "",
         serial_number: selected.item.serial_number ?? "",
+        machine_type: selected.item.machine_type ?? "",
         display_order: selected.item.display_order,
       });
       return;
@@ -932,6 +952,12 @@ function DetailsPanel({
             label="Serial"
             value={machineDraft.serial_number}
             onChange={(value) => setMachineDraft((current) => ({ ...current, serial_number: value }))}
+          />
+          <SelectField
+            label="3D Model Type"
+            value={machineDraft.machine_type}
+            options={MACHINE_TYPE_OPTIONS}
+            onChange={(value) => setMachineDraft((current) => ({ ...current, machine_type: value }))}
           />
           <EditableNumberField
             label="Display Order"
@@ -1048,6 +1074,39 @@ function EditableField({
         placeholder={placeholder}
         required={required}
       />
+    </div>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  const inputId = useId();
+  return (
+    <div>
+      <Label htmlFor={inputId} className="text-xs uppercase text-muted-foreground">
+        {label}
+      </Label>
+      <select
+        id={inputId}
+        className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
