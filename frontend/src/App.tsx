@@ -18,6 +18,9 @@ import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 const PlantTwinPage = lazy(() =>
   import("@/features/plant-twin/PlantTwinPage").then((m) => ({ default: m.PlantTwinPage }))
 );
+const PlantTwinPageV2 = lazy(() =>
+  import("@/features/plant-twin/PlantTwinPageV2").then((m) => ({ default: m.PlantTwinPageV2 }))
+);
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const token = useAuthStore((s) => s.token);
@@ -39,8 +42,9 @@ export default function App() {
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="close-loop" element={<CloseLoopPage />} />
+        <Route path="close-loop/why-why" element={<WhyWhyAnalysisPage />} />
+        <Route path="close-loop/investigation" element={<PlaceholderPage title="Investigation Report" />} />
         <Route path="close-loop/alarms/:alarmId/investigation" element={<InvestigationReportPage />} />
-        <Route path="close-loop/alarms/:alarmId/why-why" element={<WhyWhyAnalysisPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route
           path="plant-digital-twin"
@@ -50,14 +54,21 @@ export default function App() {
             </Suspense>
           }
         />
+        <Route
+          path="plant-digital-twin-v2"
+          element={
+            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-400">Loading plant view (PDF)…</div>}>
+              <PlantTwinPageV2 />
+            </Suspense>
+          }
+        />
         <Route path="master-data" element={<MasterDataPage />} />
         <Route path="user-roles" element={<UserRolesPage />} />
         <Route path="kpi-record" element={<Navigate to="/kpi-record/plant" replace />} />
         <Route path="kpi-record/plant" element={<PlantKpiPage />} />
         <Route path="kpi-record/mu" element={<MuKpiPage />} />
         <Route path="simulator" element={<SimulatorPage />} />
-        <Route path="machines" element={<PlaceholderPage title="Machines" />} />
-        <Route path="settings" element={<PlaceholderPage title="Settings" />} />
+        <Route path="settings" element={<PlaceholderPage title="System Settings" />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

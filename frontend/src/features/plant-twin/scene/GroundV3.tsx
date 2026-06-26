@@ -2,24 +2,20 @@ import { Grid } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
 import { DoubleSide } from "three";
-import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { V2Site, V2Underlay } from "../types";
-import { PdfBackdrop } from "./PdfBackdrop";
+import { ImageBackdrop } from "./ImageBackdrop";
 
 interface GroundV3Props {
   plantId: number | null;
   site: V2Site;
   underlay: V2Underlay;
-  controlsRef: React.MutableRefObject<OrbitControlsImpl | null>;
 }
 
 /**
- * Site ground plate with the CAD PDF rendered flat on top as a crisp,
- * zoom-aware tracing backdrop, plus a snap grid and a painted site boundary.
- * Mirrors V2's ground but uses a vector PDF (level-of-detail) instead of a
- * single stretched raster image.
+ * Site ground plate with a raster site-plan image rendered flat on top as a
+ * tracing backdrop, plus a snap grid and a painted site boundary.
  */
-export function GroundV3({ plantId, site, underlay, controlsRef }: GroundV3Props) {
+export function GroundV3({ plantId, site, underlay }: GroundV3Props) {
   const { width, depth } = site;
 
   // Grid spacing scales with site size: fine cells every 10m, sections every 50m.
@@ -39,14 +35,13 @@ export function GroundV3({ plantId, site, underlay, controlsRef }: GroundV3Props
         <meshStandardMaterial color="#f8fafc" side={DoubleSide} />
       </mesh>
 
-      {/* CAD PDF backdrop, stretched to fill the site footprint. */}
+      {/* Site-plan image backdrop, stretched to fill the site footprint. */}
       {underlay.visible && plantId != null ? (
-        <PdfBackdrop
+        <ImageBackdrop
           plantId={plantId}
           width={width}
           depth={depth}
           opacity={underlay.opacity}
-          controlsRef={controlsRef}
         />
       ) : null}
 

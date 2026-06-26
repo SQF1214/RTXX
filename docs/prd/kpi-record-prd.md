@@ -47,7 +47,7 @@ The KPI Record top-level navigation contains sub-pages, accessed by selecting:
 - MU & HPT KPI: select Plant → MU + Year, with an HPT chip row to switch between
   the MU overview and each HPT's MU-HPT scoped data.
 
-The selection bar uses the same compact form as the Dashboard Plant View. Year is
+The selection bar uses the same compact form as the Dashboard Summary View. Year is
 required for every page; switching scope resets category filters but keeps the
 year. Each page renders a tabbed view; each tab corresponds to one category.
 

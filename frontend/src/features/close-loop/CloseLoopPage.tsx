@@ -130,7 +130,7 @@ export function CloseLoopPage() {
                     alarm={alarm}
                     onQuickClose={() => closeMut.mutate(alarm.id)}
                     onInvestigate={() => navigate(`/close-loop/alarms/${alarm.id}/investigation`)}
-                    onWhyWhy={() => navigate(`/close-loop/alarms/${alarm.id}/why-why`)}
+                    onWhyWhy={() => navigate(`/close-loop/why-why`)}
                     closing={closeMut.isPending && closeMut.variables === alarm.id}
                   />
                 ))}

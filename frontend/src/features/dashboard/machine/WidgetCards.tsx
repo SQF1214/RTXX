@@ -141,7 +141,15 @@ function TrendChartContent({
       type: "value",
       name: unit,
       nameTextStyle: { fontSize: profile.axisFont },
-      axisLabel: { fontSize: profile.axisFont },
+      axisLabel: {
+        fontSize: profile.axisFont,
+        formatter: (value: number) => {
+          if (!Number.isFinite(value)) return String(value);
+          const abs = Math.abs(value);
+          const decimals = abs >= 100 ? 0 : abs >= 1 ? 1 : abs > 0 ? 2 : 0;
+          return Number(value.toFixed(decimals)).toString();
+        },
+      },
       splitLine: { lineStyle: { type: "dashed", opacity: 0.5 } },
     };
     if (yAxisMode === "auto") {

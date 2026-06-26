@@ -24,6 +24,7 @@ export function PlantSceneV3({ controlsRef }: PlantSceneV3Props) {
   const selection = usePlantTwinStore((s) => s.selection);
   const snap = usePlantTwinStore((s) => s.snapEnabled);
   const editMode = usePlantTwinStore((s) => s.editMode);
+  const showLabels = usePlantTwinStore((s) => s.showLabels);
   const select = usePlantTwinStore((s) => s.select);
   const moveMachine = usePlantTwinStore((s) => s.moveMachine);
   const moveBuilding = usePlantTwinStore((s) => s.moveBuilding);
@@ -55,7 +56,7 @@ export function PlantSceneV3({ controlsRef }: PlantSceneV3Props) {
       />
 
       <Suspense fallback={null}>
-        <GroundV3 plantId={plantId} site={site} underlay={underlay} controlsRef={controlsRef} />
+        <GroundV3 plantId={plantId} site={site} underlay={underlay} />
       </Suspense>
 
       {buildings.map((building) => (
@@ -81,6 +82,7 @@ export function PlantSceneV3({ controlsRef }: PlantSceneV3Props) {
           selected={selection?.kind === "machine" && selection.id === machine.id}
           snap={snap}
           editMode={editMode}
+          showLabels={showLabels}
           locked={machine.locked}
           controlsRef={controlsRef}
           onSelect={() => select({ kind: "machine", id: machine.id })}

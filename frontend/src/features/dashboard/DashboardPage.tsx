@@ -13,6 +13,7 @@ import {
   PlantView,
 } from "@/features/dashboard/hierarchy";
 import { MachineWidgetDashboard } from "@/features/dashboard/machine/MachineDashboard";
+import { defaultPlantDashboardDemo, plantDashboardDemoByPlantCode } from "@/features/dashboard/demoData";
 
 type DashboardView = "plant" | "mu" | "hpt" | "machine";
 
@@ -83,6 +84,7 @@ export function DashboardPage() {
             plant={plant}
             plants={plants}
             loading={query.isLoading}
+            demo={plantDashboardDemoByPlantCode[plant.code] ?? defaultPlantDashboardDemo}
             onSelectPlant={selectPlant}
             onOpenMu={openMu}
           />

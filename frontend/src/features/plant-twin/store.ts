@@ -47,6 +47,8 @@ interface PlantTwinState {
   selection: V3Selection | null;
   snapEnabled: boolean;
   editMode: boolean;
+  /** When false, machine name tags are hidden and only status lights render. */
+  showLabels: boolean;
 
   setPlant: (plantId: number) => void;
   hydrate: (layout: V3Layout) => void;
@@ -56,6 +58,7 @@ interface PlantTwinState {
   select: (selection: V3Selection | null) => void;
   toggleSnap: () => void;
   toggleEditMode: () => void;
+  toggleLabels: () => void;
 
   setUnderlayVisible: (visible: boolean) => void;
   setUnderlayOpacity: (opacity: number) => void;
@@ -123,6 +126,7 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
   selection: null,
   snapEnabled: true,
   editMode: false,
+  showLabels: true,
 
   setPlant: (plantId) =>
     set((s) =>
@@ -169,6 +173,7 @@ export const usePlantTwinStore = create<PlantTwinState>()((set, get) => ({
   select: (selection) => set({ selection }),
   toggleSnap: () => set((s) => ({ snapEnabled: !s.snapEnabled })),
   toggleEditMode: () => set((s) => ({ editMode: !s.editMode })),
+  toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),
 
   setUnderlayVisible: (visible) =>
     set((s) => ({ underlay: { ...s.underlay, visible }, dirty: true })),

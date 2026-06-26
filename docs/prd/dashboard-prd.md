@@ -3,8 +3,8 @@
 ## 1. Document Purpose
 
 This PRD describes the current implemented state of the Dashboard module:
-hierarchy navigation that consumes Master Data, and the Machine-level
-configurable KPI widget dashboard that reads Simulator data points.
+hierarchy navigation that consumes Master Data, a Summary View demo KPI summary,
+and the Machine-level configurable KPI widget dashboard that reads Simulator data points.
 
 When Dashboard requirements change, this document must be updated in the same
 change set so it continues to describe the actual product behavior.
@@ -14,12 +14,13 @@ change set so it continues to describe the actual product behavior.
 ### In Scope
 
 - Drill-down navigation Plant → MU → HPT → Machine, sourced from Master Data.
+- A Summary View demo that displays a local mock Plant summary and local mock MU summaries inspired by Plant KPI categories.
 - A configurable KPI widget dashboard at the Machine level.
 - Reading KPI data points produced by the Simulator module.
 
 ### Out of Scope in Current Implementation
 
-- KPI rollups at Plant / MU / HPT navigation levels.
+- Backend-backed KPI rollups at Plant / MU / HPT navigation levels.
 - Multiple KPIs inside one chart.
 - Real-time push updates (live KPIs are polled, not pushed).
 - Alarm overlays / anomaly highlighting on the dashboard.
@@ -28,21 +29,24 @@ change set so it continues to describe the actual product behavior.
 
 - Dashboard requires an authenticated user.
 - It reuses the same `fetchMasterData` API as Master Data for hierarchy data.
+- Plant and MU summaries in Summary View are local mock data and do not call KPI backend APIs.
 
 ## 4. Navigation Views
 
-### 4.1 Plant View
+### 4.1 Summary View
 
 - Loads Master Data using the same `fetchMasterData("")` API.
+- Shows a row of view tabs (Summary View, Production View, Quality View, Safety View, Cost View, People View). Only Summary View is active; the remaining tabs are presentation-only demo placeholders with no navigation behavior.
 - Selects the first Plant by default when available.
 - Allows switching Plant through a dropdown.
-- Shows each Manufacturing Unit under the selected Plant as a clickable area column.
+- Shows a Plant KPI demo summary with Safety, Quality, Delivery, Cost / Waste, and People KPI cards, including actual, target, on-track/watch status, and a small six-month trend.
+- Shows each Manufacturing Unit under the selected Plant as a clickable area column with a local mock MU summary, including score, YTD/goal/gap, and Safety / Quality / Delivery / Cost-Waste / People KPI rows.
 
 ### 4.2 MU View
 
-- Opens after selecting an MU from Plant View.
+- Opens after selecting an MU from Summary View.
 - Shows HPTs under the selected MU as clickable area columns.
-- Provides a back action to Plant View.
+- Provides a back action to Summary View.
 
 ### 4.3 HPT View
 
@@ -116,13 +120,15 @@ controls are not exposed to the user.
 
 ## 6. API Surface
 
-Dashboard reads Master Data through `/api/v1/master-data/plants` and consumes
-Simulator KPI data points. Machine widget configuration is served by
-`/api/v1/dashboard` routes (widget CRUD scoped to a machine).
+Dashboard reads Master Data through `/api/v1/master-data/plants`. The current
+Summary View Plant/MU summaries read local mock data only. Machine widget
+configuration is served by `/api/v1/dashboard` routes (widget CRUD scoped to a
+machine) and consumes Simulator KPI data points.
 
 ## 7. Current Limitations
 
 - Dashboard does not yet support multiple KPIs in a single chart (planned).
 - Dashboard does not yet provide real-time push updates (data is polled every 30s for live KPIs).
-- Hierarchy navigation (Plant / MU / HPT) does not yet show KPI rollups.
+- Summary View Plant/MU summary rollups are presentation-only mock data and are not yet backed by persisted KPI records or live calculations.
+- MU / HPT navigation levels do not yet show KPI rollups.
 - No alarm overlay / anomaly highlighting (planned in the close-loop roadmap).

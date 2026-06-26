@@ -22,7 +22,8 @@ change set so it continues to describe the actual product behavior.
 - Resolve an alarm through one of three flows:
   - **Acknowledge & close** — a quick close with no written analysis.
   - **Investigation report** — a lightweight structured record.
-  - **Why-why analysis** — a detailed 5-why root cause analysis.
+  - **Why-why analysis** — links to the standalone Why-Why Report workspace (see
+    [why-why-report-prd.md](why-why-report-prd.md)).
 - Save an analysis as a draft, or submit it to close the alarm.
 - View a submitted analysis for a closed alarm (read-only).
 - Auto-refresh of the alarm list.

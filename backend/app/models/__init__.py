@@ -22,6 +22,16 @@ from app.models.simulator import (
     KpiDefinition,
 )
 from app.models.user import User
+from app.models.whywhy import (
+    WhyWhyComponent,
+    WhyWhyEquipment,
+    WhyWhyFailureMode,
+    WhyWhyMachine,
+    WhyWhyMachineType,
+    WhyWhyNode,
+    WhyWhyReport,
+    WhyWhyTask,
+)
 
 __all__ = [
     "HighPerformanceTeam",
@@ -49,4 +59,12 @@ __all__ = [
     "Role",
     "UserOrgScope",
     "User",
+    "WhyWhyMachineType",
+    "WhyWhyMachine",
+    "WhyWhyComponent",
+    "WhyWhyEquipment",
+    "WhyWhyFailureMode",
+    "WhyWhyReport",
+    "WhyWhyNode",
+    "WhyWhyTask",
 ]

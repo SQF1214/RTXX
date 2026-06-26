@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { DoubleSide } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as pdfjsLib from "pdfjs-dist";
-import type { PDFPageProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 // Vite resolves `?url` to the emitted asset URL for the pdf.js web worker.
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
@@ -44,6 +44,35 @@ function loadPdfBytes(url: string): Promise<ArrayBuffer> {
   return promise;
 }
 
+/**
+ * Parse the PDF document once per plant and keep it alive for the whole session.
+ * Re-parsing a ~16 MB vector CAD file on every visit to the twin is the main
+ * cause of the slow re-entry, so the parsed document proxy is cached and the
+ * page is *not* destroyed on unmount (it is reused on the next mount).
+ */
+const pdfDocByUrl = new Map<string, Promise<PDFDocumentProxy>>();
+function loadPdfDoc(url: string): Promise<PDFDocumentProxy> {
+  let promise = pdfDocByUrl.get(url);
+  if (!promise) {
+    promise = loadPdfBytes(url)
+      // pdf.js transfers (neuters) the buffer it is given, so hand it a copy and
+      // keep the shared bytes cache intact for future use.
+      .then((bytes) => pdfjsLib.getDocument({ data: bytes.slice(0) }).promise)
+      .catch((err) => {
+        pdfDocByUrl.delete(url);
+        throw err;
+      });
+    pdfDocByUrl.set(url, promise);
+  }
+  return promise;
+}
+
+/**
+ * The first (low-res) rasterized page, cached per plant as a CPU-side canvas.
+ * Reused to paint an instant backdrop on re-entry without re-rendering pdf.js;
+ * a fresh GPU texture is rebuilt from it cheaply in each new WebGL context.
+ */
+const baseCanvasByUrl = new Map<string, HTMLCanvasElement>();
 
 /**
  * Candidate render widths (px) for the full PDF page. The closer the camera is,
@@ -76,6 +105,8 @@ export function PdfBackdrop({ plantId, width, depth, opacity, controlsRef }: Pdf
 
   const pageRef = useRef<PDFPageProxy | null>(null);
   const renderingRef = useRef(false);
+  /** Active plant's PDF url, read inside render callbacks for caching. */
+  const urlRef = useRef("");
   /** Index into `levels` currently shown; -1 until the first render lands. */
   const levelRef = useRef(-1);
   const lastCheckRef = useRef(0);
@@ -94,6 +125,27 @@ export function PdfBackdrop({ plantId, width, depth, opacity, controlsRef }: Pdf
   }, [gl]);
 
   const maxAnisotropy = useMemo(() => gl.capabilities.getMaxAnisotropy(), [gl]);
+
+  /** Build a GPU texture from an already-rasterized canvas (cheap). */
+  const buildTexture = useMemo(() => {
+    return (canvas: HTMLCanvasElement) => {
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.needsUpdate = true;
+      // Force the texture onto the GPU before it is shown, so swapping the
+      // material map never renders an un-uploaded (grey) frame.
+      try {
+        gl.initTexture(tex);
+      } catch {
+        // initTexture is best-effort; ignore if unavailable.
+      }
+      return tex;
+    };
+  }, [maxAnisotropy, gl]);
 
   /** Rasterize the whole page at the given level and swap in a fresh texture. */
   const renderAtLevel = useMemo(() => {
@@ -125,20 +177,11 @@ export function PdfBackdrop({ plantId, width, depth, opacity, controlsRef }: Pdf
       page
         .render({ canvasContext: ctx, viewport })
         .promise.then(() => {
-          const tex = new THREE.CanvasTexture(canvas);
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = maxAnisotropy;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = true;
-          tex.needsUpdate = true;
-          // Force the texture onto the GPU before it is shown, so swapping the
-          // material map never renders an un-uploaded (grey) frame.
-          try {
-            gl.initTexture(tex);
-          } catch {
-            // initTexture is best-effort; ignore if unavailable.
+          // Cache the first (low-res) raster so re-entry can skip pdf.js render.
+          if (idx === 0 && urlRef.current) {
+            baseCanvasByUrl.set(urlRef.current, canvas);
           }
+          const tex = buildTexture(canvas);
           setTexture((prev) => {
             prev?.dispose();
             return tex;
@@ -152,14 +195,15 @@ export function PdfBackdrop({ plantId, width, depth, opacity, controlsRef }: Pdf
           renderingRef.current = false;
         });
     };
-  }, [levels, maxAnisotropy, gl]);
+  }, [levels, buildTexture]);
 
   // Load the active plant's PDF first page and do an initial low-res render.
   // Re-runs whenever the plant changes so each plant shows its own drawing
   // (and plants without a drawing show none).
   useEffect(() => {
     let cancelled = false;
-    let task: ReturnType<typeof pdfjsLib.getDocument> | null = null;
+    const url = pdfUrlForPlant(plantId);
+    urlRef.current = url;
     // Clear any previous plant's drawing while the new one loads.
     pageRef.current = null;
     levelRef.current = -1;
@@ -167,14 +211,16 @@ export function PdfBackdrop({ plantId, width, depth, opacity, controlsRef }: Pdf
       prev?.dispose();
       return null;
     });
-    loadPdfBytes(pdfUrlForPlant(plantId))
-      .then((bytes) => {
-        if (cancelled) return null;
-        // pdf.js transfers (neuters) the buffer it is given, so hand it a copy
-        // and keep the shared cache intact for future mounts.
-        task = pdfjsLib.getDocument({ data: bytes.slice(0) });
-        return task.promise;
-      })
+
+    // Fast path: a previously rendered low-res raster for this plant lets us
+    // paint the backdrop instantly, without waiting for pdf.js to re-render.
+    const cachedCanvas = baseCanvasByUrl.get(url);
+    if (cachedCanvas) {
+      setTexture(buildTexture(cachedCanvas));
+      levelRef.current = 0;
+    }
+
+    loadPdfDoc(url)
       .then((pdf) => {
         if (cancelled || !pdf) return null;
         return pdf.getPage(1);
@@ -182,17 +228,19 @@ export function PdfBackdrop({ plantId, width, depth, opacity, controlsRef }: Pdf
       .then((page) => {
         if (cancelled || !page) return;
         pageRef.current = page;
-        renderAtLevel(0);
+        // Only re-render if we couldn't reuse a cached raster above.
+        if (!cachedCanvas) renderAtLevel(0);
       })
       .catch((err: unknown) => {
         // A missing per-plant drawing (404) is expected; log and render nothing.
         console.error("[PdfBackdrop] failed to load PDF", err);
       });
     return () => {
+      // Keep the parsed document + cached raster alive for the next visit;
+      // only stop this mount from mutating state after it unmounts.
       cancelled = true;
-      task?.destroy().catch(() => undefined);
     };
-  }, [plantId, renderAtLevel]);
+  }, [plantId, renderAtLevel, buildTexture]);
 
   // Dispose the live texture on unmount.
   useEffect(() => {

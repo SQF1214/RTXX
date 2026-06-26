@@ -34,10 +34,18 @@ change set so it continues to describe the actual product behavior.
   (changing its machine id and 3D model), preserving the on-site scale.
 - Placement and editing of buildings (areas) on top of the backdrop.
 - Rotation, uniform scaling and drag-to-move of placed machines.
-- A floating **status label** on every machine (status dot + name) that expands
-  into a **status board** (看板) with KPIs and active alarms when the camera zooms
-  in or the machine is selected. *Status/alarm data is demo-only* (deterministic
-  placeholder) until live telemetry is wired in.
+- A floating **status label** on every machine that adapts to the **global zoom**
+  level: a bare status dot when zoomed out, the dot + machine name when zoomed in
+  (all machines toggle together, independent of view angle). Clicking the tag
+  opens a closable **status board** (看板) with KPIs and active alarms; several
+  boards can be open at once. The zoom tiers keep name tags from stacking.
+  *Status/alarm data is demo-only* (deterministic placeholder) until live
+  telemetry is wired in.
+- A collapsible **plant performance board** overlay (top-right of the scene)
+  showing a demo snapshot of plant-wide KPIs — per-HPT performance, overall OEE,
+  inventory and quality — each compared against its target, with an on-target
+  count. It can be opened, collapsed and closed. *All figures are demo-only*
+  (static placeholders) and not linked to live system data.
 - Camera navigation (pan / orbit / zoom) and explicit **Save Layout** to the
   backend.
 
@@ -93,19 +101,50 @@ Every placed machine carries a floating, screen-aligned **status label** rendere
 as HTML (`drei <Html>`), not a textured plane — so there is no dark backdrop and
 the typography stays crisp at any zoom:
 
-- The **pill** always shows a coloured status dot + the machine name. The dot is
-  green (running), amber (warning), red (fault) or grey (idle); warning/fault
-  dots pulse. The selected machine's pill turns blue.
-- When the camera **zooms in** (within ~240 m of a machine) or the machine is
-  selected, the pill expands into a **status board** (看板) above it, showing:
-  a status badge, a 2×2 KPI grid (OEE, Output, Cycle, Temp) and an **active
-  alarms** list (code + description, severity-coloured) or "No active alarms".
-- Labels are non-interactive (`pointer-events: none`) so they never block
-  selecting or dragging the machine underneath.
+- The label has **two zoom tiers**, driven by the **global orbit zoom** (the
+  camera-to-target distance, shared by all machines — *not* each machine's own
+  distance), so every machine shows or hides its name **together**, regardless of
+  view angle:
+  - **Zoomed out** (orbit distance beyond ~620 m): only a bare coloured **status
+    dot** renders on every machine, no names — so name tags never pile up.
+  - **Zoomed in** (orbit distance within ~620 m): every machine's **pill** shows
+    the status dot + the machine name.
+- The dot is green (running), amber (warning), red (fault) or grey (idle);
+  warning/fault dots pulse. The selected machine's pill turns blue.
+- The detailed **status board** (看板) is **opened on demand by clicking** the
+  machine's tag (the name pill, or the bare status dot when far). Clicking again
+  or the board's **close (×)** button dismisses it. Boards are **independent per
+  machine**, so several can be open at once. The board shows: a status badge, a
+  2×2 KPI grid (OEE, Output, Cycle, Temp) and an **active alarms** list (code +
+  description, severity-coloured) or "No active alarms".
+- The label container is non-interactive (`pointer-events: none`) so it never
+  blocks selecting or dragging the machine underneath; only the tag button and
+  the open board itself are clickable (`pointer-events: auto`).
 - **Status/alarm values are demo-only**: a deterministic placeholder derived from
   the placement id (stable per machine), defined in `machineStatus.ts`. This is
   the integration point for real telemetry (WebSocket / query) later — the board
   UI already consumes the `MachineStatusDemo` shape.
+
+### Plant performance board (demo)
+
+A floating **plant performance board** sits in the **top-right** of the scene as
+an HTML overlay (`PlantPerformancePanel`), giving an at-a-glance plant-wide
+summary independent of any single machine:
+
+- It starts as a compact **"Plant Performance"** button; clicking it opens the
+  panel. The panel can be **collapsed** (chevron, keeps just the header) or
+  **closed** (×, back to the button).
+- **Target compliance summary**: a count of how many KPIs currently meet their
+  target (e.g. "6 / 8 KPIs on target"), green when all pass, amber otherwise.
+- **Headline KPIs** (value + target, direction-aware pass/fail): overall **OEE**,
+  **Quality FPY**, and **Inventory** coverage (lower-is-better).
+- **Per-HPT performance**: a row per HPT (Mixing, Extrusion, Calendering,
+  Assembly, Curing) with its performance %, a progress bar coloured by
+  pass/fail, and a tick marking the target position on the bar.
+- Each metric is evaluated against its target **direction-aware** (higher-is-
+  better for OEE/quality/performance, lower-is-better for inventory days).
+- **All values are static demo placeholders** defined in
+  `PlantPerformancePanel.tsx` — the board is **not linked to live system data**.
 
 ### Copy / paste & re-binding
 
@@ -129,6 +168,15 @@ the typography stays crisp at any zoom:
   offscreen `<canvas>`, which is used as a Three.js `CanvasTexture`. Switching
   plant reloads the matching `plant-layout-<plantId>.pdf` and clears the previous
   drawing.
+- **Caching for fast re-entry:** the downloaded PDF bytes, the parsed pdf.js
+  document proxy, and the first low-res rasterized canvas are each cached at
+  module scope, keyed by URL, and kept alive for the whole session. Re-visiting
+  the twin reuses the parsed document and repaints the backdrop instantly from
+  the cached raster instead of re-downloading, re-parsing (~16 MB) or
+  re-rendering; higher-DPI levels still render on demand as the camera zooms.
+- The static PDF is served by nginx with `Cache-Control: public, no-cache`, so a
+  full page reload revalidates via ETag (a tiny 304) rather than re-downloading
+  the file, while an updated drawing is still picked up immediately.
 - The page is stretched to fill the configured site footprint (so a mismatched
   aspect ratio is slightly distorted).
 - A transparent PDF background is painted white so the drawing reads as paper.

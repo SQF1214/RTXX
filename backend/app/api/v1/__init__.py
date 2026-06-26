@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, close_loop, dashboard, job_titles, kpi, master_data, plant_twin, roles, simulator, users
+from app.api.v1 import auth, close_loop, dashboard, job_titles, kpi, master_data, plant_twin, roles, simulator, users, whywhy
 
 api_router = APIRouter()
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
@@ -11,6 +11,7 @@ api_router.include_router(master_data.router, prefix="/master-data", tags=["mast
 api_router.include_router(plant_twin.router, prefix="/plant-twin", tags=["plant-twin"])
 api_router.include_router(simulator.router, prefix="/simulator", tags=["simulator"])
 api_router.include_router(close_loop.router, prefix="/close-loop", tags=["close-loop"])
+api_router.include_router(whywhy.router, prefix="/whywhy", tags=["whywhy"])
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
 api_router.include_router(kpi.plant_router, prefix="/kpi/plant", tags=["kpi-plant"])
 api_router.include_router(kpi.mu_router, prefix="/kpi/mu", tags=["kpi-mu"])
