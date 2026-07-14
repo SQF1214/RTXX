@@ -1,13 +1,13 @@
-# Plant Digital Twin PRD
+# Plant Machine Status Overview PRD
 
 ## 1. Document Purpose
 
-This PRD describes the current implemented state of the **Plant Digital Twin**
-module: a 2.5D factory-layout editor that traces a real CAD plant drawing. The
-backdrop is the original **vector PDF**, rendered with a level-of-detail (LOD)
-strategy so it stays crisp when zoomed in. The module stores **one shared layout
-per plant** in the backend and binds placed machines to real **Master Data**
-machine records.
+This PRD describes the current implemented state of the **Plant Machine Status
+Overview** module: a 2.5D factory-layout editor that traces a real CAD plant
+drawing. The backdrop is a per-plant **raster site-plan image (JPG)**, rendered as
+a single high-resolution texture with mipmaps and anisotropic filtering. The
+module stores **one shared layout per plant** in the backend and binds placed
+machines to real **Master Data** machine records.
 
 When this module's requirements change, this document must be updated in the same
 change set so it continues to describe the actual product behavior.
@@ -18,8 +18,8 @@ change set so it continues to describe the actual product behavior.
 
 - A 2.5D plant-layout editor rendered with Three.js / react-three-fiber.
 - The real CAD plant drawing shown flat on the ground as a tracing backdrop,
-  rendered from a **vector PDF** via pdf.js and re-rasterized at higher DPI as
-  the camera zooms in.
+  rendered from a per-plant **raster image (JPG)** as a single high-resolution
+  texture (downsampled only if it exceeds the GPU texture-size cap).
 - One **shared layout per plant**, persisted in the backend and visible to every
   user (no per-user copies).
 - A **plant selector** to choose which plant's layout to view/edit.
@@ -56,9 +56,6 @@ change set so it continues to describe the actual product behavior.
 - Layout import/export files.
 - **Live** machine status / alarms: the status labels and boards show a
   deterministic **demo** status (red/amber/green), not real telemetry (planned).
-- Multi-page PDFs: only the **first page** of the PDF is rendered.
-- Tiled (per-region) super-resolution: the whole page is rendered at one DPI
-  level at a time, capped by the GPU texture limit.
 
 ## 3. Technology
 
@@ -67,15 +64,13 @@ change set so it continues to describe the actual product behavior.
 | three | ^0.169.0 |
 | @react-three/fiber | ^8.17.10 |
 | @react-three/drei | ^9.114.3 |
-| pdfjs-dist | ^4.10.38 |
 
-The CAD backdrop source is a **per-plant** static PDF served from
-`frontend/public/` by filename convention (`/plant-layout-<plantId>.pdf`, e.g.
-`/plant-layout-1.pdf`, ~16 MB each). Each plant shows its own drawing; a plant
-with no PDF file renders no backdrop (the request 404s and is handled silently)
-instead of borrowing another plant's layout. The pdf.js web worker is bundled by
-Vite and loaded lazily with the route. All other scene objects are Three.js
-box primitives or the parametric machine models.
+The CAD backdrop source is a **per-plant** static JPG served from
+`frontend/public/` by filename convention (`/plant-layout-<plantId>.jpg`, e.g.
+`/plant-layout-1.jpg`). Each plant shows its own drawing; when a plant's image
+fails to load it falls back to `/plant-layout-1.jpg` so a single shared image can
+serve all plants without duplicating the file. All other scene objects are
+Three.js box primitives or the parametric machine models.
 
 ### Machine 3D model mapping
 
@@ -162,32 +157,21 @@ summary independent of any single machine:
   "Bind pasted copies before saving". There is no standalone "Add 3D Model"
   action — 3D models exist only on the place-machine path.
 
-## 4. PDF Backdrop & Level of Detail
+## 4. CAD Backdrop
 
-- The active plant's PDF first page is loaded with pdf.js and rasterized into an
+- The active plant's site-plan **JPG** is loaded, decoded once and drawn onto an
   offscreen `<canvas>`, which is used as a Three.js `CanvasTexture`. Switching
-  plant reloads the matching `plant-layout-<plantId>.pdf` and clears the previous
-  drawing.
-- **Caching for fast re-entry:** the downloaded PDF bytes, the parsed pdf.js
-  document proxy, and the first low-res rasterized canvas are each cached at
-  module scope, keyed by URL, and kept alive for the whole session. Re-visiting
-  the twin reuses the parsed document and repaints the backdrop instantly from
-  the cached raster instead of re-downloading, re-parsing (~16 MB) or
-  re-rendering; higher-DPI levels still render on demand as the camera zooms.
-- The static PDF is served by nginx with `Cache-Control: public, no-cache`, so a
-  full page reload revalidates via ETag (a tiny 304) rather than re-downloading
-  the file, while an updated drawing is still picked up immediately.
-- The page is stretched to fill the configured site footprint (so a mismatched
+  plant reloads the matching `plant-layout-<plantId>.jpg`.
+- **Caching for fast re-entry:** the decoded canvas source is cached at module
+  scope, keyed by URL, and kept alive for the whole session. Re-visiting the view
+  rebuilds a lightweight GPU texture from the cached canvas instantly instead of
+  re-fetching or re-decoding the image.
+- The image is stretched to fill the configured site footprint (so a mismatched
   aspect ratio is slightly distorted).
-- A transparent PDF background is painted white so the drawing reads as paper.
-- **LOD:** on each throttled frame check (~4×/sec) the component estimates how
-  many texels are needed across the site width to match one screen pixel, then
-  picks the smallest render width from a fixed ladder
-  (`1024 → 16384 px`, capped by `gl.capabilities.maxTextureSize`, hard-capped at
-  8192). When the level changes, the page is re-rendered at that DPI and the old
-  texture is disposed. Because the source is vector, zooming in yields a sharper
-  raster.
-- Texture filtering uses mipmaps, linear min/mag filtering and max anisotropy.
+- **Single-texture rendering:** the image is uploaded once as a high-resolution
+  texture, downsampled only when its dimensions exceed the GPU texture-size cap
+  (up to 16384 px). There is no progressive per-frame LOD; mipmaps, linear
+  min/mag filtering and max anisotropy keep it crisp across all zoom levels.
 
 ## 5. Site & Scale
 
@@ -195,8 +179,7 @@ summary independent of any single machine:
   the Inspector (range 50–5000 m).
 - Grid overlay: 10 m cells, 50 m sections.
 - Snap step when snapping is enabled: **5 m**.
-- Camera zoom distance range: **20 m – 2400 m** (close zoom lets PDF detail be
-  inspected).
+- Camera zoom distance range: **20 m – 2400 m**.
 
 ## 6. Persistence & Backend API
 
@@ -233,7 +216,7 @@ The editor uses a shared set of scene block components (`MachineBlock`,
 
 ### 7.1 CAD Backdrop (always available)
 
-- Toggle the CAD PDF backdrop visibility (`CAD PDF` button).
+- Toggle the CAD image backdrop visibility (`CAD` button).
 - Adjust backdrop opacity 0–100% (toolbar slider).
 
 ### 7.2 Edit Mode (Edit Layout)
@@ -265,13 +248,13 @@ The editor uses a shared set of scene block components (`MachineBlock`,
 
 ## 8. UI Structure
 
-- Route: `/plant-digital-twin`; sidebar entry "Plant Digital Twin".
-- Top toolbar: Plant selector, Edit Layout toggle, CAD PDF toggle + opacity
+- Route: `/plant-machine-status-overview`; sidebar entry "Plant Machine Status
+  Overview".
+- Top toolbar: Plant selector, Edit Layout toggle, CAD backdrop toggle + opacity
   slider; in edit mode also Add Building, Snap toggle, Save Layout (with unsaved-
   changes indicator), Reset View.
 - Main area: 3D canvas with a loading overlay while the layout hydrates, a help
-  hint (bottom-left, noting the PDF sharpens on zoom) and zoom buttons
-  (bottom-right).
+  hint (bottom-left) and zoom buttons (bottom-right).
 - Inspector (edit mode): Master Data machine picker (doubles as the re-bind
   control for unbound copies), paste-copy button (when a machine has been
   copied), site dimensions, and the selected-object editor (machine identity
@@ -280,9 +263,9 @@ The editor uses a shared set of scene block components (`MachineBlock`,
 ## 9. Implementation Notes
 
 - Frontend lives in `features/plant-twin/`: the page, Zustand store, API client,
-  the `scene/` components (CAD PDF backdrop with zoom-aware LOD, ground, scene
-  blocks, and the detailed parametric machine models), and `machineStatus.ts`
-  (demo status/alarm source feeding the floating status labels/boards).
+  the `scene/` components (CAD image backdrop, ground, scene blocks, and the
+  detailed parametric machine models), and `machineStatus.ts` (demo status/alarm
+  source feeding the floating status labels/boards).
 - The layout is a backend-persisted, shared-per-plant resource, and placed
   machines are bound to Master Data.
 
@@ -293,8 +276,5 @@ The editor uses a shared set of scene block components (`MachineBlock`,
 - No import/export of layout files.
 - Machine status labels/boards show **demo** data only; there is no live
   telemetry feed yet.
-- Only the first PDF page is rendered; multi-page drawings are not supported.
-- Whole-page LOD only (no per-region tiling); maximum sharpness is bounded by the
-  GPU texture limit (capped at 8192 px on the long edge).
-- The PDF is stretched to the configured site footprint; a mismatched aspect
-  ratio is slightly distorted.
+- The backdrop image is stretched to the configured site footprint; a mismatched
+  aspect ratio is slightly distorted.

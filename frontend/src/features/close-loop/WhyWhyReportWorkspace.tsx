@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FileText,
@@ -6,6 +7,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Settings,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -13,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { formatTime } from "@/features/close-loop/AlarmShared";
 import { WhyWhyTreePanel } from "@/features/close-loop/WhyWhyTreePanel";
 import { WhyWhyReportDetail } from "@/features/close-loop/WhyWhyReportDetail";
+import { WhyWhyApprovalSettings } from "@/features/close-loop/WhyWhyApprovalSettings";
 import { WhyWhyNodeModal, NodeModalRequest } from "@/features/close-loop/WhyWhyNodeModal";
 import {
   CHILD_KIND,
@@ -58,6 +61,21 @@ export function WhyWhyReportWorkspace() {
   const [selection, setSelection] = useState<SelectionRef | null>(null);
   const [openReportId, setOpenReportId] = useState<number | null>(null);
   const [modal, setModal] = useState<NodeModalRequest | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<SelectedTreeNode | null>(null);
+
+  // Deep-link: /close-loop/why-why?report=<id> opens that report directly
+  // (used when starting a Why-Why analysis from an alarm event).
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const rid = searchParams.get("report");
+    if (rid) {
+      setOpenReportId(Number(rid));
+      const next = new URLSearchParams(searchParams);
+      next.delete("report");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const selected = useMemo<SelectedTreeNode | null>(
     () => (selection ? findTreeNode(tree, selection.kind, selection.id) : null),
@@ -81,10 +99,7 @@ export function WhyWhyReportWorkspace() {
   });
 
   const confirmDelete = (sel: SelectedTreeNode) => {
-    const label = treeNodeLabel(sel.kind, sel.node);
-    if (window.confirm(`Delete "${label}" and all of its children / reports?`)) {
-      delMut.mutate({ kind: sel.kind, id: sel.node.id });
-    }
+    setDeleteTarget(sel);
   };
 
   const selectedKey = selection ? treeNodeKey(selection.kind, selection.id) : null;
@@ -92,13 +107,20 @@ export function WhyWhyReportWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-col bg-slate-50">
       <div className="border-b bg-background px-6 py-4">
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-800">
-          <GitBranch className="h-5 w-5 text-violet-600" />
-          Why-Why Report
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Structured 5-Why root-cause analysis per equipment failure mode.
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-800">
+              <GitBranch className="h-5 w-5 text-[#004ea8]" />
+              Why-Why Report
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Structured 5-Why root-cause analysis per equipment failure mode.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>
+            <Settings className="mr-1 h-4 w-4" /> Approval settings
+          </Button>
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1">
@@ -150,6 +172,64 @@ export function WhyWhyReportWorkspace() {
       </div>
 
       {modal ? <WhyWhyNodeModal request={modal} onClose={() => setModal(null)} /> : null}
+      {settingsOpen ? <WhyWhyApprovalSettings onClose={() => setSettingsOpen(false)} /> : null}
+      {deleteTarget ? (
+        <DeleteNodeModal
+          target={deleteTarget}
+          pending={delMut.isPending}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => {
+            delMut.mutate(
+              { kind: deleteTarget.kind, id: deleteTarget.node.id },
+              { onSuccess: () => setDeleteTarget(null) },
+            );
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function DeleteNodeModal({
+  target,
+  pending,
+  onCancel,
+  onConfirm,
+}: {
+  target: SelectedTreeNode;
+  pending: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const label = treeNodeLabel(target.kind, target.node);
+  const reportCount = (target.node as { report_count?: number }).report_count ?? 0;
+  const blocked = reportCount > 0;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl">
+        <h3 className="text-base font-semibold text-slate-800">Delete {NODE_KIND_LABEL[target.kind]}</h3>
+        {blocked ? (
+          <p className="mt-2 text-sm text-slate-600">
+            <span className="font-medium">“{label}”</span> has {reportCount} related Why-Why report(s) in its subtree.
+            Please delete those reports first.
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-slate-600">
+            Delete <span className="font-medium">“{label}”</span> and all of its children? This cannot be undone.
+          </p>
+        )}
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="outline" size="sm" onClick={onCancel} disabled={pending}>
+            {blocked ? "Close" : "Cancel"}
+          </Button>
+          {!blocked ? (
+            <Button size="sm" className="bg-red-600 hover:bg-red-700" disabled={pending} onClick={onConfirm}>
+              {pending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+              Delete
+            </Button>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }
@@ -182,7 +262,7 @@ function NodeDetailPanel({
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="flex items-start justify-between gap-3 rounded-lg border bg-white p-5">
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-violet-600">{NODE_KIND_LABEL[kind]}</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-[#004ea8]">{NODE_KIND_LABEL[kind]}</p>
             <h2 className="mt-1 truncate text-lg font-semibold text-slate-800">
               {treeNodeLabel(kind, node)}
             </h2>
@@ -268,9 +348,9 @@ function FailureModeList({
               <button
                 type="button"
                 onClick={() => onSelectChild({ kind: "failure-mode", node: fm })}
-                className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-left text-sm hover:border-violet-300 hover:bg-violet-50/40"
+                className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-left text-sm hover:border-[#004ea8]/40 hover:bg-[#eff6ff]"
               >
-                <Zap className="h-4 w-4 shrink-0 text-violet-500" />
+                <Zap className="h-4 w-4 shrink-0 text-[#004ea8]" />
                 <span className="flex-1 truncate text-slate-700">
                   {fm.code ? `${fm.code} · ${fm.failure_mode}` : fm.failure_mode}
                 </span>
@@ -318,7 +398,7 @@ function ReportListPanel({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-3 border-b bg-background px-5 py-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-violet-600">Failure Mode</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-[#004ea8]">Failure Mode</p>
           <h2 className="truncate text-base font-semibold text-slate-800">
             {failureMode.code ? `${failureMode.code} · ${failureMode.failure_mode}` : failureMode.failure_mode}
           </h2>
@@ -369,20 +449,27 @@ function ReportListPanel({
 }
 
 function ReportCard({ report, onOpen }: { report: ReportListItem; onOpen: () => void }) {
-  const submitted = report.status === "submitted";
-  const { total, done, pending_verification } = report.task_summary;
+  const statusMeta = REPORT_STATUS_META[report.status_display] ??
+    REPORT_STATUS_META[report.status] ?? { label: report.status, className: "bg-slate-100 text-slate-600" };
+  const actionMeta = ACTION_META[report.action_key] ?? null;
+  const { total, done, pending_verification, latest_completed_at, latest_planned_due_date } = report.task_summary;
   return (
     <li>
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-center gap-3 rounded-md border bg-white px-4 py-3 text-left hover:border-violet-300 hover:bg-violet-50/40"
+        className="flex w-full items-center gap-3 rounded-md border bg-white px-4 py-3 text-left hover:border-[#004ea8]/40 hover:bg-[#eff6ff]"
       >
-        <FileText className="h-5 w-5 shrink-0 text-violet-500" />
+        <FileText className="h-5 w-5 shrink-0 text-[#004ea8]" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate font-medium text-slate-800">{report.title}</span>
             <span className="shrink-0 rounded bg-slate-100 px-1.5 text-[10px] font-bold text-slate-500">v{report.version}</span>
+            {actionMeta ? (
+              <span className={"shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium " + actionMeta.className}>
+                {actionMeta.label}
+              </span>
+            ) : null}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
             <span>{report.reporter ? `By ${report.reporter}` : "No reporter"}</span>
@@ -391,17 +478,30 @@ function ReportCard({ report, onOpen }: { report: ReportListItem; onOpen: () => 
               Tasks {done}/{total}
               {pending_verification > 0 ? ` · ${pending_verification} pending` : ""}
             </span>
+            {latest_planned_due_date ? <span>Latest plan {latest_planned_due_date}</span> : null}
+            {latest_completed_at ? <span>Latest done {latest_completed_at.slice(0, 10)}</span> : null}
           </div>
         </div>
-        <span
-          className={
-            "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold " +
-            (submitted ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600")
-          }
-        >
-          {submitted ? "Submitted" : "Draft"}
+        <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold " + statusMeta.className}>
+          {statusMeta.label}
         </span>
       </button>
     </li>
   );
 }
+
+const REPORT_STATUS_META: Record<string, { label: string; className: string }> = {
+  draft: { label: "Draft", className: "bg-slate-100 text-slate-600" },
+  pending_approval: { label: "Pending approval", className: "bg-amber-100 text-amber-700" },
+  approved: { label: "Approved", className: "bg-emerald-100 text-emerald-700" },
+  completed: { label: "Completed", className: "bg-emerald-100 text-emerald-700" },
+  revision_required: { label: "Revision required", className: "bg-red-100 text-red-700" },
+};
+
+const ACTION_META: Record<string, { label: string; className: string }> = {
+  none: { label: "No action", className: "bg-slate-100 text-slate-500" },
+  overdue: { label: "Overdue", className: "bg-red-100 text-red-700" },
+  done: { label: "Done", className: "bg-emerald-100 text-emerald-700" },
+  pending_verification: { label: "Pending verify", className: "bg-amber-100 text-amber-700" },
+  progress: { label: "In progress", className: "bg-blue-100 text-blue-700" },
+};

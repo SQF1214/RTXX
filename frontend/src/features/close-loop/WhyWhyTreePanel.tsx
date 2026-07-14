@@ -40,7 +40,7 @@ export function WhyWhyTreePanel({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-          <Settings2 className="h-4 w-4 text-violet-600" />
+          <Settings2 className="h-4 w-4 text-[#004ea8]" />
           Master Data
         </span>
         <button
@@ -49,7 +49,7 @@ export function WhyWhyTreePanel({
           className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50"
         >
           <Plus className="h-3.5 w-3.5" />
-          Type
+          Machine
         </button>
       </div>
 
@@ -60,7 +60,7 @@ export function WhyWhyTreePanel({
           </div>
         ) : !data || data.items.length === 0 ? (
           <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-            No machine types yet. Click “+ Type” to start.
+            No machines yet. Click “+ Machine” to start.
           </p>
         ) : (
           data.items.map((mt) => <MachineTypeRow key={mt.id} node={mt} s={shared} />)
@@ -100,6 +100,23 @@ function equipmentSubtreeKeys(node: EquipmentNode): string[] {
   return [treeNodeKey("equipment", node.id)];
 }
 
+function StatBadges({ fmCount, open }: { fmCount: number; open: number }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      {fmCount > 0 ? (
+        <span className="rounded-full bg-slate-100 px-1.5 text-[10px] font-semibold text-slate-500" title={`${fmCount} failure mode(s)`}>
+          FM {fmCount}
+        </span>
+      ) : null}
+      {open > 0 ? (
+        <span className="rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-700" title={`${open} unapproved report(s)`}>
+          {open}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function NodeRow({
   depth,
   icon,
@@ -128,7 +145,7 @@ function NodeRow({
       onDoubleClick={onDoubleClick}
       className={cn(
         "flex items-center gap-1 rounded-md px-1 py-1 hover:bg-slate-50",
-        active && "bg-violet-50 hover:bg-violet-50",
+        active && "bg-[#eff6ff] hover:bg-[#eff6ff]",
       )}
       style={{ paddingLeft: depth * 14 + 4 }}
     >
@@ -147,7 +164,7 @@ function NodeRow({
       <button
         type="button"
         onClick={onClick}
-        className={cn("flex-1 truncate text-left", active ? "font-medium text-violet-700" : "text-slate-700")}
+        className={cn("flex-1 truncate text-left", active ? "font-medium text-[#004ea8]" : "text-slate-700")}
       >
         {label}
       </button>
@@ -171,6 +188,7 @@ function MachineTypeRow({ node, s }: { node: MachineTypeNode; s: RowShared }) {
         onToggle={() => s.toggle(key)}
         onDoubleClick={() => s.expandAll(machineTypeSubtreeKeys(node))}
         onClick={() => s.onSelect({ kind: "machine-type", node })}
+        trailing={<StatBadges fmCount={node.failure_mode_count} open={node.open_report_count} />}
       />
       {open ? node.machines.map((m) => <MachineRow key={m.id} node={m} s={s} />) : null}
     </div>
@@ -193,6 +211,7 @@ function MachineRow({ node, s }: { node: MachineNode; s: RowShared }) {
         onToggle={() => s.toggle(key)}
         onDoubleClick={() => s.expandAll(machineSubtreeKeys(node))}
         onClick={() => s.onSelect({ kind: "machine", node })}
+        trailing={<StatBadges fmCount={node.failure_mode_count} open={node.open_report_count} />}
       />
       {open ? node.components.map((c) => <ComponentRow key={c.id} node={c} s={s} />) : null}
     </div>
@@ -214,6 +233,7 @@ function ComponentRow({ node, s }: { node: ComponentNode; s: RowShared }) {
         onToggle={() => s.toggle(key)}
         onDoubleClick={() => s.expandAll(componentSubtreeKeys(node))}
         onClick={() => s.onSelect({ kind: "component", node })}
+        trailing={<StatBadges fmCount={node.failure_mode_count} open={node.open_report_count} />}
       />
       {open ? node.equipments.map((eq) => <EquipmentRow key={eq.id} node={eq} s={s} />) : null}
     </div>
@@ -236,6 +256,7 @@ function EquipmentRow({ node, s }: { node: EquipmentNode; s: RowShared }) {
         onToggle={() => s.toggle(key)}
         onDoubleClick={() => s.expandAll(equipmentSubtreeKeys(node))}
         onClick={() => s.onSelect({ kind: "equipment", node })}
+        trailing={<StatBadges fmCount={node.failure_mode_count} open={node.open_report_count} />}
       />
       {open ? node.failure_modes.map((fm) => <FailureModeRow key={fm.id} node={fm} s={s} />) : null}
     </div>

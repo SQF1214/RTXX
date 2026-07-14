@@ -110,3 +110,128 @@ export function getWidgetData(widgetId: number, since: string, until: string, ma
   const params = new URLSearchParams({ since, until, max_points: String(maxPoints) });
   return apiFetch<WidgetData>(`/dashboard/widgets/${widgetId}/data?${params.toString()}`);
 }
+
+// ---- MIXING HPT OEE2 machine cards (real OEE2 Database data) ----
+
+export interface Oee2TrendPoint {
+  date: string;
+  value: number;
+}
+
+export interface Oee2Metric {
+  value: number | null;
+  unit: string;
+  status: "ok" | "warn" | "crit" | "none";
+  warn_limit: number | null;
+  crit_limit: number | null;
+  higher_better: boolean | null;
+  trend_delta: number | null;
+  trend_dir: "up" | "down" | "flat";
+  improving: boolean | null;
+  trend_from: number | null;
+  trend: Oee2TrendPoint[];
+}
+
+export interface Oee2MachineCardData {
+  machine_id: number;
+  machine_code: string;
+  name: string | null;
+  latest_date: string | null;
+  open_alarms: number;
+  ar: Oee2Metric | null;
+  pr: Oee2Metric | null;
+  qr: Oee2Metric | null;
+  oee2: Oee2Metric | null;
+  output: Oee2Metric | null;
+  bd: Oee2Metric | null;
+  minor_stop: Oee2Metric | null;
+  oee2_status: "ok" | "warn" | "crit" | "none";
+}
+
+export interface Oee2HptCards {
+  hpt_id: number;
+  days: number;
+  machines: Oee2MachineCardData[];
+}
+
+export function getHptOee2MachineCards(hptId: number, days = 7): Promise<Oee2HptCards> {
+  return apiFetch<Oee2HptCards>(`/dashboard/hpt/${hptId}/oee2-machines?days=${days}`);
+}
+
+export interface Oee2NamedMetric {
+  name: string;
+  metric: Oee2Metric;
+}
+
+export interface Oee2HptSummary {
+  hpt_id: number;
+  days: number;
+  latest_date: string | null;
+  open_alarms: number;
+  machine_open_alarms: number;
+  oee2: Oee2Metric | null;
+  ar: Oee2Metric | null;
+  pr: Oee2Metric | null;
+  qr: Oee2Metric | null;
+  oee2_status: "ok" | "warn" | "crit" | "none";
+  others: Oee2NamedMetric[];
+}
+
+export function getHptOee2Summary(hptId: number, days = 7): Promise<Oee2HptSummary> {
+  return apiFetch<Oee2HptSummary>(`/dashboard/hpt/${hptId}/oee2-summary?days=${days}`);
+}
+
+export interface KpiHighlight {
+  key: string;
+  name: string;
+  unit: string;
+  today: number | null;
+  today_status: "ok" | "warn" | "crit" | "none";
+  avg_7d: number | null;
+  trend_7d: "improving" | "worsening" | "flat";
+  trend_7d_slope: number | null;
+  trend_30d: "improving" | "worsening" | "flat";
+  trend_30d_slope: number | null;
+  higher_better: boolean;
+}
+
+export interface HptKpiHighlights {
+  hpt_id: number;
+  days_avg: number;
+  days_trend_short: number;
+  days_trend_long: number;
+  flat_eps: number;
+  latest_date: string | null;
+  open_alarms: number;
+  highlights: KpiHighlight[];
+}
+
+export function getHptKpiHighlights(hptId: number): Promise<HptKpiHighlights> {
+  return apiFetch<HptKpiHighlights>(`/dashboard/hpt/${hptId}/kpi-highlights`);
+}
+
+export interface Oee2BarPoint {
+  label: string;
+  value: number | null;
+  status?: string | null;
+}
+
+export interface Oee2ProductionV2Series {
+  kind: string;
+  label: string;
+  unit: string;
+  ytd_avg: number | null;
+  months: Oee2BarPoint[];
+  weeks: Oee2BarPoint[];
+  last5: Oee2BarPoint[];
+}
+
+export interface Oee2ProductionV2 {
+  hpt_id: number;
+  year: number;
+  metrics: Oee2ProductionV2Series[];
+}
+
+export function getHptOee2ProductionV2(hptId: number): Promise<Oee2ProductionV2> {
+  return apiFetch<Oee2ProductionV2>(`/dashboard/hpt/${hptId}/oee2-production-v2`);
+}

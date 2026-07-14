@@ -13,7 +13,6 @@ import {
   PlantView,
 } from "@/features/dashboard/hierarchy";
 import { MachineWidgetDashboard } from "@/features/dashboard/machine/MachineDashboard";
-import { defaultPlantDashboardDemo, plantDashboardDemoByPlantCode } from "@/features/dashboard/demoData";
 
 type DashboardView = "plant" | "mu" | "hpt" | "machine";
 
@@ -23,6 +22,7 @@ export function DashboardPage() {
   const [selectedHptId, setSelectedHptId] = useState<number | null>(null);
   const [selectedMachineId, setSelectedMachineId] = useState<number | null>(null);
   const [view, setView] = useState<DashboardView>("plant");
+  const [productionV2, setProductionV2] = useState(false);
 
   const query = useQuery({ queryKey: ["master-data", "dashboard"], queryFn: () => fetchMasterData("") });
   const plants = query.data?.items ?? [];
@@ -84,17 +84,23 @@ export function DashboardPage() {
             plant={plant}
             plants={plants}
             loading={query.isLoading}
-            demo={plantDashboardDemoByPlantCode[plant.code] ?? defaultPlantDashboardDemo}
+            productionV2={productionV2}
+            onSelectView={setProductionV2}
             onSelectPlant={selectPlant}
             onOpenMu={openMu}
           />
         ) : null}
         {plant && view === "mu" ? (
-          <MuView plant={plant} selectedMu={selectedMu} onBack={() => setView("plant")} onOpenHpt={openHpt} />
+          <MuView
+            selectedMu={selectedMu}
+            productionV2={productionV2}
+            onSelectView={setProductionV2}
+            onBack={() => setView("plant")}
+            onOpenHpt={openHpt}
+          />
         ) : null}
         {plant && view === "hpt" ? (
           <HptView
-            plant={plant}
             selectedMu={selectedMu}
             selectedHpt={selectedHpt}
             onBack={() => setView("mu")}

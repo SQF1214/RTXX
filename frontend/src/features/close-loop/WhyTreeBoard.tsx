@@ -4,12 +4,15 @@ import { Loader2, Maximize2, Minus, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, TextArea } from "@/features/close-loop/AlarmShared";
+import { PhotoGallery } from "@/features/close-loop/WhyWhyPhotos";
 import {
   TaskInput,
   WhyNode,
   createWhyNode,
+  deleteNodePhoto,
   deleteWhyNode,
   updateWhyNode,
+  uploadNodePhoto,
 } from "@/features/close-loop/whyWhyReportApi";
 
 const WHY_LEVEL_MAX = 6;
@@ -178,7 +181,7 @@ export function WhyTreeBoard({
                   }}
                 >
                   <span className="text-sm font-semibold text-slate-700">Why {lv}</span>
-                  <span className="rounded-full bg-violet-100 px-2 text-[10px] font-bold text-violet-600">L{lv}</span>
+                  <span className="rounded-full bg-[#e0f2fe] px-2 text-[10px] font-bold text-[#004ea8]">L{lv}</span>
                 </div>
               ))}
             </div>
@@ -285,7 +288,7 @@ function NodeBox({
         ) : null}
 
         {node.taskCount > 0 ? (
-          <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-violet-600 px-1.5 text-[10px] font-bold text-white">
+          <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-[#004ea8] px-1.5 text-[10px] font-bold text-white">
             {node.taskCount > 99 ? "99+" : node.taskCount}
           </span>
         ) : null}
@@ -303,7 +306,7 @@ function NodeBox({
                 e.stopPropagation();
                 onAddChild();
               }}
-              className="shrink-0 rounded border border-slate-200 px-1.5 text-sm font-bold leading-5 text-slate-500 hover:bg-violet-50 hover:text-violet-600"
+              className="shrink-0 rounded border border-slate-200 px-1.5 text-sm font-bold leading-5 text-slate-500 hover:bg-[#eff6ff] hover:text-[#004ea8]"
             >
               ›
             </button>
@@ -544,8 +547,8 @@ function WhyNodeModal({
   const readOnly = disabled;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4" onMouseDown={onClose}>
-      <div className="w-full max-w-md rounded-lg border bg-background shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4">
+      <div className="w-full max-w-md rounded-lg border bg-background shadow-xl">
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h3 className="text-base font-semibold text-slate-800">
             {isEdit ? `Edit Why ${level}` : `Add Why ${level}`}
@@ -586,6 +589,18 @@ function WhyNodeModal({
             />
             Mark as irrelevant cause
           </label>
+
+          {isEdit ? (
+            <Field label="Photos">
+              <PhotoGallery
+                photos={state.node.photos ?? []}
+                disabled={readOnly}
+                onUpload={(body) => uploadNodePhoto(state.node.id, body)}
+                onDelete={(pid) => deleteNodePhoto(pid)}
+                onChanged={onChanged}
+              />
+            </Field>
+          ) : null}
 
           {saveMut.isError ? <p className="text-sm text-destructive">{(saveMut.error as Error).message}</p> : null}
 

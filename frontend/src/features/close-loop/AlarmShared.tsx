@@ -28,6 +28,15 @@ export function AlarmContextCard({ alarm }: { alarm: AlarmEvent }) {
             {alarm.kpi_name} <span className="text-sm font-normal text-muted-foreground">({alarm.unit})</span>
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium",
+            alarm.severity === "critical" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-600"
+          )}
+        >
+          {alarm.severity === "critical" ? "Red / critical" : "Yellow / warning"}
+        </span>
         <span
           className={cn(
             "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium",
@@ -37,6 +46,7 @@ export function AlarmContextCard({ alarm }: { alarm: AlarmEvent }) {
           {isHigh ? <ArrowUpFromLine className="h-3.5 w-3.5" /> : <ArrowDownToLine className="h-3.5 w-3.5" />}
           {isHigh ? "High breach" : "Low breach"}
         </span>
+        </div>
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">

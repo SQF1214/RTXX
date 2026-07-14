@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     SEED_ADMIN_EMAIL: str = "admin@example.com"
     SEED_ADMIN_PASSWORD: str = "admin12345"
 
+    # Local filesystem directory for Why-Why photo uploads.
+    WHYWHY_UPLOAD_DIR: str = "/app/uploads/whywhy"
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [item.strip() for item in self.CORS_ORIGINS.split(",") if item.strip()]

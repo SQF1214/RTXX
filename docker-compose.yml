@@ -35,6 +35,7 @@ services:
         condition: service_healthy
     volumes:
       - backend_secrets:/app/secrets
+      - backend_uploads:/app/uploads
     expose:
       - "8000"
 
@@ -59,3 +60,4 @@ services:
 volumes:
   pgdata:
   backend_secrets:
+  backend_uploads:

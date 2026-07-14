@@ -197,12 +197,18 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
     if threshold is None or not threshold.is_enabled:
         return None
 
+    # Two-level bands: red (critical) is checked first, then yellow (warning).
     kind: str | None = None
+    severity: str | None = None
     threshold_value: float | None = None
-    if threshold.high_value is not None and value > threshold.high_value:
-        kind, threshold_value = "high", threshold.high_value
-    elif threshold.low_value is not None and value < threshold.low_value:
-        kind, threshold_value = "low", threshold.low_value
+    if threshold.crit_high is not None and value > threshold.crit_high:
+        kind, severity, threshold_value = "high", "critical", threshold.crit_high
+    elif threshold.crit_low is not None and value < threshold.crit_low:
+        kind, severity, threshold_value = "low", "critical", threshold.crit_low
+    elif threshold.warn_high is not None and value > threshold.warn_high:
+        kind, severity, threshold_value = "high", "warning", threshold.warn_high
+    elif threshold.warn_low is not None and value < threshold.warn_low:
+        kind, severity, threshold_value = "low", "warning", threshold.warn_low
 
     # The most recent still-active (non-closed) alarm for this KPI, if any.
     active = db.execute(
@@ -212,7 +218,7 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
         .limit(1)
     ).scalar_one_or_none()
 
-    if kind is None or threshold_value is None:
+    if kind is None or threshold_value is None or severity is None:
         # Value is within bounds: mark an ongoing alarm as recovered (keep it open).
         if active is not None and active.recovered_at is None:
             active.recovered_at = timestamp
@@ -220,14 +226,22 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
             db.commit()
         return None
 
+    required_action = compute_required_action(db, threshold, kpi_id, severity, timestamp)
+
     if active is not None and active.kind == kind:
-        # Same breach continuing (or re-breaching after a recovery): update in place.
+        # Same breach direction continuing (or re-breaching after a recovery).
         active.last_value = value
         active.last_triggered_at = timestamp
         active.breach_count += 1
         active.recovered_at = None
         if value_is_more_extreme(kind, value, active.value):
             active.value = value
+        # Escalate to critical if the breach worsened past the red band.
+        if severity == "critical" and active.severity != "critical":
+            active.severity = "critical"
+            active.threshold_value = threshold_value
+        # Keep the required action at the strongest seen (breach count may escalate).
+        active.required_action = _stronger_action(active.required_action, required_action)
         db.commit()
         db.refresh(active)
         return active
@@ -239,6 +253,7 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
     event = AlarmEvent(
         kpi_definition_id=kpi_id,
         kind=kind,
+        severity=severity,
         threshold_value=threshold_value,
         value=value,
         status="open",
@@ -246,12 +261,114 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
         last_value=value,
         last_triggered_at=timestamp,
         breach_count=1,
+        required_action=required_action,
     )
     db.add(event)
     db.commit()
     db.refresh(event)
-    logger.info("Alarm triggered for KPI %d: %s breach (value=%s, threshold=%s)", kpi_id, kind, value, threshold_value)
+    logger.info(
+        "Alarm triggered for KPI %d: %s %s breach (value=%s, threshold=%s, action=%s)",
+        kpi_id,
+        severity,
+        kind,
+        value,
+        threshold_value,
+        required_action,
+    )
     return event
+
+
+_ACTION_RANK = {"ack_close": 0, "investigation": 1, "why_why": 2}
+
+
+def _stronger_action(a: str | None, b: str | None) -> str | None:
+    """Return the higher-effort action of two (ack_close < investigation < why_why)."""
+    if a is None:
+        return b
+    if b is None:
+        return a
+    return a if _ACTION_RANK.get(a, 0) >= _ACTION_RANK.get(b, 0) else b
+
+
+def _alarm_band(threshold: KpiAlarmThreshold, value: float) -> str | None:
+    """Classify a value into the KPI's alarm band: 'crit' (red), 'warn' (yellow), or None."""
+    if (threshold.crit_high is not None and value > threshold.crit_high) or (
+        threshold.crit_low is not None and value < threshold.crit_low
+    ):
+        return "crit"
+    if (threshold.warn_high is not None and value > threshold.warn_high) or (
+        threshold.warn_low is not None and value < threshold.warn_low
+    ):
+        return "warn"
+    return None
+
+
+def _recent_values(db: Session, kpi_id: int, window: int) -> list[float]:
+    """The KPI's most recent ``window`` data-point values, oldest first. Falls back to
+    the read-time computed series for derived (rollup/aggregation) data points."""
+    from app.services import kpi_metric as km  # local import avoids a cycle
+
+    kpi = db.get(KpiDefinition, kpi_id)
+    if kpi is not None and getattr(kpi, "source_type", None) == "computed":
+        series = km.compute_series(db, kpi)
+        return [v for (_ts, v, _c) in series][-window:]
+    rows = db.execute(
+        select(KpiDataPoint.value)
+        .where(KpiDataPoint.kpi_definition_id == kpi_id)
+        .order_by(KpiDataPoint.timestamp.desc())
+        .limit(window)
+    ).all()
+    return [r[0] for r in reversed(rows)]
+
+
+def compute_required_action(
+    db: Session,
+    threshold: KpiAlarmThreshold,
+    kpi_id: int,
+    severity: str,
+    timestamp: datetime,
+) -> str:
+    """Resolve the required resolution action for an alarm of ``severity`` from the
+    KPI's handling policy: the per-severity base action, escalated when the recent
+    data points cross the configured point-count rule."""
+    is_crit = severity == "critical"
+    base = threshold.red_action if is_crit else threshold.yellow_action
+    esc_action = threshold.red_escalation_action if is_crit else threshold.yellow_escalation_action
+    window = threshold.red_escalation_window if is_crit else threshold.yellow_escalation_window
+    count = threshold.red_escalation_count if is_crit else threshold.yellow_escalation_count
+
+    action = base or ("why_why" if is_crit else "ack_close")
+    if esc_action and window and count:
+        values = _recent_values(db, kpi_id, window)
+        bands = [_alarm_band(threshold, v) for v in values]
+        if is_crit:
+            matches = sum(1 for b in bands if b == "crit")
+        else:
+            # Yellow rule counts points that reached at least the warning band.
+            matches = sum(1 for b in bands if b in ("warn", "crit"))
+        if matches >= count:
+            action = _stronger_action(action, esc_action) or action
+    return action
+
+
+def escalation_info(
+    db: Session, threshold: KpiAlarmThreshold, kpi_id: int, severity: str
+) -> tuple[bool, int | None, int | None]:
+    """Whether the point-count escalation rule for ``severity`` is currently met for
+    this KPI, plus its (count, window). Used to label an alarm's trigger type as a
+    single-value breach vs a repeated-breach escalation."""
+    is_crit = severity == "critical"
+    esc_action = threshold.red_escalation_action if is_crit else threshold.yellow_escalation_action
+    window = threshold.red_escalation_window if is_crit else threshold.yellow_escalation_window
+    count = threshold.red_escalation_count if is_crit else threshold.yellow_escalation_count
+    if not (esc_action and window and count):
+        return False, count, window
+    bands = [_alarm_band(threshold, v) for v in _recent_values(db, kpi_id, window)]
+    if is_crit:
+        matches = sum(1 for b in bands if b == "crit")
+    else:
+        matches = sum(1 for b in bands if b in ("warn", "crit"))
+    return matches >= count, count, window
 
 
 def value_is_more_extreme(kind: str, value: float, current: float) -> bool:

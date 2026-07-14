@@ -392,7 +392,6 @@ export function MuHptKpiTable({ scope = "hpt", targetId, year, dayMonth: dayMont
       {addDraft ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={(event) => { if (event.target === event.currentTarget) setAddDraft(null); }}
         >
           <div className="w-full max-w-xl rounded-md border bg-background shadow-xl">
             <div className="flex items-center justify-between border-b px-4 py-3">

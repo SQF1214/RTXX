@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
@@ -7,8 +9,8 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.dashboard import MachineDashboardWidget
-from app.models.master_data import Machine
-from app.models.simulator import KpiDefinition
+from app.models.master_data import HighPerformanceTeam, Machine
+from app.models.simulator import AlarmEvent, KpiAlarmThreshold, KpiDataPoint, KpiDefinition
 from app.models.user import User
 from app.schemas.dashboard import (
     MachineDashboardWidgetCreate,
@@ -16,6 +18,17 @@ from app.schemas.dashboard import (
     MachineDashboardWidgetOrderUpdate,
     MachineDashboardWidgetOut,
     MachineDashboardWidgetUpdate,
+    Oee2HptCardsOut,
+    Oee2HptSummaryOut,
+    Oee2BarPoint,
+    Oee2ProductionV2Out,
+    Oee2ProductionV2Series,
+    HptKpiHighlightsOut,
+    KpiHighlight,
+    Oee2MachineCard,
+    Oee2Metric,
+    Oee2NamedMetric,
+    Oee2TrendPoint,
 )
 from app.services.dashboard import build_widget_data, parse_iso_datetime
 
@@ -260,3 +273,596 @@ def get_machine_widget_data(
     if range_start >= range_end:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="since must be before until")
     return build_widget_data(db, widget, range_start=range_start, range_end=range_end, max_points=max_points)
+
+
+# ---- MIXING HPT OEE2 machine cards (real OEE2 Database data) ----
+
+# Classify a machine's manual data points into the five OEE2 metrics by name prefix.
+_OEE2_KINDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("ar", ("AR-Mixer", "AR-Mixer#")),
+    ("pr", ("PR-Mixer",)),
+    ("qr", ("QR-Mixer",)),
+    ("oee2", ("OEE2 Mixer",)),
+    ("output", ("Output Mixer",)),
+    ("bd", ("Breakdown", "B/D")),
+    ("minor_stop", ("Minor Stop",)),
+)
+
+
+def _classify_oee2_kind(name: str) -> str | None:
+    for kind, prefixes in _OEE2_KINDS:
+        if any(name.startswith(p) for p in prefixes):
+            return kind
+    return None
+
+
+def _oee2_status(th: KpiAlarmThreshold | None, value: float | None) -> str:
+    # A value of 0 means "no production"; it never triggers a status.
+    if th is None or not th.is_enabled or value is None or value == 0:
+        return "none"
+    if (th.crit_low is not None and value < th.crit_low) or (th.crit_high is not None and value > th.crit_high):
+        return "crit"
+    if (th.warn_low is not None and value < th.warn_low) or (th.warn_high is not None and value > th.warn_high):
+        return "warn"
+    return "ok"
+
+
+def _oee2_higher_better(th: KpiAlarmThreshold | None) -> bool | None:
+    if th is None:
+        return None
+    if th.warn_low is not None or th.crit_low is not None:
+        return True
+    if th.warn_high is not None or th.crit_high is not None:
+        return False
+    return None
+
+
+def _build_oee2_metric(
+    kpi: KpiDefinition | None,
+    series: dict[int, list[tuple[str, float]]],
+    thresholds: dict[int, KpiAlarmThreshold],
+) -> Oee2Metric | None:
+    """Build an Oee2Metric from a KPI's daily series + alarm threshold: latest
+    non-zero value, red/yellow/green status, the trend vs the window's non-zero
+    average, and the daily series. Shared by the machine-card and HPT-summary
+    endpoints."""
+    if kpi is None:
+        return None
+    pts = series.get(kpi.id, [])
+    nonzero = [v for (_d, v) in pts if v != 0]
+    latest = nonzero[-1] if nonzero else None
+    # Baseline for the trend = the average of the last 7 valid (non-zero) data points.
+    last7 = nonzero[-7:]
+    avg = round(sum(last7) / len(last7), 4) if last7 else None
+    th = thresholds.get(kpi.id)
+    hb = _oee2_higher_better(th)
+    warn_limit = crit_limit = None
+    if th is not None:
+        if hb:
+            warn_limit, crit_limit = th.warn_low, th.crit_low
+        else:
+            warn_limit, crit_limit = th.warn_high, th.crit_high
+
+    trend_delta: float | None = None
+    trend_dir = "flat"
+    improving: bool | None = None
+    if latest is not None and avg is not None:
+        trend_delta = round(latest - avg, 4)
+        eps = 0.05
+        if trend_delta > eps:
+            trend_dir = "up"
+        elif trend_delta < -eps:
+            trend_dir = "down"
+        if hb is not None and trend_dir != "flat":
+            improving = (trend_dir == "up") if hb else (trend_dir == "down")
+
+    return Oee2Metric(
+        value=latest,
+        unit=kpi.unit,
+        status=_oee2_status(th, latest),
+        warn_limit=warn_limit,
+        crit_limit=crit_limit,
+        higher_better=hb,
+        trend_delta=trend_delta,
+        trend_dir=trend_dir,
+        improving=improving,
+        trend_from=avg,
+        trend=[Oee2TrendPoint(date=d, value=v) for (d, v) in pts],
+    )
+
+
+def _load_oee2_series(
+    db: Session, kpi_ids: list[int], days: int
+) -> tuple[dict[int, list[tuple[str, float]]], dict[int, KpiAlarmThreshold]]:
+    """Load the per-KPI daily (date, value) series over the window plus the alarm
+    thresholds, for the given KPI definition ids."""
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    series: dict[int, list[tuple[str, float]]] = {kid: [] for kid in kpi_ids}
+    thresholds: dict[int, KpiAlarmThreshold] = {}
+    if kpi_ids:
+        rows = db.execute(
+            select(KpiDataPoint.kpi_definition_id, KpiDataPoint.timestamp, KpiDataPoint.value)
+            .where(KpiDataPoint.kpi_definition_id.in_(kpi_ids))
+            .where(KpiDataPoint.timestamp >= since)
+            .order_by(KpiDataPoint.timestamp.asc())
+        ).all()
+        for kid, ts, val in rows:
+            series[kid].append((ts.astimezone(timezone.utc).date().isoformat(), val))
+        for th in db.scalars(
+            select(KpiAlarmThreshold).where(KpiAlarmThreshold.kpi_definition_id.in_(kpi_ids))
+        ).all():
+            thresholds[th.kpi_definition_id] = th
+    return series, thresholds
+
+
+def _latest_nonzero_date(
+    kpis: list[KpiDefinition], series: dict[int, list[tuple[str, float]]]
+) -> str | None:
+    latest_date: str | None = None
+    for kpi in kpis:
+        for d, v in series.get(kpi.id, []):
+            if v != 0 and (latest_date is None or d > latest_date):
+                latest_date = d
+    return latest_date
+
+
+def _open_alarm_counts(db: Session, kpi_ids: list[int]) -> dict[int, int]:
+    """Per-KPI count of unclosed close-loop alarms (status != 'closed') — i.e. the
+    alarms whose close-loop process has not been completed yet."""
+    if not kpi_ids:
+        return {}
+    rows = db.execute(
+        select(AlarmEvent.kpi_definition_id, func.count())
+        .where(AlarmEvent.kpi_definition_id.in_(kpi_ids))
+        .where(AlarmEvent.status != "closed")
+        .group_by(AlarmEvent.kpi_definition_id)
+    ).all()
+    return {kid: count for kid, count in rows}
+
+
+@router.get("/hpt/{hpt_id}/oee2-machines", response_model=Oee2HptCardsOut)
+def get_hpt_oee2_machine_cards(
+    hpt_id: int,
+    days: int = Query(default=7, ge=3, le=180),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> Oee2HptCardsOut:
+    """Per-machine OEE2 cards for an HPT, sourced from the manual OEE2 data points
+    (AR / PR / QR / OEE2 / Output) on each machine. Per metric: latest single
+    value, a red/yellow/green status vs its alarm threshold, a trend over the
+    window, and the daily series."""
+    hpt = db.get(HighPerformanceTeam, hpt_id)
+    if hpt is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="HPT not found")
+
+    machines = db.scalars(
+        select(Machine).where(Machine.hpt_id == hpt_id).order_by(Machine.display_order, Machine.machine_id)
+    ).all()
+    machine_ids = [m.id for m in machines]
+    if not machine_ids:
+        return Oee2HptCardsOut(hpt_id=hpt_id, days=days, machines=[])
+
+    kpis = db.scalars(
+        select(KpiDefinition).where(
+            KpiDefinition.machine_id.in_(machine_ids),
+            KpiDefinition.owner_kind == "machine",
+            KpiDefinition.source_type == "manual",
+            KpiDefinition.computation_kind == "input",
+        )
+    ).all()
+    # machine_id -> {kind: KpiDefinition}
+    by_machine: dict[int, dict[str, KpiDefinition]] = {mid: {} for mid in machine_ids}
+    kpi_ids: list[int] = []
+    for k in kpis:
+        kind = _classify_oee2_kind(k.name)
+        if kind is None or k.machine_id is None:
+            continue
+        by_machine[k.machine_id].setdefault(kind, k)
+        kpi_ids.append(k.id)
+
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    # kpi_id -> sorted [(date, value)]
+    series: dict[int, list[tuple[str, float]]] = {kid: [] for kid in kpi_ids}
+    if kpi_ids:
+        rows = db.execute(
+            select(KpiDataPoint.kpi_definition_id, KpiDataPoint.timestamp, KpiDataPoint.value)
+            .where(KpiDataPoint.kpi_definition_id.in_(kpi_ids))
+            .where(KpiDataPoint.timestamp >= since)
+            .order_by(KpiDataPoint.timestamp.asc())
+        ).all()
+        for kid, ts, val in rows:
+            series[kid].append((ts.astimezone(timezone.utc).date().isoformat(), val))
+
+    thresholds: dict[int, KpiAlarmThreshold] = {}
+    if kpi_ids:
+        for th in db.scalars(
+            select(KpiAlarmThreshold).where(KpiAlarmThreshold.kpi_definition_id.in_(kpi_ids))
+        ).all():
+            thresholds[th.kpi_definition_id] = th
+
+    def _metric(kpi: KpiDefinition | None) -> Oee2Metric | None:
+        return _build_oee2_metric(kpi, series, thresholds)
+
+    alarm_counts = _open_alarm_counts(db, kpi_ids)
+
+    cards: list[Oee2MachineCard] = []
+    for m in machines:
+        km = by_machine.get(m.id, {})
+        oee2_metric = _metric(km.get("oee2"))
+        # Most recent non-zero data date across this machine's metrics.
+        latest_date = _latest_nonzero_date(list(km.values()), series)
+        open_alarms = sum(alarm_counts.get(k.id, 0) for k in km.values())
+        cards.append(
+            Oee2MachineCard(
+                machine_id=m.id,
+                machine_code=m.machine_id,
+                name=m.name,
+                latest_date=latest_date,
+                open_alarms=open_alarms,
+                ar=_metric(km.get("ar")),
+                pr=_metric(km.get("pr")),
+                qr=_metric(km.get("qr")),
+                oee2=oee2_metric,
+                output=_metric(km.get("output")),
+                bd=_metric(km.get("bd")),
+                minor_stop=_metric(km.get("minor_stop")),
+                oee2_status=oee2_metric.status if oee2_metric else "none",
+            )
+        )
+
+    return Oee2HptCardsOut(hpt_id=hpt_id, days=days, machines=cards)
+
+
+_HPT_OEE2_KINDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("ar", ("Availability Rate", "可利用率")),
+    ("pr", ("Performance Rate", "表现率")),
+    ("qr", ("Quality Rate", "质量率")),
+)
+
+
+def _classify_hpt_oee2_kind(name: str) -> str | None:
+    n = name.strip()
+    if n.upper().startswith("OEE2"):
+        return "oee2"
+    for kind, needles in _HPT_OEE2_KINDS:
+        if any(needle in n for needle in needles):
+            return kind
+    return None
+
+
+# "Lower is better" KPIs that carry no alarm threshold (so their direction can't
+# be inferred from thresholds): losses, high temperature, back-pressure, etc.
+_LOWER_BETTER_NAME_HINTS: tuple[str, ...] = ("损失", "高温", "回头胶", "loss", "temp", "remill")
+
+
+def _looks_lower_better(name: str) -> bool:
+    n = name.lower()
+    return any(hint in n for hint in _LOWER_BETTER_NAME_HINTS)
+
+
+@router.get("/hpt/{hpt_id}/oee2-summary", response_model=Oee2HptSummaryOut)
+def get_hpt_oee2_summary(
+    hpt_id: int,
+    days: int = Query(default=7, ge=3, le=180),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> Oee2HptSummaryOut:
+    """HPT-level OEE2 / AR / PR / QR summary, sourced directly from the HPT's own
+    manual KPIs (owner_kind='hpt') — not rolled up from the machines. Per metric:
+    latest value, status vs its alarm threshold, the 7-day trend, and the daily
+    series (for the OEE2 / AR / PR / QR trend chart)."""
+    hpt = db.get(HighPerformanceTeam, hpt_id)
+    if hpt is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="HPT not found")
+
+    kpis = db.scalars(
+        select(KpiDefinition).where(
+            KpiDefinition.hpt_id == hpt_id,
+            KpiDefinition.owner_kind == "hpt",
+            KpiDefinition.source_type == "manual",
+            KpiDefinition.computation_kind == "input",
+        ).order_by(KpiDefinition.id)
+    ).all()
+    by_kind: dict[str, KpiDefinition] = {}
+    other_kpis: list[KpiDefinition] = []
+    kpi_ids: list[int] = []
+    for k in kpis:
+        kpi_ids.append(k.id)
+        kind = _classify_hpt_oee2_kind(k.name)
+        if kind is not None and kind not in by_kind:
+            by_kind[kind] = k
+        else:
+            other_kpis.append(k)
+
+    series, thresholds = _load_oee2_series(db, kpi_ids, days)
+    oee2_metric = _build_oee2_metric(by_kind.get("oee2"), series, thresholds)
+
+    others: list[Oee2NamedMetric] = []
+    for k in other_kpis:
+        metric = _build_oee2_metric(k, series, thresholds)
+        if metric is None:
+            continue
+        # For lower-is-better KPIs without an alarm threshold, infer the direction
+        # by name so the trend is colored correctly (falling = good = green).
+        if metric.higher_better is None and _looks_lower_better(k.name):
+            metric.higher_better = False
+            if metric.trend_dir in ("up", "down"):
+                metric.improving = metric.trend_dir == "down"
+        others.append(Oee2NamedMetric(name=k.name.strip(), metric=metric))
+
+    # Unclosed alarms across the HPT's machines' KPIs (for the MU box's 2nd badge).
+    machine_ids = list(db.scalars(select(Machine.id).where(Machine.hpt_id == hpt_id)).all())
+    machine_open = 0
+    if machine_ids:
+        machine_kpi_ids = list(
+            db.scalars(
+                select(KpiDefinition.id).where(
+                    KpiDefinition.machine_id.in_(machine_ids),
+                    KpiDefinition.owner_kind == "machine",
+                    KpiDefinition.source_type == "manual",
+                    KpiDefinition.computation_kind == "input",
+                )
+            ).all()
+        )
+        machine_open = sum(_open_alarm_counts(db, machine_kpi_ids).values())
+
+    return Oee2HptSummaryOut(
+        hpt_id=hpt_id,
+        days=days,
+        latest_date=_latest_nonzero_date(list(by_kind.values()), series),
+        open_alarms=sum(_open_alarm_counts(db, kpi_ids).values()),
+        machine_open_alarms=machine_open,
+        oee2=oee2_metric,
+        ar=_build_oee2_metric(by_kind.get("ar"), series, thresholds),
+        pr=_build_oee2_metric(by_kind.get("pr"), series, thresholds),
+        qr=_build_oee2_metric(by_kind.get("qr"), series, thresholds),
+        oee2_status=oee2_metric.status if oee2_metric else "none",
+        others=others,
+    )
+
+
+@router.get("/hpt/{hpt_id}/oee2-production-v2", response_model=Oee2ProductionV2Out)
+def get_hpt_oee2_production_v2(
+    hpt_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> Oee2ProductionV2Out:
+    """OEE2 / AR / PR / QR bar-chart data for the Production View v2 MIXING box.
+
+    Per metric, bars left → right: YTD avg · each month's avg (Jan … current
+    month) · this month's weekly avgs (W1 = the week of the month's first Monday,
+    then W2 … up to today, Monday-based) · the last 5 days' daily values. Averages
+    exclude zero-value days (0 = no production)."""
+    hpt = db.get(HighPerformanceTeam, hpt_id)
+    if hpt is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="HPT not found")
+
+    kpis = db.scalars(
+        select(KpiDefinition).where(
+            KpiDefinition.hpt_id == hpt_id,
+            KpiDefinition.owner_kind == "hpt",
+            KpiDefinition.source_type == "manual",
+            KpiDefinition.computation_kind == "input",
+        ).order_by(KpiDefinition.id)
+    ).all()
+    by_kind: dict[str, KpiDefinition] = {}
+    for k in kpis:
+        kind = _classify_hpt_oee2_kind(k.name)
+        if kind in ("oee2", "ar", "pr", "qr") and kind not in by_kind:
+            by_kind[kind] = k
+
+    now = datetime.now(timezone.utc)
+    year = now.year
+    today = now.date()
+    month_abbr = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    jan1 = datetime(year, 1, 1, tzinfo=timezone.utc)
+    first_of_month = date(today.year, today.month, 1)
+    first_monday = first_of_month + timedelta(days=(7 - first_of_month.weekday()) % 7)
+
+    def _avg(vals: list[float]) -> float | None:
+        return round(sum(vals) / len(vals), 2) if vals else None
+
+    def _series_for(kpi: KpiDefinition) -> Oee2ProductionV2Series:
+        by_date: dict[date, float] = {}
+        rows = db.execute(
+            select(KpiDataPoint.timestamp, KpiDataPoint.value)
+            .where(KpiDataPoint.kpi_definition_id == kpi.id, KpiDataPoint.timestamp >= jan1)
+            .order_by(KpiDataPoint.timestamp.asc())
+        ).all()
+        for ts, val in rows:
+            if val == 0:
+                continue
+            by_date[ts.astimezone(timezone.utc).date()] = val
+
+        th = db.scalar(select(KpiAlarmThreshold).where(KpiAlarmThreshold.kpi_definition_id == kpi.id))
+
+        months = [
+            Oee2BarPoint(label=month_abbr[m - 1], value=_avg([v for d, v in by_date.items() if d.month == m]))
+            for m in range(1, today.month + 1)
+        ]
+        weeks: list[Oee2BarPoint] = []
+        ws = first_monday
+        widx = 1
+        while ws <= today:
+            we = ws + timedelta(days=6)
+            weeks.append(
+                Oee2BarPoint(label=f"W{widx}", value=_avg([v for d, v in by_date.items() if ws <= d <= min(we, today)]))
+            )
+            ws = we + timedelta(days=1)
+            widx += 1
+        last5_dates = sorted(by_date.keys())[-5:]
+        last5 = [
+            Oee2BarPoint(
+                label=f"{d.month}/{d.day}",
+                value=by_date[d],
+                status=_oee2_status(th, by_date[d]),
+            )
+            for d in last5_dates
+        ]
+        return Oee2ProductionV2Series(
+            kind="",  # set by caller
+            label="",
+            unit=kpi.unit or "%",
+            ytd_avg=_avg(list(by_date.values())),
+            months=months,
+            weeks=weeks,
+            last5=last5,
+        )
+
+    labels = {"oee2": "OEE2", "ar": "AR", "pr": "PR", "qr": "QR"}
+    metrics: list[Oee2ProductionV2Series] = []
+    for kind in ("oee2", "ar", "pr", "qr"):
+        kpi = by_kind.get(kind)
+        if kpi is None:
+            continue
+        s = _series_for(kpi)
+        s.kind = kind
+        s.label = labels[kind]
+        metrics.append(s)
+
+    return Oee2ProductionV2Out(hpt_id=hpt_id, year=year, metrics=metrics)
+
+
+# --- Plant-level MEC box KPI highlights (7-day avg + 30-day slope) -------------
+
+# The four KPIs shown in the MEC box, in display order, with their direction.
+_HIGHLIGHT_ORDER: tuple[str, ...] = ("oee2", "schedule", "bd", "minor_stop")
+_HIGHLIGHT_HIGHER_BETTER: dict[str, bool] = {
+    "oee2": True,
+    "schedule": True,
+    "bd": False,
+    "minor_stop": False,
+}
+# |relative slope| (fraction of the 30-day mean per day) below this is "flat".
+_HIGHLIGHT_FLAT_EPS = 0.002  # 0.2% of the mean per day
+
+
+def _classify_highlight_kind(name: str) -> str | None:
+    n = name.strip().lower()
+    if n.startswith("oee2"):
+        return "oee2"
+    if "schedule rate" in n or "计划率" in n:
+        return "schedule"
+    if n.startswith("b/d"):
+        return "bd"
+    if "minor stop" in n:
+        return "minor_stop"
+    return None
+
+
+def _linreg_slope(points: list[tuple[str, float]]) -> float | None:
+    """Least-squares slope (value per day) over (ISO-date, value) points."""
+    if len(points) < 2:
+        return None
+    xs = [datetime.fromisoformat(d).toordinal() for d, _ in points]
+    ys = [v for _, v in points]
+    n = len(xs)
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    den = sum((x - mx) ** 2 for x in xs)
+    if den == 0:
+        return None
+    num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    return num / den
+
+
+def _trend_direction(
+    points: list[tuple[str, float]], higher_better: bool
+) -> tuple[str, float | None]:
+    """Classify the trend over `points` (non-zero) as improving / worsening / flat,
+    plus the raw slope. Flat when |slope / mean| < _HIGHLIGHT_FLAT_EPS per day."""
+    slope = _linreg_slope(points)
+    mean = (sum(v for _, v in points) / len(points)) if points else None
+    if slope is None or not mean:
+        return "flat", slope
+    rel = slope / mean
+    if abs(rel) < _HIGHLIGHT_FLAT_EPS:
+        return "flat", slope
+    if (higher_better and slope > 0) or (not higher_better and slope < 0):
+        return "improving", slope
+    return "worsening", slope
+
+
+@router.get("/hpt/{hpt_id}/kpi-highlights", response_model=HptKpiHighlightsOut)
+def get_hpt_kpi_highlights(
+    hpt_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> HptKpiHighlightsOut:
+    """Highlight stats for the Plant-level MEC box: for OEE2 / Schedule Rate / B/D /
+    Minor Stop on the HPT, today's HPT value (+ alarm status), the 7-day daily
+    average, and the 7-day + 30-day linear-regression trend directions. Zero values
+    ("no production") are excluded from every average / slope."""
+    hpt = db.get(HighPerformanceTeam, hpt_id)
+    if hpt is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="HPT not found")
+
+    kpis = db.scalars(
+        select(KpiDefinition).where(
+            KpiDefinition.hpt_id == hpt_id,
+            KpiDefinition.owner_kind == "hpt",
+            KpiDefinition.source_type == "manual",
+            KpiDefinition.computation_kind == "input",
+        )
+    ).all()
+    by_kind: dict[str, KpiDefinition] = {}
+    for k in kpis:
+        kind = _classify_highlight_kind(k.name)
+        if kind is not None and kind not in by_kind:
+            by_kind[kind] = k
+
+    kpi_ids = [k.id for k in by_kind.values()]
+    series, thresholds = _load_oee2_series(db, kpi_ids, 30)
+
+    # Latest OEE2 (non-zero) data date — used as the "as of" date on the box.
+    oee2_kpi = by_kind.get("oee2")
+    latest_date: str | None = None
+    if oee2_kpi is not None:
+        nz = [d for (d, v) in series.get(oee2_kpi.id, []) if v != 0]
+        latest_date = max(nz) if nz else None
+    if latest_date is None:
+        all_nz = [d for kid in kpi_ids for (d, v) in series.get(kid, []) if v != 0]
+        latest_date = max(all_nz) if all_nz else None
+
+    highlights: list[KpiHighlight] = []
+    for kind in _HIGHLIGHT_ORDER:
+        k = by_kind.get(kind)
+        if k is None:
+            continue
+        hb = _HIGHLIGHT_HIGHER_BETTER[kind]
+        # Zeros ("no production") never participate in the value/average/slope.
+        pts30 = [(d, v) for (d, v) in series.get(k.id, []) if v != 0]
+        # "Last 7 valid data" = the 7 most recent non-zero points (not a 7-day window).
+        last7 = pts30[-7:]
+        today = pts30[-1][1] if pts30 else None
+        avg7_vals = [v for (_d, v) in last7]
+        avg7 = round(sum(avg7_vals) / len(avg7_vals), 4) if avg7_vals else None
+        trend_7d, slope_7d = _trend_direction(last7, hb)
+        trend_30d, slope_30d = _trend_direction(pts30, hb)
+        highlights.append(
+            KpiHighlight(
+                key=kind,
+                name=k.name.strip(),
+                unit=k.unit,
+                today=today,
+                today_status=_oee2_status(thresholds.get(k.id), today),
+                avg_7d=avg7,
+                trend_7d=trend_7d,
+                trend_7d_slope=round(slope_7d, 6) if slope_7d is not None else None,
+                trend_30d=trend_30d,
+                trend_30d_slope=round(slope_30d, 6) if slope_30d is not None else None,
+                higher_better=hb,
+            )
+        )
+
+    return HptKpiHighlightsOut(
+        hpt_id=hpt_id,
+        days_avg=7,
+        days_trend_short=7,
+        days_trend_long=30,
+        flat_eps=_HIGHLIGHT_FLAT_EPS,
+        latest_date=latest_date,
+        open_alarms=sum(_open_alarm_counts(db, [k.id for k in kpis]).values()),
+        highlights=highlights,
+    )
+

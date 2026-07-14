@@ -18,8 +18,9 @@ behavior, not intended future behavior.
 | Master Data | [master-data-prd.md](master-data-prd.md) | `features/master-data/` | `api/v1/master_data.py` |
 | Dashboard | [dashboard-prd.md](dashboard-prd.md) | `features/dashboard/` | `api/v1/dashboard.py` |
 | Simulator | [simulator-prd.md](simulator-prd.md) | `features/simulator/` | `api/v1/simulator.py` |
+| Manual Forms | [manual-forms-prd.md](manual-forms-prd.md) | `features/manual-forms/` | `api/v1/manual_form.py` |
 | KPI Record | [kpi-record-prd.md](kpi-record-prd.md) | `features/kpi-record/` | `api/v1/kpi.py` |
-| Plant Digital Twin | [plant-twin-prd.md](plant-twin-prd.md) | `features/plant-twin/` | `api/v1/plant_twin.py` |
+| Plant Machine Status Overview | [plant-twin-prd.md](plant-twin-prd.md) | `features/plant-twin/` | `api/v1/plant_twin.py` |
 | Close Loop | [close-loop-prd.md](close-loop-prd.md) | `features/close-loop/` | `api/v1/close_loop.py` |
 | Why-Why Report | [why-why-report-prd.md](why-why-report-prd.md) | `features/close-loop/` | `api/v1/whywhy.py` |
 | Auth | [auth-prd.md](auth-prd.md) | `features/auth/` | `api/v1/auth.py`, `api/v1/users.py` |
@@ -27,6 +28,10 @@ behavior, not intended future behavior.
 
 ## Notes
 
+- The former **KPI Master Data** module (`kpi_metrics` + materialized instances)
+  has been **removed**. All KPI / data-point master data is now created and
+  maintained directly in **Data Connection** (Simulator module). See
+  [kpi-master-data-prd.md](kpi-master-data-prd.md) for the removal record.
 - Some features share backend models. For example, alarm thresholds are defined
   in the Simulator module but the alarm **events** they raise are consumed by
   Close Loop. Each PRD links to the other where responsibilities overlap.

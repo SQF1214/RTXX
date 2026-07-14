@@ -152,3 +152,137 @@ class MachineDashboardWidgetDataOut(BaseModel):
     total_points: int
     summary: DashboardWidgetSummaryOut | None = None
     series: list[DashboardWidgetSeriesPointOut]
+
+
+# ---- MIXING HPT OEE2 machine cards (real OEE2 Database data) ----
+
+
+class Oee2TrendPoint(BaseModel):
+    date: str  # ISO date (day)
+    value: float
+
+
+class Oee2Metric(BaseModel):
+    value: float | None = None
+    unit: str = ""
+    # Latest-value status vs the KPI's alarm threshold: ok | warn | crit | none.
+    status: str = "none"
+    # The applicable alarm limits (yellow / red) for this KPI's direction, plus
+    # whether higher is better — shown in the card's threshold box.
+    warn_limit: float | None = None
+    crit_limit: float | None = None
+    higher_better: bool | None = None
+    # 7-day trend: signed change (latest non-zero − first non-zero in the window),
+    # its direction, whether that direction is "good", and the baseline it is
+    # measured from (the first non-zero value in the window ≈ 7 days ago).
+    trend_delta: float | None = None
+    trend_dir: str = "flat"  # up | down | flat
+    improving: bool | None = None
+    trend_from: float | None = None
+    trend: list[Oee2TrendPoint] = []
+
+
+class Oee2MachineCard(BaseModel):
+    machine_id: int
+    machine_code: str
+    name: str | None = None
+    latest_date: str | None = None  # ISO date of the most recent (non-zero) data
+    open_alarms: int = 0  # unclosed close-loop alarms across this machine's KPIs
+    ar: Oee2Metric | None = None
+    pr: Oee2Metric | None = None
+    qr: Oee2Metric | None = None
+    oee2: Oee2Metric | None = None
+    output: Oee2Metric | None = None
+    bd: Oee2Metric | None = None
+    minor_stop: Oee2Metric | None = None
+    # OEE2 status vs its alarm threshold: ok | warn | crit | none
+    oee2_status: str = "none"
+
+
+class Oee2HptCardsOut(BaseModel):
+    hpt_id: int
+    days: int
+    machines: list[Oee2MachineCard]
+
+
+class Oee2NamedMetric(BaseModel):
+    """A named HPT KPI metric (for the 'other' KPIs shown alongside the chart)."""
+    name: str
+    metric: Oee2Metric
+
+
+class KpiHighlight(BaseModel):
+    """A single KPI highlight for the Plant-level MEC box: today's HPT-level value
+    (with its alarm status), the 7-day daily average, and the 7-day + 30-day
+    linear-regression trend directions. Zero values are excluded throughout."""
+    key: str  # oee2 | schedule | bd | minor_stop
+    name: str
+    unit: str = ""
+    today: float | None = None
+    today_status: str = "none"  # ok | warn | crit | none (same rule as HPT alarms)
+    avg_7d: float | None = None
+    trend_7d: str = "flat"  # improving | worsening | flat
+    trend_7d_slope: float | None = None
+    trend_30d: str = "flat"  # improving | worsening | flat
+    trend_30d_slope: float | None = None
+    higher_better: bool = True
+
+
+class HptKpiHighlightsOut(BaseModel):
+    hpt_id: int
+    days_avg: int
+    days_trend_short: int
+    days_trend_long: int
+    flat_eps: float  # |slope / window mean| below this per day counts as "flat"
+    latest_date: str | None = None  # ISO date of the latest (non-zero) OEE2 data point
+    open_alarms: int = 0  # unclosed close-loop alarms across the HPT's KPIs
+    highlights: list[KpiHighlight]
+
+
+class Oee2HptSummaryOut(BaseModel):
+    """HPT-level OEE2 summary, sourced from the HPT's own manual KPIs (not rolled
+    up from machines): OEE2 / AR / PR / QR metrics with 7-day trend + daily series,
+    plus the HPT's other manual KPIs (OEE1, schedule rate, losses, ...)."""
+    hpt_id: int
+    days: int
+    latest_date: str | None = None  # ISO date of the most recent (non-zero) data
+    open_alarms: int = 0  # unclosed close-loop alarms across the HPT's KPIs
+    machine_open_alarms: int = 0  # unclosed alarms across the HPT's machines' KPIs
+    oee2: Oee2Metric | None = None
+    ar: Oee2Metric | None = None
+    pr: Oee2Metric | None = None
+    qr: Oee2Metric | None = None
+    oee2_status: str = "none"
+    others: list[Oee2NamedMetric] = []
+
+
+class Oee2BarPoint(BaseModel):
+    label: str
+    value: float | None = None
+    status: str | None = None  # daily bars only: crit | warn | ok | none (by alarm threshold)
+
+
+class Oee2ProductionV2Series(BaseModel):
+    """One metric's OEE2-style bar data (year / month / week / day)."""
+
+    kind: str  # oee2 | ar | pr | qr
+    label: str  # OEE2 / AR / PR / QR
+    unit: str = "%"
+    ytd_avg: float | None = None
+    months: list[Oee2BarPoint] = []
+    weeks: list[Oee2BarPoint] = []
+    last5: list[Oee2BarPoint] = []
+
+
+class Oee2ProductionV2Out(BaseModel):
+    """OEE2 / AR / PR / QR bar-chart data for the Production View v2 MIXING box.
+
+    Per metric, bars left → right: this year's YTD avg, each month's avg
+    (Jan … current month), this month's weekly avgs (W1 = the week of the month's
+    first Monday, then W2 … up to today, Monday-based), and the last 5 days' daily
+    values. All averages exclude zero-value days (0 = no production)."""
+
+    hpt_id: int
+    year: int
+    metrics: list[Oee2ProductionV2Series] = []
+

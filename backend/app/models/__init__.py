@@ -10,6 +10,7 @@ from app.models.kpi import (
     PlantKpiRecord,
 )
 from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
+from app.models.manual_form import FormCategory
 from app.models.org import JobTitle, Role, UserOrgScope
 from app.models.plant_twin import PlantLayout
 from app.models.simulator import (
@@ -20,17 +21,27 @@ from app.models.simulator import (
     KpiAlarmThreshold,
     KpiDataPoint,
     KpiDefinition,
+    KpiDefinitionSource,
 )
 from app.models.user import User
 from app.models.whywhy import (
+    WhyWhyApprovalFlow,
+    WhyWhyApprovalFlowStep,
     WhyWhyComponent,
+    WhyWhyCountermeasureLevel,
     WhyWhyEquipment,
     WhyWhyFailureMode,
     WhyWhyMachine,
     WhyWhyMachineType,
     WhyWhyNode,
+    WhyWhyNodePhoto,
     WhyWhyReport,
+    WhyWhyReportApproval,
+    WhyWhyReportLog,
+    WhyWhyReportPhoto,
     WhyWhyTask,
+    WhyWhyTaskPhoto,
+    WhyWhyYYLevel,
 )
 
 __all__ = [
@@ -39,6 +50,7 @@ __all__ = [
     "HptKpiRecord",
     "KpiDataPoint",
     "KpiDefinition",
+    "KpiDefinitionSource",
     "MachineDashboardWidget",
     "Machine",
     "ManufacturingUnit",
@@ -50,6 +62,7 @@ __all__ = [
     "PlantLayout",
     "PlantKpiDailyValue",
     "PlantKpiRecord",
+    "FormCategory",
     "DataBusinessArea",
     "KpiAlarmThreshold",
     "AlarmEvent",
@@ -67,4 +80,13 @@ __all__ = [
     "WhyWhyReport",
     "WhyWhyNode",
     "WhyWhyTask",
+    "WhyWhyYYLevel",
+    "WhyWhyApprovalFlow",
+    "WhyWhyApprovalFlowStep",
+    "WhyWhyReportApproval",
+    "WhyWhyCountermeasureLevel",
+    "WhyWhyReportPhoto",
+    "WhyWhyNodePhoto",
+    "WhyWhyTaskPhoto",
+    "WhyWhyReportLog",
 ]

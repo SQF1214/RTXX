@@ -111,8 +111,9 @@ docker compose up --build -d
   - Master Data → `docs/prd/master-data-prd.md`
   - Dashboard → `docs/prd/dashboard-prd.md`
   - Simulator → `docs/prd/simulator-prd.md`
+  - Manual Forms → `docs/prd/manual-forms-prd.md`
   - KPI Record → `docs/prd/kpi-record-prd.md`
-  - Plant Digital Twin → `docs/prd/plant-twin-prd.md`
+  - Plant Machine Status Overview → `docs/prd/plant-twin-prd.md`
   - Close Loop → `docs/prd/close-loop-prd.md`
   - Auth → `docs/prd/auth-prd.md`
   - User & Roles → `docs/prd/user-roles-prd.md`

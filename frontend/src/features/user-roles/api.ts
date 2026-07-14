@@ -134,7 +134,7 @@ export function deleteJobTitle(id: number) {
 
 export const PERMISSION_MODULES: { key: string; label: string }[] = [
   { key: "dashboard", label: "Dashboard" },
-  { key: "plant-twin", label: "Plant Digital Twin" },
+  { key: "plant-twin", label: "Plant Machine Status Overview" },
   { key: "master-data", label: "Master Data" },
   { key: "kpi-record", label: "KPI Record" },
   { key: "simulator", label: "Data Connection" },

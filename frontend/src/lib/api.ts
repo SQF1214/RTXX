@@ -36,3 +36,15 @@ export async function apiFetch<T>(path: string, opts: RequestOptions = {}): Prom
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
+
+/** Fetch a binary resource (e.g. an image) with auth and return an object URL. */
+export async function apiFetchBlobUrl(path: string): Promise<string> {
+  const token = useAuthStore.getState().token;
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${BASE}${path}`, { headers });
+  if (res.status === 401) useAuthStore.getState().logout();
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
+}

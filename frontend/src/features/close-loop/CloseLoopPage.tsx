@@ -3,15 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  ArrowDownToLine,
-  ArrowUpFromLine,
   CheckCircle2,
   ChevronDown,
   ClipboardList,
   Cpu,
   Eye,
-  GitBranch,
   RefreshCw,
+  Trash2,
   Users2,
   Zap,
 } from "lucide-react";
@@ -19,44 +17,84 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   AlarmEvent,
+  AlarmAction,
   AlarmResolutionType,
   AlarmStatus,
+  deleteAlarm,
   listAlarms,
   quickCloseAlarm,
+  unlinkWhyWhyReport,
 } from "@/features/close-loop/api";
+import { WhyWhyLinkDialog } from "@/features/close-loop/WhyWhyLinkDialog";
+import {
+  DEFAULT_HIERARCHY,
+  HierarchyFilter,
+  HierarchySelection,
+  applyHierarchyFilter,
+} from "@/features/close-loop/HierarchyFilter";
 
 type StatusFilter = AlarmStatus | "all";
 
 const FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "open", label: "Open" },
-  { value: "acknowledged", label: "Acknowledged" },
+  { value: "acknowledged", label: "In Progress" },
   { value: "closed", label: "Closed" },
   { value: "all", label: "All" },
 ];
 
+/** Human-facing status label; the "acknowledged" backend state reads as "in progress". */
+const STATUS_LABEL: Record<AlarmStatus, string> = {
+  open: "open",
+  acknowledged: "in progress",
+  closed: "closed",
+};
+
 const RESOLUTION_LABEL: Record<AlarmResolutionType, string> = {
-  quick_close: "Acknowledged & closed",
+  quick_close: "Closed",
   investigation: "Investigation report",
   why_why: "Why-why analysis",
+  whywhy_report: "Why-Why report",
 };
 
 export function CloseLoopPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<StatusFilter>("open");
+  const [hierarchy, setHierarchy] = useState<HierarchySelection>(DEFAULT_HIERARCHY);
+  const [whyWhyAlarmId, setWhyWhyAlarmId] = useState<number | null>(null);
 
-  const { data: alarms = [], isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["close-loop-alarms", filter],
-    queryFn: () => listAlarms(filter === "all" ? undefined : filter),
+  const { data: allAlarms = [], isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["close-loop-alarms"],
+    queryFn: () => listAlarms(undefined),
     refetchInterval: 10_000,
   });
+
+  const scoped = applyHierarchyFilter(allAlarms, hierarchy);
+  const statusCounts: Record<StatusFilter, number> = {
+    open: scoped.filter((a) => a.status === "open").length,
+    acknowledged: scoped.filter((a) => a.status === "acknowledged").length,
+    closed: scoped.filter((a) => a.status === "closed").length,
+    all: scoped.length,
+  };
+  const alarms = filter === "all" ? scoped : scoped.filter((a) => a.status === filter);
 
   const closeMut = useMutation({
     mutationFn: (id: number) => quickCloseAlarm(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["close-loop-alarms"] }),
   });
 
-  const openCount = alarms.filter((a) => a.status === "open").length;
+  const unlinkMut = useMutation({
+    mutationFn: (id: number) => unlinkWhyWhyReport(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["close-loop-alarms"] }),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: (id: number) => deleteAlarm(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["close-loop-alarms"] }),
+  });
+
+  const openReport = (reportId: number | null) =>
+    navigate(reportId != null ? `/close-loop/why-why?report=${reportId}` : "/close-loop/why-why");
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-slate-50">
@@ -84,20 +122,27 @@ export function CloseLoopPage() {
               type="button"
               onClick={() => setFilter(f.value)}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors",
                 filter === f.value
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               )}
             >
               {f.label}
+              <span
+                className={cn(
+                  "inline-flex min-w-[1.5rem] justify-center rounded-full px-1.5 py-0.5 text-xs font-bold",
+                  filter === f.value ? "bg-white/25 text-primary-foreground" : "bg-slate-100 text-slate-600",
+                )}
+              >
+                {statusCounts[f.value]}
+              </span>
             </button>
           ))}
-          {filter !== "acknowledged" && filter !== "closed" && openCount > 0 ? (
-            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
-              {openCount} open
-            </span>
-          ) : null}
+        </div>
+
+        <div className="mt-3">
+          <HierarchyFilter rows={allAlarms} value={hierarchy} onChange={setHierarchy} />
         </div>
       </div>
 
@@ -113,13 +158,14 @@ export function CloseLoopPage() {
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2 text-left">Status</th>
-                  <th className="px-4 py-2 text-left">KPI</th>
                   <th className="px-4 py-2 text-left">HPT / Machine</th>
+                  <th className="px-4 py-2 text-left">KPI</th>
+                  <th className="px-4 py-2 text-left">Date</th>
+                  <th className="px-4 py-2 text-left">Severity</th>
                   <th className="px-4 py-2 text-left">Type</th>
                   <th className="px-4 py-2 text-right">Value</th>
                   <th className="px-4 py-2 text-right">Threshold</th>
-                  <th className="px-4 py-2 text-left">Triggered</th>
+                  <th className="px-4 py-2 text-left">Status</th>
                   <th className="px-4 py-2 text-right">Actions</th>
                 </tr>
               </thead>
@@ -130,7 +176,12 @@ export function CloseLoopPage() {
                     alarm={alarm}
                     onQuickClose={() => closeMut.mutate(alarm.id)}
                     onInvestigate={() => navigate(`/close-loop/alarms/${alarm.id}/investigation`)}
-                    onWhyWhy={() => navigate(`/close-loop/why-why`)}
+                    onWhyWhy={() => setWhyWhyAlarmId(alarm.id)}
+                    onOpenReport={() => openReport(alarm.whywhy_report_id)}
+                    onUnlink={() => unlinkMut.mutate(alarm.id)}
+                    onDelete={() => deleteMut.mutate(alarm.id)}
+                    unlinking={unlinkMut.isPending && unlinkMut.variables === alarm.id}
+                    deleting={deleteMut.isPending && deleteMut.variables === alarm.id}
                     closing={closeMut.isPending && closeMut.variables === alarm.id}
                   />
                 ))}
@@ -142,6 +193,17 @@ export function CloseLoopPage() {
           <p className="mt-3 text-sm text-destructive">{(closeMut.error as Error).message}</p>
         ) : null}
       </div>
+
+      {whyWhyAlarmId != null ? (
+        <WhyWhyLinkDialog
+          alarmId={whyWhyAlarmId}
+          onClose={() => setWhyWhyAlarmId(null)}
+          onLinked={(reportId) => {
+            setWhyWhyAlarmId(null);
+            openReport(reportId);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -151,17 +213,80 @@ function AlarmRow({
   onQuickClose,
   onInvestigate,
   onWhyWhy,
+  onOpenReport,
+  onUnlink,
+  onDelete,
+  unlinking,
+  deleting,
   closing,
 }: {
   alarm: AlarmEvent;
   onQuickClose: () => void;
   onInvestigate: () => void;
   onWhyWhy: () => void;
+  onOpenReport: () => void;
+  onUnlink: () => void;
+  onDelete: () => void;
+  unlinking: boolean;
+  deleting: boolean;
   closing: boolean;
 }) {
-  const isHigh = alarm.kind === "high";
+  const linked = alarm.whywhy_report_id != null && alarm.status !== "closed";
   return (
     <tr className="border-t hover:bg-slate-50">
+      <td className="px-4 py-2">
+        <AlarmLocation alarm={alarm} />
+      </td>
+      <td className="px-4 py-2">
+        <div className="font-medium">{alarm.kpi_name}</div>
+        <div className="text-xs text-muted-foreground">{alarm.unit}</div>
+      </td>      <td className="px-4 py-2 text-xs font-bold text-slate-700">{alarm.kpi_date ?? formatTime(alarm.triggered_at)}</td>      <td className="px-4 py-2">
+        <span
+          className={cn(
+            "rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase",
+            alarm.severity === "critical" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"
+          )}
+        >
+          {alarm.severity === "critical" ? "Red" : "Yellow"}
+        </span>
+      </td>
+      <td className="px-4 py-2">
+        {alarm.trigger_kind === "escalation" ? (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-purple-700">
+            Escalation
+            {alarm.escalation_count != null ? (
+              <span className="text-[11px] text-muted-foreground">
+                ({alarm.escalation_count}
+                {alarm.escalation_window != null ? `/${alarm.escalation_window}` : ""} pts)
+              </span>
+            ) : null}
+          </span>
+        ) : (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 text-xs font-medium",
+              alarm.severity === "critical" ? "text-red-600" : "text-amber-600",
+            )}
+          >
+            Single value
+            <span className="text-[11px] text-muted-foreground">
+              ({alarm.severity === "critical" ? "Red" : "Yellow"})
+            </span>
+          </span>
+        )}
+      </td>
+      <td className="px-4 py-2 text-right font-semibold tabular-nums">{withUnit(alarm.value, alarm.unit)}</td>
+      <td className="px-4 py-2 text-right text-xs tabular-nums">
+        {alarm.red_value != null ? (
+          <div className="text-red-600">R {alarm.red_value.toFixed(1)}</div>
+        ) : null}
+        {alarm.yellow_value != null ? (
+          <div className="text-amber-600">Y {alarm.yellow_value.toFixed(1)}</div>
+        ) : null}
+        {alarm.red_value == null && alarm.yellow_value == null ? (
+          <span className="text-muted-foreground">{alarm.threshold_value.toFixed(1)}</span>
+        ) : null}
+      </td>
       <td className="px-4 py-2">
         <span
           className={cn(
@@ -173,7 +298,7 @@ function AlarmRow({
                 : "bg-slate-100 text-slate-500"
           )}
         >
-          {alarm.status}
+          {STATUS_LABEL[alarm.status]}
         </span>
         {alarm.recovered_at && alarm.status !== "closed" ? (
           <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-amber-700">
@@ -185,30 +310,24 @@ function AlarmRow({
         ) : null}
       </td>
       <td className="px-4 py-2">
-        <div className="font-medium">{alarm.kpi_name}</div>
-        <div className="text-xs text-muted-foreground">{alarm.unit}</div>
-      </td>
-      <td className="px-4 py-2">
-        <AlarmLocation alarm={alarm} />
-      </td>
-      <td className="px-4 py-2">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1 text-xs font-medium",
-            isHigh ? "text-orange-600" : "text-blue-600"
-          )}
-        >
-          {isHigh ? <ArrowUpFromLine className="h-3.5 w-3.5" /> : <ArrowDownToLine className="h-3.5 w-3.5" />}
-          {isHigh ? "High" : "Low"}
-        </span>
-      </td>
-      <td className="px-4 py-2 text-right font-semibold tabular-nums">{alarm.value}</td>
-      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">{alarm.threshold_value}</td>
-      <td className="px-4 py-2 text-xs text-muted-foreground">{formatTime(alarm.triggered_at)}</td>
-      <td className="px-4 py-2">
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end gap-1">
           {alarm.status === "closed" ? (
-            <ClosedResolution alarm={alarm} onInvestigate={onInvestigate} onWhyWhy={onWhyWhy} />
+            <ClosedResolution alarm={alarm} onInvestigate={onInvestigate} onOpenReport={onOpenReport} />
+          ) : linked ? (
+            <LinkedWhyWhy
+              alarm={alarm}
+              onOpenReport={onOpenReport}
+              onUnlink={onUnlink}
+              unlinking={unlinking}
+            />
+          ) : alarm.required_action ? (
+            <RequiredActionButton
+              action={alarm.required_action}
+              onQuickClose={onQuickClose}
+              onInvestigate={onInvestigate}
+              onWhyWhy={onWhyWhy}
+              closing={closing}
+            />
           ) : (
             <ResolveMenu
               onQuickClose={onQuickClose}
@@ -217,9 +336,98 @@ function AlarmRow({
               closing={closing}
             />
           )}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+            title="Delete alarm"
+            disabled={deleting}
+            onClick={onDelete}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
         </div>
       </td>
     </tr>
+  );
+}
+
+function LinkedWhyWhy({
+  alarm,
+  onOpenReport,
+  onUnlink,
+  unlinking,
+}: {
+  alarm: AlarmEvent;
+  onOpenReport: () => void;
+  onUnlink: () => void;
+  unlinking: boolean;
+}) {
+  const completed = alarm.whywhy_report_status === "completed";
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <span
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase",
+          completed ? "bg-emerald-100 text-emerald-700" : "bg-violet-100 text-violet-700"
+        )}
+      >
+        <FiveY className="text-[11px]" />
+        Why-Why · {alarm.whywhy_report_status ?? "linked"}
+      </span>
+      <div className="flex items-center gap-1">
+        <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={onOpenReport}>
+          <Eye className="mr-1 h-3.5 w-3.5" />
+          Open report
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-2 text-xs text-muted-foreground"
+          disabled={unlinking}
+          onClick={onUnlink}
+        >
+          Unlink
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function RequiredActionButton({
+  action,
+  onQuickClose,
+  onInvestigate,
+  onWhyWhy,
+  closing,
+}: {
+  action: AlarmAction;
+  onQuickClose: () => void;
+  onInvestigate: () => void;
+  onWhyWhy: () => void;
+  closing: boolean;
+}) {
+  if (action === "ack_close") {
+    return (
+      <Button size="sm" variant="outline" disabled={closing} onClick={onQuickClose}>
+        <Zap className="mr-1 h-4 w-4 text-emerald-600" />
+        Acknowledge & close
+      </Button>
+    );
+  }
+  if (action === "investigation") {
+    return (
+      <Button size="sm" variant="outline" onClick={onInvestigate}>
+        <ClipboardList className="mr-1 h-4 w-4 text-sky-600" />
+        Investigation report
+      </Button>
+    );
+  }
+  return (
+    <Button size="sm" variant="outline" onClick={onWhyWhy}>
+      <FiveY className="mr-1 text-sm" />
+      Start Why-Why
+    </Button>
   );
 }
 
@@ -264,7 +472,7 @@ function ResolveMenu({
             }}
           />
           <MenuItem
-            icon={<GitBranch className="h-4 w-4 text-violet-600" />}
+            icon={<FiveY className="text-sm" />}
             title="Why-why analysis"
             subtitle="Detailed root cause"
             onClick={() => {
@@ -317,14 +525,16 @@ function MenuItem({
 function ClosedResolution({
   alarm,
   onInvestigate,
-  onWhyWhy,
+  onOpenReport,
 }: {
   alarm: AlarmEvent;
   onInvestigate: () => void;
-  onWhyWhy: () => void;
+  onOpenReport: () => void;
 }) {
   const label = alarm.resolution_type ? RESOLUTION_LABEL[alarm.resolution_type] : "Closed";
-  const viewable = alarm.resolution_type === "investigation" || alarm.resolution_type === "why_why";
+  const viewable =
+    alarm.resolution_type === "investigation" ||
+    (alarm.resolution_type === "whywhy_report" && alarm.whywhy_report_id != null);
   return (
     <div className="flex flex-col items-end gap-1">
       <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
@@ -336,7 +546,7 @@ function ClosedResolution({
           size="sm"
           variant="ghost"
           className="h-7 px-2 text-xs"
-          onClick={alarm.resolution_type === "investigation" ? onInvestigate : onWhyWhy}
+          onClick={alarm.resolution_type === "investigation" ? onInvestigate : onOpenReport}
         >
           <Eye className="mr-1 h-3.5 w-3.5" />
           View
@@ -346,11 +556,19 @@ function ClosedResolution({
   );
 }
 
+/** Red "5Y" wordmark used in place of a Why-Why icon (5 Whys). */
+function FiveY({ className }: { className?: string }) {
+  return <span className={cn("font-bold leading-none tracking-tight text-rose-600", className)}>5Y</span>;
+}
+
+/** Value with its unit: no space before "%", a space before other units. */
+function withUnit(value: number, unit: string): string {
+  if (!unit) return String(value);
+  return unit === "%" ? `${value}${unit}` : `${value} ${unit}`;
+}
+
 function AlarmLocation({ alarm }: { alarm: AlarmEvent }) {
-  const machineLabel =
-    alarm.machine_code && alarm.machine_name
-      ? `${alarm.machine_code} · ${alarm.machine_name}`
-      : alarm.machine_code ?? alarm.machine_name;
+  const machineLabel = alarm.machine_name ?? alarm.machine_code;
 
   if (machineLabel) {
     return (

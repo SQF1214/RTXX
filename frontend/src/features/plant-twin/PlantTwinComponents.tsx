@@ -1,7 +1,6 @@
 /**
- * Shared UI building blocks for PlantTwinPage and PlantTwinPageV2.
- * Extracted so the two page variants (JPG site-plan vs PDF CAD) can share
- * the inspector, machine picker, and sizing helpers without duplication.
+ * Shared UI building blocks for PlantTwinPage.
+ * Provides the inspector, machine picker, and sizing helpers.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";

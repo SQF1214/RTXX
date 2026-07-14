@@ -9,17 +9,20 @@ import { PlantKpiPage } from "@/features/kpi-record/PlantKpiPage";
 import { MuKpiPage } from "@/features/kpi-record/MuKpiPage";
 import { MasterDataPage } from "@/features/master-data/MasterDataPage";
 import { SimulatorPage } from "@/features/simulator/SimulatorPage";
+import { FormCenterPage } from "@/features/manual-forms/FormCenterPage";
+import { Oee2HptFormPage, Oee2MachineFormPage } from "@/features/manual-forms/OEE2DatabaseFormPage";
 import { CloseLoopPage } from "@/features/close-loop/CloseLoopPage";
 import { InvestigationReportPage } from "@/features/close-loop/InvestigationReportPage";
+import { InvestigationReportListPage } from "@/features/close-loop/InvestigationReportListPage";
 import { WhyWhyAnalysisPage } from "@/features/close-loop/WhyWhyAnalysisPage";
+import { WhyWhyTrackingPage } from "@/features/close-loop/WhyWhyTrackingPage";
+import { KpiCountermeasureAnalysisPage } from "@/features/close-loop/KpiCountermeasureAnalysisPage";
 import { UserRolesPage } from "@/features/user-roles/UserRolesPage";
+import { UserInstructionPage } from "@/features/user-instruction/UserInstructionPage";
 import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 
 const PlantTwinPage = lazy(() =>
   import("@/features/plant-twin/PlantTwinPage").then((m) => ({ default: m.PlantTwinPage }))
-);
-const PlantTwinPageV2 = lazy(() =>
-  import("@/features/plant-twin/PlantTwinPageV2").then((m) => ({ default: m.PlantTwinPageV2 }))
 );
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -43,22 +46,17 @@ export default function App() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="close-loop" element={<CloseLoopPage />} />
         <Route path="close-loop/why-why" element={<WhyWhyAnalysisPage />} />
-        <Route path="close-loop/investigation" element={<PlaceholderPage title="Investigation Report" />} />
+        <Route path="close-loop/why-why-tracking" element={<WhyWhyTrackingPage />} />
+        <Route path="close-loop/investigation" element={<InvestigationReportListPage />} />
+        <Route path="close-loop/analysis" element={<KpiCountermeasureAnalysisPage />} />
+        <Route path="user-instruction" element={<UserInstructionPage />} />
         <Route path="close-loop/alarms/:alarmId/investigation" element={<InvestigationReportPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route
-          path="plant-digital-twin"
+          path="plant-machine-status-overview"
           element={
             <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-400">Loading plant view…</div>}>
               <PlantTwinPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="plant-digital-twin-v2"
-          element={
-            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-400">Loading plant view (PDF)…</div>}>
-              <PlantTwinPageV2 />
             </Suspense>
           }
         />
@@ -67,6 +65,10 @@ export default function App() {
         <Route path="kpi-record" element={<Navigate to="/kpi-record/plant" replace />} />
         <Route path="kpi-record/plant" element={<PlantKpiPage />} />
         <Route path="kpi-record/mu" element={<MuKpiPage />} />
+        <Route path="forms" element={<FormCenterPage />} />
+        <Route path="forms/oee2-machines" element={<Oee2MachineFormPage />} />
+        <Route path="forms/oee2-hpt" element={<Oee2HptFormPage />} />
+        <Route path="manual-data-entry" element={<Navigate to="/forms" replace />} />
         <Route path="simulator" element={<SimulatorPage />} />
         <Route path="settings" element={<PlaceholderPage title="System Settings" />} />
       </Route>

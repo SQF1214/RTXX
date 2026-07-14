@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Activity, AlertTriangle, ChevronDown, ClipboardList, Database, FileSearch, Factory, GitBranch, Layers3, LayoutDashboard, Network, RefreshCw, Settings, Users } from "lucide-react";
+import { Activity, AlertTriangle, BookOpen, ChevronDown, ClipboardList, Database, FileSearch, FileSpreadsheet, Factory, GitBranch, Layers3, LayoutDashboard, Network, RefreshCw, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const goodyearLogo = new URL("../../assets/goodyearlogo.png", import.meta.url).href;
@@ -14,36 +14,52 @@ type NavEntry = {
 };
 
 const NAV_ITEMS = [
-  { to: "/plant-digital-twin", label: "Plant Digital Twin", icon: Network },
-  { to: "/plant-digital-twin-v2", label: "Plant Digital Twin (PDF)", icon: Network },
+  { to: "/plant-machine-status-overview", label: "Plant Machine Status Overview", icon: Network },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/simulator", label: "Data Connection & Setting", icon: Activity },
   { to: "/master-data", label: "Machine Master Data", icon: Database },
   { to: "/user-roles", label: "User & Roles", icon: Users },
   { to: "/settings", label: "System Settings", icon: Settings },
+  { to: "/user-instruction", label: "User Instruction", icon: BookOpen },
 ];
 
 const CLOSE_LOOP_ITEMS: NavEntry[] = [
-  { to: "/close-loop", label: "Warning & Alerts", icon: AlertTriangle, end: true },
+  { to: "/close-loop", label: "KPI Warning & Alerts", icon: AlertTriangle, end: true },
   {
     label: "Why-Why Analysis",
     icon: GitBranch,
-    children: [{ to: "/close-loop/why-why", label: "RE Why-Why", icon: GitBranch }],
+    children: [
+      { to: "/close-loop/why-why", label: "Why-Why", icon: GitBranch },
+      { to: "/close-loop/why-why-tracking", label: "Why-Why Tracking", icon: ClipboardList },
+    ],
   },
   { to: "/close-loop/investigation", label: "Investigation Report", icon: FileSearch },
+  { to: "/close-loop/analysis", label: "KPI History & Countermeasures", icon: Activity },
 ];
 
 const KPI_ITEMS = [
   { to: "/kpi-record/plant", label: "Plant KPI", icon: Factory },
   { to: "/kpi-record/mu", label: "MU & HPT KPI", icon: Layers3 },
+  { to: "/forms", label: "Form Center", icon: FileSpreadsheet },
 ];
 
 export function Sidebar() {
   const location = useLocation();
   const closeLoopActive = location.pathname.startsWith("/close-loop");
-  const kpiActive = location.pathname.startsWith("/kpi-record");
+  const kpiActive =
+    location.pathname.startsWith("/kpi-record") || location.pathname.startsWith("/forms");
   const [closeLoopOpen, setCloseLoopOpen] = useState(closeLoopActive);
   const [kpiOpen, setKpiOpen] = useState(kpiActive);
+
+  // Keep a group expanded whenever the user navigates into one of its routes,
+  // so the open state never desyncs from the active route (which otherwise made
+  // the first click on the header a no-op).
+  useEffect(() => {
+    if (closeLoopActive) setCloseLoopOpen(true);
+  }, [closeLoopActive]);
+  useEffect(() => {
+    if (kpiActive) setKpiOpen(true);
+  }, [kpiActive]);
 
   return (
     <aside className="flex h-full w-64 flex-col border-r border-[#e2e8f0] bg-white">
@@ -53,7 +69,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4">
         <div className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400">Main Menu</div>
 
-        {NAV_ITEMS.slice(0, 3).map((item) => (
+        {NAV_ITEMS.slice(0, 2).map((item) => (
           <NavItem key={item.to} {...item} />
         ))}
 
@@ -76,7 +92,7 @@ export function Sidebar() {
         />
 
         <div className="pt-1">
-          {NAV_ITEMS.slice(3).map((item) => (
+          {NAV_ITEMS.slice(2).map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
         </div>
@@ -149,6 +165,9 @@ function NavSubDropdown({
   const location = useLocation();
   const childActive = entries.some((c) => c.to && location.pathname.startsWith(c.to));
   const [open, setOpen] = useState(childActive);
+  useEffect(() => {
+    if (childActive) setOpen(true);
+  }, [childActive]);
   return (
     <div>
       <button

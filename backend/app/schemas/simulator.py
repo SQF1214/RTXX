@@ -4,12 +4,83 @@ from datetime import datetime
 from math import ceil, floor
 from typing import Literal
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 KpiPattern = Literal["random_walk", "pure_random"]
 KpiOwnerKind = Literal["plant", "mu", "hpt", "machine"]
 KpiValueType = Literal["decimal", "integer"]
-KpiSourceType = Literal["automatic", "manual"]
+KpiSourceType = Literal["automatic", "manual", "computed"]
+KpiManualFrequency = Literal["shift", "daily", "weekly", "monthly"]
+DerivedKind = Literal["rollup", "temporal"]
+TemporalPeriod = Literal["mtd", "ytd", "monthly", "weekly"]
+AlarmAction = Literal["ack_close", "investigation", "why_why"]
+
+
+class AlarmPolicyFields(BaseModel):
+    """Handling-workflow policy shared by the alarm/manual threshold payloads.
+
+    ``red_action`` / ``yellow_action`` are the required resolution for a single
+    alarm of that severity. The optional point-count escalation escalates the
+    required action when, within the last ``*_escalation_window`` data points, at
+    least ``*_escalation_count`` reached that severity's band.
+    """
+
+    red_action: AlarmAction = "why_why"
+    yellow_action: AlarmAction = "ack_close"
+    red_escalation_action: AlarmAction | None = None
+    red_escalation_window: int | None = None
+    red_escalation_count: int | None = None
+    yellow_escalation_action: AlarmAction | None = None
+    yellow_escalation_window: int | None = None
+    yellow_escalation_count: int | None = None
+
+    def _validate_policy(self) -> None:
+        for sev in ("red", "yellow"):
+            action = getattr(self, f"{sev}_escalation_action")
+            window = getattr(self, f"{sev}_escalation_window")
+            count = getattr(self, f"{sev}_escalation_count")
+            if action is not None:
+                if not window or window < 1:
+                    raise ValueError(f"{sev}_escalation_window must be >= 1 when an escalation action is set")
+                if not count or count < 1:
+                    raise ValueError(f"{sev}_escalation_count must be >= 1 when an escalation action is set")
+                if count > window:
+                    raise ValueError(f"{sev}_escalation_count cannot exceed {sev}_escalation_window")
+
+
+class SubtreeCandidateOut(BaseModel):
+    id: int
+    name: str
+    owner_kind: str
+    owner_label: str
+    computation_kind: str
+
+
+class DerivedKpiCreate(BaseModel):
+    owner_kind: KpiOwnerKind
+    owner_id: int
+    name: str = ""
+    unit: str = ""
+    value_type: KpiValueType = "decimal"
+    higher_better: bool = True
+    computation_kind: DerivedKind
+    agg_method: str  # rollup: sum|avg|min|max ; temporal: sum|avg|last
+    temporal_period: TemporalPeriod | None = None
+    source_ids: list[int] = []
+
+
+class DerivedKpiUpdate(BaseModel):
+    """Edit an existing derived (rollup/temporal) data point. The owner node and
+    derivation kind are fixed at creation; only the sources, aggregation, and
+    descriptive fields can change."""
+
+    name: str = ""
+    unit: str = ""
+    value_type: KpiValueType = "decimal"
+    higher_better: bool = True
+    agg_method: str
+    temporal_period: TemporalPeriod | None = None
+    source_ids: list[int] = []
 
 
 def has_integer_value_in_range(min_value: float, max_value: float) -> bool:
@@ -45,6 +116,52 @@ class DataBusinessAreaOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class EvalConfigOut(BaseModel):
+    window_days: int
+    deadband_pct: float
+
+    model_config = {"from_attributes": True}
+
+
+class EvalConfigUpdate(BaseModel):
+    window_days: int | None = Field(default=None, ge=1, le=365)
+    deadband_pct: float | None = Field(default=None, ge=0, le=100)
+
+
+class KpiThresholdInput(BaseModel):
+    """Optional two-level alarm threshold maintained together with a data point.
+
+    Uses the multi-level ``warn_*`` (yellow) / ``crit_*`` (red) limits for both
+    manual-input and automatic data. Every limit is optional — the whole object may
+    be omitted or left empty.
+    """
+
+    warn_low: float | None = None
+    warn_high: float | None = None
+    crit_low: float | None = None
+    crit_high: float | None = None
+    is_enabled: bool = True
+
+    def has_any(self) -> bool:
+        return any(
+            v is not None
+            for v in (
+                self.warn_low,
+                self.warn_high,
+                self.crit_low,
+                self.crit_high,
+            )
+        )
+
+    @model_validator(mode="after")
+    def validate_threshold(self) -> KpiThresholdInput:
+        if self.warn_low is not None and self.warn_high is not None and self.warn_low >= self.warn_high:
+            raise ValueError("warn_low must be less than warn_high")
+        if self.crit_low is not None and self.crit_high is not None and self.crit_low >= self.crit_high:
+            raise ValueError("crit_low must be less than crit_high")
+        return self
+
+
 class KpiDefinitionCreate(BaseModel):
     owner_kind: KpiOwnerKind = "machine"
     owner_id: int | None = None
@@ -55,6 +172,7 @@ class KpiDefinitionCreate(BaseModel):
     min_value: float
     max_value: float
     value_type: KpiValueType = "decimal"
+    higher_better: bool = True
     history_start: datetime
     history_end: datetime
     frequency_seconds: int
@@ -62,6 +180,8 @@ class KpiDefinitionCreate(BaseModel):
     source_type: KpiSourceType = "automatic"
     is_simulated: bool = True
     data_hub_topic: str | None = None
+    manual_frequency: KpiManualFrequency | None = None
+    threshold: KpiThresholdInput | None = None
 
     @model_validator(mode="after")
     def validate_ranges(self) -> KpiDefinitionCreate:
@@ -92,6 +212,7 @@ class KpiDefinitionUpdate(BaseModel):
     min_value: float | None = None
     max_value: float | None = None
     value_type: KpiValueType | None = None
+    higher_better: bool | None = None
     history_start: datetime | None = None
     history_end: datetime | None = None
     frequency_seconds: int | None = None
@@ -99,6 +220,7 @@ class KpiDefinitionUpdate(BaseModel):
     source_type: KpiSourceType | None = None
     is_simulated: bool | None = None
     data_hub_topic: str | None = None
+    manual_frequency: KpiManualFrequency | None = None
 
 
 class KpiDefinitionOut(BaseModel):
@@ -114,6 +236,7 @@ class KpiDefinitionOut(BaseModel):
     min_value: float
     max_value: float
     value_type: KpiValueType
+    higher_better: bool = True
     history_start: datetime
     history_end: datetime
     frequency_seconds: int
@@ -121,10 +244,16 @@ class KpiDefinitionOut(BaseModel):
     source_type: KpiSourceType
     is_simulated: bool
     data_hub_topic: str | None = None
+    manual_frequency: KpiManualFrequency | None = None
     is_live: bool
+    computation_kind: str = "input"
+    agg_method: str | None = None
+    temporal_period: str | None = None
+    source_ids: list[int] = []
     data_point_count: int = 0
     latest_value: float | None = None
     latest_timestamp: datetime | None = None
+    latest_is_complete: bool | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -136,6 +265,7 @@ class KpiDataPointOut(BaseModel):
     kpi_definition_id: int
     timestamp: datetime
     value: float
+    is_complete: bool = True
 
     model_config = {"from_attributes": True}
 
@@ -146,30 +276,94 @@ class KpiDataResponse(BaseModel):
     items: list[KpiDataPointOut]
 
 
-class KpiAlarmThresholdUpdate(BaseModel):
-    low_value: float | None = None
-    high_value: float | None = None
+class KpiAlarmThresholdUpdate(AlarmPolicyFields):
+    """Two-level (yellow=warn, red=crit) alarm thresholds for a data point.
+
+    Every limit is optional; at least one must be provided.
+    """
+
+    warn_low: float | None = None
+    warn_high: float | None = None
+    crit_low: float | None = None
+    crit_high: float | None = None
     is_enabled: bool = True
 
     @model_validator(mode="after")
     def validate_threshold(self) -> KpiAlarmThresholdUpdate:
-        if self.low_value is None and self.high_value is None:
-            raise ValueError("at least one of low_value or high_value is required")
-        if self.low_value is not None and self.high_value is not None and self.low_value >= self.high_value:
-            raise ValueError("low_value must be less than high_value")
+        if (
+            self.warn_low is None
+            and self.warn_high is None
+            and self.crit_low is None
+            and self.crit_high is None
+        ):
+            raise ValueError("at least one threshold limit is required")
+        if self.warn_low is not None and self.warn_high is not None and self.warn_low >= self.warn_high:
+            raise ValueError("warn_low must be less than warn_high")
+        if self.crit_low is not None and self.crit_high is not None and self.crit_low >= self.crit_high:
+            raise ValueError("crit_low must be less than crit_high")
+        self._validate_policy()
         return self
 
 
 class KpiAlarmThresholdOut(BaseModel):
     id: int
     kpi_definition_id: int
-    low_value: float | None = None
-    high_value: float | None = None
+    warn_low: float | None = None
+    warn_high: float | None = None
+    crit_low: float | None = None
+    crit_high: float | None = None
     is_enabled: bool
+    red_action: AlarmAction = "why_why"
+    yellow_action: AlarmAction = "ack_close"
+    red_escalation_action: AlarmAction | None = None
+    red_escalation_window: int | None = None
+    red_escalation_count: int | None = None
+    yellow_escalation_action: AlarmAction | None = None
+    yellow_escalation_window: int | None = None
+    yellow_escalation_count: int | None = None
     created_at: datetime
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class KpiManualThresholdUpdate(AlarmPolicyFields):
+    """Multi-level (yellow=warn, red=crit) thresholds for manual-input and computed
+    data points, plus the shared handling-workflow policy.
+
+    Every limit is optional; any subset may be maintained.
+    """
+
+    warn_low: float | None = None
+    warn_high: float | None = None
+    crit_low: float | None = None
+    crit_high: float | None = None
+    is_enabled: bool = True
+
+    @model_validator(mode="after")
+    def validate_threshold(self) -> KpiManualThresholdUpdate:
+        if (
+            self.warn_low is None
+            and self.warn_high is None
+            and self.crit_low is None
+            and self.crit_high is None
+        ):
+            raise ValueError("at least one threshold limit is required")
+        if self.warn_low is not None and self.warn_high is not None and self.warn_low >= self.warn_high:
+            raise ValueError("warn_low must be less than warn_high")
+        if self.crit_low is not None and self.crit_high is not None and self.crit_low >= self.crit_high:
+            raise ValueError("crit_low must be less than crit_high")
+        self._validate_policy()
+        return self
+
+
+class KpiReplicateResult(BaseModel):
+    """Outcome of replicating a data point to all immediate child nodes."""
+
+    child_kind: KpiOwnerKind
+    created: int
+    created_kpi_ids: list[int]
+
 
 
 class KpiAlarmThresholdRow(BaseModel):
@@ -181,19 +375,40 @@ class KpiAlarmThresholdRow(BaseModel):
     threshold: KpiAlarmThresholdOut | None = None
 
 
+class AlarmEvaluationResult(BaseModel):
+    """Summary of a manual alarm-evaluation sweep across all thresholded KPIs."""
+
+    evaluated: int
+    triggered: int
+    warning: int
+    critical: int
+
+
 class AlarmEventOut(BaseModel):
     id: int
     kpi_definition_id: int
     kpi_name: str
     unit: str
     kind: str
+    severity: str = "critical"
     threshold_value: float
     value: float
     status: str
     triggered_at: datetime
+    # Date (no time) of the KPI data point that triggered the alarm.
+    kpi_date: str | None = None
+    # How the alarm fired: "single" (one value crossed a band) or "escalation"
+    # (the repeated-breach point-count rule was met), with the rule's count/window.
+    trigger_kind: str = "single"
+    escalation_count: int | None = None
+    escalation_window: int | None = None
+    # The yellow (warning) and red (critical) limits for the breached direction.
+    yellow_value: float | None = None
+    red_value: float | None = None
     acknowledged_at: datetime | None = None
     closed_at: datetime | None = None
     resolution_type: str | None = None
+    required_action: str | None = None
     breach_count: int = 1
     last_value: float | None = None
     last_triggered_at: datetime | None = None
@@ -204,8 +419,21 @@ class AlarmEventOut(BaseModel):
     hpt_name: str | None = None
     machine_code: str | None = None
     machine_name: str | None = None
+    # Standalone Why-Why report linkage (Close Loop → Why-Why workspace).
+    whywhy_report_id: int | None = None
+    whywhy_report_status: str | None = None
+    whywhy_report_title: str | None = None
 
     model_config = {"from_attributes": True}
+
+
+class AlarmWhyWhyReportStart(BaseModel):
+    """Start / link a standalone Why-Why report from an alarm event. Provide either
+    an existing ``report_id`` or a ``failure_mode_id`` to create a fresh report."""
+
+    report_id: int | None = None
+    failure_mode_id: int | None = None
+    title: str | None = None
 
 
 class AlarmInvestigationIn(BaseModel):
@@ -231,6 +459,33 @@ class AlarmInvestigationOut(BaseModel):
     submitted_at: datetime | None = None
 
     model_config = {"from_attributes": True}
+
+
+class InvestigationListItemOut(BaseModel):
+    """One row of the Investigation Report query list: the report plus its source
+    alarm + KPI + location context."""
+    id: int
+    alarm_event_id: int
+    kpi_name: str
+    unit: str
+    severity: str
+    kind: str
+    value: float
+    threshold_value: float
+    triggered_at: datetime
+    alarm_status: str  # open | acknowledged | closed
+    status: str  # draft | submitted
+    submitted_at: datetime | None = None
+    updated_at: datetime | None = None
+    responsible_person: str
+    target_date: datetime | None = None
+    problem_description: str
+    corrective_action: str
+    plant_name: str | None = None
+    mu_name: str | None = None
+    hpt_name: str | None = None
+    machine_code: str | None = None
+    machine_name: str | None = None
 
 
 class AlarmWhyWhyIn(BaseModel):

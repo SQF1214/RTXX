@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, TextArea } from "@/features/close-loop/AlarmShared";
+import { fetchMasterData } from "@/features/master-data/api";
 import {
   ComponentNode,
   EquipmentNode,
@@ -38,15 +39,17 @@ function nameLabelFor(kind: WhyWhyNodeKind): string {
 }
 function initialValues(req: NodeModalRequest) {
   if (req.action === "create") {
-    return { code: "", name: "", description: "", sortOrder: "0" };
+    return { code: "", name: "", description: "", sortOrder: "0", hptId: "" };
   }
   const n = req.node;
   let code = "";
   let name = "";
   let description = "";
+  let hptId = "";
   switch (req.kind) {
     case "machine-type":
       name = (n as MachineTypeNode).name;
+      hptId = (n as MachineTypeNode).hpt_id != null ? String((n as MachineTypeNode).hpt_id) : "";
       break;
     case "component":
       name = (n as ComponentNode).name;
@@ -65,7 +68,7 @@ function initialValues(req: NodeModalRequest) {
       break;
     }
   }
-  return { code, name, description, sortOrder: String(n.sort_order ?? 0) };
+  return { code, name, description, sortOrder: String(n.sort_order ?? 0), hptId };
 }
 
 export function WhyWhyNodeModal({
@@ -81,6 +84,20 @@ export function WhyWhyNodeModal({
   const [name, setName] = useState(init.name);
   const [description, setDescription] = useState(init.description);
   const [sortOrder, setSortOrder] = useState(init.sortOrder);
+  const [hptId, setHptId] = useState(init.hptId);
+
+  const isMachineType = request.kind === "machine-type";
+  const { data: masterData } = useQuery({
+    queryKey: ["whywhy-md-hpts"],
+    queryFn: () => fetchMasterData(""),
+    enabled: isMachineType,
+  });
+  const hptOptions =
+    masterData?.items.flatMap((p) =>
+      p.manufacturing_units.flatMap((mu) =>
+        mu.hpts.map((h) => ({ id: h.id, label: `${p.code} / ${mu.code} / ${h.code} · ${h.name}` })),
+      ),
+    ) ?? [];
 
   const needsCode = KIND_NEEDS_CODE.includes(request.kind);
   const hasDescription = KIND_HAS_DESCRIPTION.includes(request.kind);
@@ -96,7 +113,12 @@ export function WhyWhyNodeModal({
         const pid = request.parentId;
         switch (request.kind) {
           case "machine-type":
-            return createMachineType({ code: trimmedCode, name: trimmedName, sort_order: sort });
+            return createMachineType({
+              code: trimmedCode,
+              name: trimmedName,
+              hpt_id: hptId ? Number(hptId) : null,
+              sort_order: sort,
+            });
           case "machine":
             return createMachine(pid!, { code: trimmedCode ?? "", name: trimmedName || null, sort_order: sort });
           case "component":
@@ -110,7 +132,12 @@ export function WhyWhyNodeModal({
         const id = request.node.id;
         switch (request.kind) {
           case "machine-type":
-            return updateMachineType(id, { code: trimmedCode, name: trimmedName, sort_order: sort });
+            return updateMachineType(id, {
+              code: trimmedCode,
+              name: trimmedName,
+              hpt_id: hptId ? Number(hptId) : null,
+              sort_order: sort,
+            });
           case "machine":
             return updateMachine(id, { code: trimmedCode ?? "", name: trimmedName || null, sort_order: sort });
           case "component":
@@ -135,11 +162,9 @@ export function WhyWhyNodeModal({
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4"
-      onMouseDown={onClose}
     >
       <div
         className="w-full max-w-md rounded-lg border bg-background shadow-xl"
-        onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h3 className="text-base font-semibold text-slate-800">{title}</h3>
@@ -186,6 +211,26 @@ export function WhyWhyNodeModal({
           {hasDescription ? (
             <Field label="Description">
               <TextArea value={description} onChange={setDescription} rows={3} placeholder="Optional description" />
+            </Field>
+          ) : null}
+
+          {isMachineType ? (
+            <Field label="Mapped HPT (approval routing)">
+              <select
+                value={hptId}
+                onChange={(e) => setHptId(e.target.value)}
+                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus:border-[#004ea8]"
+              >
+                <option value="">— not mapped —</option>
+                {hptOptions.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Reports under this mixer are approved by users scoped to this HPT (and its MU / Plant).
+              </p>
             </Field>
           ) : null}
 

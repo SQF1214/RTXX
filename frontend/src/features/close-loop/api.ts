@@ -2,8 +2,10 @@ import { apiFetch } from "@/lib/api";
 
 export type AlarmStatus = "open" | "acknowledged" | "closed";
 export type AlarmKind = "low" | "high";
+export type AlarmSeverity = "warning" | "critical";
 export type AlarmOwnerKind = "plant" | "mu" | "hpt" | "machine";
-export type AlarmResolutionType = "quick_close" | "investigation" | "why_why";
+export type AlarmResolutionType = "quick_close" | "investigation" | "why_why" | "whywhy_report";
+export type AlarmAction = "ack_close" | "investigation" | "why_why";
 
 export interface AlarmEvent {
   id: number;
@@ -11,13 +13,21 @@ export interface AlarmEvent {
   kpi_name: string;
   unit: string;
   kind: AlarmKind;
+  severity: AlarmSeverity;
   threshold_value: number;
   value: number;
   status: AlarmStatus;
   triggered_at: string;
+  kpi_date: string | null;
+  trigger_kind: "single" | "escalation";
+  escalation_count: number | null;
+  escalation_window: number | null;
+  yellow_value: number | null;
+  red_value: number | null;
   acknowledged_at: string | null;
   closed_at: string | null;
   resolution_type: AlarmResolutionType | null;
+  required_action: AlarmAction | null;
   breach_count: number;
   last_value: number | null;
   last_triggered_at: string | null;
@@ -28,6 +38,9 @@ export interface AlarmEvent {
   hpt_name: string | null;
   machine_code: string | null;
   machine_name: string | null;
+  whywhy_report_id: number | null;
+  whywhy_report_status: string | null;
+  whywhy_report_title: string | null;
 }
 
 export interface InvestigationReport {
@@ -95,6 +108,10 @@ export function quickCloseAlarm(id: number): Promise<AlarmEvent> {
   return apiFetch<AlarmEvent>(`/close-loop/alarms/${id}/close`, { method: "POST" });
 }
 
+export function deleteAlarm(id: number): Promise<void> {
+  return apiFetch<void>(`/close-loop/alarms/${id}`, { method: "DELETE" });
+}
+
 export function getInvestigation(alarmId: number): Promise<InvestigationReport | null> {
   return apiFetch<InvestigationReport | null>(`/close-loop/alarms/${alarmId}/investigation`);
 }
@@ -109,6 +126,36 @@ export function saveInvestigation(
   });
 }
 
+export interface InvestigationListItem {
+  id: number;
+  alarm_event_id: number;
+  kpi_name: string;
+  unit: string;
+  severity: AlarmSeverity;
+  kind: AlarmKind;
+  value: number;
+  threshold_value: number;
+  triggered_at: string;
+  alarm_status: AlarmStatus;
+  status: "draft" | "submitted";
+  submitted_at: string | null;
+  updated_at: string | null;
+  responsible_person: string;
+  target_date: string | null;
+  problem_description: string;
+  corrective_action: string;
+  plant_name: string | null;
+  mu_name: string | null;
+  hpt_name: string | null;
+  machine_code: string | null;
+  machine_name: string | null;
+}
+
+export function listInvestigations(status?: "draft" | "submitted"): Promise<InvestigationListItem[]> {
+  const qs = status ? `?status=${status}` : "";
+  return apiFetch<InvestigationListItem[]>(`/close-loop/investigations${qs}`);
+}
+
 export function getWhyWhy(alarmId: number): Promise<WhyWhyAnalysis | null> {
   return apiFetch<WhyWhyAnalysis | null>(`/close-loop/alarms/${alarmId}/why-why`);
 }
@@ -118,5 +165,77 @@ export function saveWhyWhy(alarmId: number, body: WhyWhyAnalysisInput): Promise<
     method: "PUT",
     body,
   });
+}
+
+export interface StartWhyWhyReportInput {
+  /** Provide exactly one: link an existing report, or create one under a failure mode. */
+  report_id?: number | null;
+  failure_mode_id?: number | null;
+  title?: string | null;
+}
+
+export function startWhyWhyReport(
+  alarmId: number,
+  body: StartWhyWhyReportInput,
+): Promise<AlarmEvent> {
+  return apiFetch<AlarmEvent>(`/close-loop/alarms/${alarmId}/why-why-report`, {
+    method: "POST",
+    body,
+  });
+}
+
+export function unlinkWhyWhyReport(alarmId: number): Promise<AlarmEvent> {
+  return apiFetch<AlarmEvent>(`/close-loop/alarms/${alarmId}/why-why-report`, {
+    method: "DELETE",
+  });
+}
+
+export interface AnalysisSeriesPoint {
+  t: string;
+  v: number;
+}
+
+export interface AnalysisCountermeasure {
+  task_id: number;
+  report_id: number;
+  report_title: string;
+  trigger_note: string | null;
+  corrective_action: string | null;
+  root_cause: string | null;
+  countermeasure_type: string | null;
+  countermeasure_level_no: number | null;
+  responsible: string | null;
+  verifier: string | null;
+  due_date: string | null;
+  completion_date: string | null;
+  verification_status: string;
+  is_completed: boolean;
+  marker_at: string;
+  marker_value: number | null;
+  machine_labels: string[];
+}
+
+export interface KpiCountermeasureAnalysis {
+  kpi: { id: number; name: string; unit: string; value_type: string };
+  days: number;
+  start: string;
+  end: string;
+  series: AnalysisSeriesPoint[];
+  countermeasures: AnalysisCountermeasure[];
+  thresholds: {
+    warn_low: number | null;
+    warn_high: number | null;
+    crit_low: number | null;
+    crit_high: number | null;
+  } | null;
+}
+
+export function getKpiCountermeasureAnalysis(
+  kpiId: number,
+  days: number,
+): Promise<KpiCountermeasureAnalysis> {
+  return apiFetch<KpiCountermeasureAnalysis>(
+    `/close-loop/analysis/kpi-countermeasures?kpi_id=${kpiId}&days=${days}`,
+  );
 }
 
