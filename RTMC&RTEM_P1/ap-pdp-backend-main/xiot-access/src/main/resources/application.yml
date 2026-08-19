@@ -1,0 +1,29 @@
+server:
+  port: 16001
+
+logging:
+  pattern:
+    console: '%d{MM-dd HH:mm:ss.SSS} [%thread] %-5level [%logger{5}] - %msg%n'
+    level: info
+
+spring:
+  application:
+    name: xiot-access-srv
+    main:
+      allow-bean-definition-overriding: true #当遇到同样名字的时候，是否允许覆盖注册
+
+file:
+  paths:
+    pressure-ph-dir: "/opt/xiot-v2/jars/data/goodyedata/ext3_iot/"
+    #pressure-ph-dir: "C:\\Users\\linwa\\Desktop\\kafka\\csv\\p"
+    #pressure-ph-dir: "/main/backend-frontend/xiot-access/goodyedata/ext3_iot/"
+    electricity-dir: "/opt/xiot-v2/jars/data/goodyedata/mix4_rtem15min/"
+    #electricity-dir: "C:\\Users\\linwa\\Desktop\\kafka\\csv\\e"
+    #electricity-dir: "/main/backend-frontend/xiot-access/goodyedata/mix4_rtem15min/"
+    electricity-ms-dir: "/opt/xiot-v2/jars/data/goodyedata/mixer-cnp/"
+    #electricity-ms-dir: "C:\\Users\\linwa\\Desktop\\kafka\\csv\\ems"
+    #electricity-ms-dir: "/main/backend-frontend/xiot-access/goodyedata/mixer-cnp/"
+
+
+
+

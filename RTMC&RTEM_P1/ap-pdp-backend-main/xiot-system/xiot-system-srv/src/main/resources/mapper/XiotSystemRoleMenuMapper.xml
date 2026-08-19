@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.system.srv.mapper.system.XiotSystemRoleMenuMapper">
+
+    <select id="menuListByRoleId" parameterType="java.lang.Long" resultType="com.goodyear.xiot.system.srv.entity.XiotSystemMenu">
+    select m.* from xiot_system_menu m
+    inner join  xiot_system_role_menu rm on m.menu_id=rm.menu_id
+    inner  join  xiot_system_role r  on rm.role_id=r.role_id
+    where r.role_id=#{roleId}
+</select>
+
+</mapper>

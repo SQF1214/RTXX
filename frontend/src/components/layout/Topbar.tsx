@@ -31,7 +31,9 @@ export function Topbar({
         >
           {sidebarHidden ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
-        <div className="text-sm font-semibold tracking-wide text-white/95">Digital Daily Management System</div>
+        <div className="text-sm font-semibold tracking-wide text-white/95">
+          Real-Time Machine Control System
+        </div>
       </div>
       <div className="flex items-center gap-3">
         <span className="text-sm text-white/90">{user?.email ?? "—"}</span>

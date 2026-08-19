@@ -1,0 +1,16 @@
+package com.goodyear.xiot.system.srv.mapper.system;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.goodyear.xiot.system.srv.web.frontend.subscribe.entity.XiotSystemSubscribe;
+
+/**
+ * <p>
+ *  Mapper 接口
+ * </p>
+ *
+ * @author goodyear
+ * @since 2020-08-24
+ */
+public interface XiotSystemSubscribeMapper extends BaseMapper<XiotSystemSubscribe> {
+
+}

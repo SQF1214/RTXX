@@ -1,0 +1,110 @@
+name: frontend Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "dev" ]
+    paths-ignore:
+      - ".github/**"
+
+
+env:
+  ECR_REPOSITORY: gy-ap-pdp/front
+
+
+permissions:
+  id-token: write # This is required for requesting the JWT
+  contents: read  # This is required for actions/checkout
+
+jobs:
+  build-and-deploy:
+    # 使用最新 Ubuntu 环境 
+    # Using the latest Ubuntu environment
+    runs-on: ubuntu-latest  
+
+    steps:
+      # 1. 检出代码
+      # 1. checkout 
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Nginx
+        run: |
+          sed -i "s/__TOKEN_PLACEHOLDER__/${GRAFANA_TOKEN}/g" ./docker/conf.d/gy-ap-pdp-front.conf
+        env:
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+
+      # 2. 安装 Node.js
+      # 2. install node.jd
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 14  # 指定 Node.js 版本 Specify the version of Node.js
+          
+      - name: Cache Node.js modules
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.npm
+            **/node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+            
+      # 3. 安装依赖（缓存优化）
+      # 3. Install dependencies
+      - name: Install dependencies
+
+        run: npm install  
+        #  yarn：
+        # run: yarn install --frozen-lockfile
+
+      # 4. 构建生产包（通常是 dist/ 或 build/）
+      # 4. build
+      - name: Build
+        run: |
+          npm run build:prod
+
+      #5. Configure AWS credentials
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@ececac1a45f3b08a01d2dd070d28d111c5fe6722
+        with:
+          role-to-assume: ${{ vars.ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: GitHubActions-${{ github.run_id }}
+
+      #6. Login to Amazon ECR
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@062b18b96a7aff071d4dc91bc00c4c1a7945b076
+
+      - name: Build, tag, and push
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+          #docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          #docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG      
+          #echo $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+
+
+      - name: Fill in the new image ID in the Amazon ECS task definition
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@6b89923a897d41e9ad789181d8865b532ecf973c
+        with:
+          task-definition: ${{ vars.ECS_TASK_DEFINITION }}
+          container-name: ${{ vars.CONTAINER_NAME }}
+          image: ${{ steps.build-image.outputs.image }}
+
+      - name: Deploy Amazon ECS task definition
+        uses: aws-actions/amazon-ecs-deploy-task-definition@cbf54ec46642b86ff78c2f5793da6746954cf8ff
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ vars.ECS_SERVICE }}
+          cluster: ${{ vars.ECS_CLUSTER }}
+          wait-for-service-stability: true

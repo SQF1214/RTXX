@@ -1,16 +1,19 @@
 from app.models.dashboard import MachineDashboardWidget
-from app.models.kpi import (
-    HptKpiDailyValue,
-    HptKpiRecord,
-    MuHptKpiDailyValue,
-    MuHptKpiRecord,
-    MuKpiDailyValue,
-    MuKpiRecord,
-    PlantKpiDailyValue,
-    PlantKpiRecord,
+from app.models.equipment_sensor import (
+    EquipmentAlarmRule,
+    EquipmentAlarmRuleSample,
+    EquipmentSensor,
+    EquipmentSensorDataPoint,
+)
+from app.models.machine_structure import (
+    MachineEquipment,
+    MachineFunctionLocation,
+    MachineStructureAssignment,
+    MachineStructureTemplate,
+    MachineStructureTemplateEquipment,
+    MachineStructureTemplateFunctionLocation,
 )
 from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
-from app.models.manual_form import FormCategory
 from app.models.org import JobTitle, Role, UserOrgScope
 from app.models.plant_twin import PlantLayout
 from app.models.simulator import (
@@ -22,6 +25,19 @@ from app.models.simulator import (
     KpiDataPoint,
     KpiDefinition,
     KpiDefinitionSource,
+)
+from app.models.system_setting import (
+    AlarmChecklistTemplate,
+    AlarmChecklistTemplateItem,
+    AlertType,
+    SensorType,
+)
+from app.models.team_shift_arrangement import (
+    MachineCurrentTeam,
+    MachineCurrentTeamMember,
+    MachineShiftAssignment,
+    MachineTeam,
+    ShiftWorker,
 )
 from app.models.user import User
 from app.models.whywhy import (
@@ -46,28 +62,38 @@ from app.models.whywhy import (
 
 __all__ = [
     "HighPerformanceTeam",
-    "HptKpiDailyValue",
-    "HptKpiRecord",
+    "EquipmentSensor",
+    "EquipmentSensorDataPoint",
+    "EquipmentAlarmRule",
+    "EquipmentAlarmRuleSample",
     "KpiDataPoint",
     "KpiDefinition",
     "KpiDefinitionSource",
     "MachineDashboardWidget",
+    "MachineEquipment",
+    "MachineFunctionLocation",
+    "MachineStructureAssignment",
+    "MachineStructureTemplate",
+    "MachineStructureTemplateEquipment",
+    "MachineStructureTemplateFunctionLocation",
     "Machine",
     "ManufacturingUnit",
-    "MuHptKpiDailyValue",
-    "MuHptKpiRecord",
-    "MuKpiDailyValue",
-    "MuKpiRecord",
     "Plant",
     "PlantLayout",
-    "PlantKpiDailyValue",
-    "PlantKpiRecord",
-    "FormCategory",
     "DataBusinessArea",
     "KpiAlarmThreshold",
     "AlarmEvent",
     "AlarmInvestigation",
     "AlarmWhyWhy",
+    "SensorType",
+    "AlertType",
+    "AlarmChecklistTemplate",
+    "AlarmChecklistTemplateItem",
+    "MachineTeam",
+    "ShiftWorker",
+    "MachineShiftAssignment",
+    "MachineCurrentTeam",
+    "MachineCurrentTeamMember",
     "JobTitle",
     "Role",
     "UserOrgScope",

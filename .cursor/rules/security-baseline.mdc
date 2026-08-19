@@ -1,0 +1,18 @@
+---
+description: Security requirements for authentication, authorization, APIs, and secrets
+globs: "{backend/**,frontend/src/**,docker-compose*.yml,.env.example}"
+alwaysApply: false
+---
+
+# Security Baseline
+
+- Use JWT with RS256. Keep the private key backend-only and inject it through
+  environment variables or mounted files; only the public key may be distributed.
+- Validate the current user's permission for the target organizational scope on
+  every business-entity write operation.
+- Paginate list APIs by default and enforce a maximum `limit` of 100.
+- Require and validate JWT authentication for WebSocket connections.
+- Never expose stack traces or internal implementation details in frontend errors.
+  Record detailed failures only in structured server logs.
+- Never commit secrets, private keys, credentials, or `.env` files.
+- Keep `.env.example` limited to safe placeholder values.

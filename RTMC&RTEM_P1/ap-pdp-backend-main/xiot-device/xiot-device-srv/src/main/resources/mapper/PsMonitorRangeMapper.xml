@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.device.srv.mapper.PsMonitorRangeMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.goodyear.xiot.device.srv.entity.PsMonitorRange">
+        <id column="monitor_range_id" property="monitorRangeId" />
+        <result column="monitor_range_name" property="monitorRangeName" />
+        <result column="area" property="area" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        monitor_range_id, monitor_range_name, area, create_time, update_time
+    </sql>
+
+    <select id="listByType" resultType="com.goodyear.xiot.device.srv.web.share.vo.RangeVo">
+        select monitor_range_id, monitor_range_name, create_time,  range_parent_id
+        from ps_monitor_range
+        ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectByRangeParentId" resultType="com.goodyear.xiot.device.srv.web.share.vo.RangeVo">
+        select monitor_range_id,
+               monitor_range_name,
+               ps_monitor_range.create_time,
+               range_parent_id,
+               create_by,
+               (select count(pos_id) from ps_monitor_pos pos where pos.monitor_range_id=ps_monitor_range.monitor_range_id and is_delete=0) pos_num,
+               (select count(id) from xiot_dev_device device join ps_monitor_pos pos on device.pos_id = pos.pos_id where pos.monitor_range_id=ps_monitor_range.monitor_range_id and device.is_delete=0 and pos .is_delete=0) dev_num
+        from ps_monitor_range
+        where range_parent_id=#{rangeId}
+    </select>
+
+    <select id="getExportRange" resultType="com.goodyear.xiot.device.api.model.dto.RangeExportDto">
+        select range1.monitor_range_name wsLvel1,
+               range2.monitor_range_name wsLvel2,
+               range3.monitor_range_name wsLvel3,
+               (select count(id)
+                from xiot_dev_device device
+                         join ps_monitor_pos pos on device.pos_id = pos.pos_id
+                where pos.monitor_range_id = range3.monitor_range_id
+                  and device.is_delete = 0
+                  and pos.is_delete = 0) dev_num,
+               (select count(pos_id)
+                from ps_monitor_pos pos
+                where pos.monitor_range_id = range3.monitor_range_id
+                  and is_delete = 0)     pos_num,
+               range3.create_time,
+               range3.create_by
+        from ps_monitor_range range3
+                 left join ps_monitor_range range2 on range3.range_parent_id = range2.monitor_range_id
+                 left join ps_monitor_range range1 on range2.range_parent_id = range1.monitor_range_id
+        where not exists(select range3.monitor_range_id
+                         from ps_monitor_range childRange
+                         where childRange.range_parent_id = range3.monitor_range_id)
+          and range3.range_parent_id != 0 and range3.range_type=#{rangeType}
+    </select>
+</mapper>

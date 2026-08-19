@@ -1,0 +1,37 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ecs:RegisterTaskDefinition",
+        "ecs:DeregisterTaskDefinition",
+        "ecs:DescribeTaskDefinition",
+        "ecs:UpdateService"
+      ],
+      "Resource": [
+        "arn:aws:ecs:us-east-1:417518835493:task-definition/*",
+        "arn:aws:ecs:us-east-1:417518835493:service/gy-ap-pdp-ecs-2/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ecs:ListClusters",
+        "ecs:ListServices",
+        "ecs:DescribeServices"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "iam:PassRole"
+      ],
+      "Resource": [
+        "arn:aws:iam::417518835493:role/service-role/gy-ap-pdp-ecs-task-role-1",
+        "arn:aws:iam::417518835493:role/service-role/gy-ap-pdp-ecs-task-execution-role-1"
+      ]
+    }
+  ]
+}

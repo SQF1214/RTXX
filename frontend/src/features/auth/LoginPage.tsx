@@ -24,7 +24,7 @@ export function LoginPage() {
       setAuth(tok.access_token, null);
       const me = await fetchMe();
       setAuth(tok.access_token, { id: me.id, email: me.email, role: me.role });
-      navigate("/dashboard", { replace: true });
+      navigate("/plant-machine-status-overview", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
@@ -39,8 +39,10 @@ export function LoginPage() {
         className="w-full max-w-sm space-y-5 rounded-lg border bg-card p-8 shadow-sm"
       >
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Factory IMS</h1>
-          <p className="text-sm text-muted-foreground">登录到工厂信息管理系统</p>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Real-Time Machine Control System
+          </h1>
+          <p className="text-sm text-muted-foreground">登录到实时机器控制系统</p>
         </div>
 
         <div className="space-y-2">

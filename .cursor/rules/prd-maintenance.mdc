@@ -1,0 +1,19 @@
+---
+description: Keep implemented requirements and module PRDs synchronized
+globs: "{backend/**,frontend/**,docs/prd/**}"
+alwaysApply: false
+---
+
+# PRD Maintenance
+
+- Before implementing a feature, read its corresponding PRD under `docs/prd/`.
+- In the same change, update the PRD whenever requirements, fields, validation,
+  APIs, user flows, or limitations change.
+- Update every affected PRD for cross-module changes.
+- PRDs describe only the currently implemented behavior.
+- Put forward-looking plans in `docs/pcvc-roadmap.md`, not in a
+  current-state PRD.
+- Mark partially implemented behavior as planned or not implemented under the
+  PRD's out-of-scope section.
+- When adding a module, create its PRD and update `docs/prd/README.md`.
+- Treat `docs/prd/README.md` as the authoritative module-to-PRD index.

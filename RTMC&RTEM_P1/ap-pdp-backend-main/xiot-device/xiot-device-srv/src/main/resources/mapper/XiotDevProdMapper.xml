@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.device.srv.mapper.XiotDevProdMapper">
+
+    <resultMap id="resultMapDto" type="com.goodyear.xiot.device.api.model.dto.XiotDevProdDto">
+        <id column="prod_id" property="prodId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="prod_type_id" property="prodTypeId"/>
+        <result column="prod_company" property="prodCompany"/>
+        <result column="prod_name" property="prodName"/>
+        <result column="prod_no" property="prodNo"/>
+        <result column="prod_key" property="prodKey"/>
+        <result column="icon_path" property="iconPath"/>
+        <result column="node_type" property="nodeType"/>
+        <result column="network_type" property="networkType"/>
+        <result column="verify_type" property="verifyType"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="heart" property="heart"/>
+        <result column="protocol_id" property="protocolId"/>
+        <association property="prodTypeInfo" javaType="com.goodyear.xiot.device.api.model.dto.XiotDevProdTypeDto"
+                     column="prod_type_id">
+            <id column="prod_type_id" property="prodTypeId"/>
+            <result column="parent_id" property="parentId"/>
+            <result column="prod_type_name" property="prodTypeName"/>
+            <result column="prod_type_no" property="prodTypeNo"/>
+            <result column="prodtype.remark" property="remark"/>
+        </association>
+    </resultMap>
+
+    <sql id="resultRpcSql">
+        SELECT device.*,
+               prod.*,
+               p.*,
+               regionDevice.region_id
+        FROM xiot_dev_device device
+                 JOIN xiot_dev_prod prod ON prod.prod_id = device.prod_id
+                 left join xiot_dev_region_device regionDevice on regionDevice.device_id = device.id
+                 left join xiot_dev_perms p on p.tenant_id = device.tenant_id
+    </sql>
+    <sql id="resultMapSql">
+        select prod.*,
+               prodtype.*
+        from xiot_dev_prod prod
+                 join xiot_dev_prod_type prodtype on prod.prod_type_id = prodtype.prod_type_id
+    </sql>
+
+    <select id="getHaveDeviceProd" resultMap="resultMapDto">
+        select prod_id,
+               prod_type_id,
+               prod_no,
+               prod_name
+        from xiot_dev_prod
+        where prod_id in (
+            select distinct device.prod_id
+            from xiot_dev_device device
+                     left join xiot_dev_tag_rel tagRel on device.id = tagRel.dev_id
+            ${ew.customSqlSegment}
+            )
+          and is_delete = 0
+          and is_standard = 0
+          and prod_type_id = #{prodTypeId}
+    </select>
+    <select id="findById" resultMap="resultMapDto">
+        <include refid="resultMapSql"/>
+        where prod.prod_id=#{id}
+    </select>
+
+    <select id="findByNo" resultMap="resultMapDto">
+        <include refid="resultMapSql" />
+        where prod.prod_no=#{prodNo} and prod.is_delete = 0
+    </select>
+    <select id="getPage" resultMap="resultMapDto">
+        <include refid="resultMapSql"/>
+        ${ew.customSqlSegment}
+        order by prod.update_time desc
+    </select>
+    <select id="getStandardProdById" resultMap="resultMapDto">
+        <include refid="resultMapSql"/>
+        ${ew.customSqlSegment}
+        order by prod.update_time desc
+    </select>
+
+    <select id="getHaveDeviceProdByPerm" resultMap="resultMapDto">
+        select prod_id, prod_type_id, prod_name
+        from xiot_dev_prod
+        where prod_id in (
+            select distinct device.prod_id
+            from xiot_dev_perms perms
+                     join xiot_dev_device device on perms.perm_id = device.id
+            where perm_type = 'device'
+              and user_type = #{userType}
+              and user_id = #{userId}
+              and device.is_delete = 0
+        )
+          and is_delete = 0
+          and is_standard = 0
+          and prod_type_id = #{prodTypeId}
+    </select>
+    <select id="getProdByDevId" resultMap="resultMapDto">
+        select prod_id, prod_type_id, prod_name
+        from xiot_dev_prod
+        where prod_id in (
+        select distinct device.prod_id
+        from xiot_dev_device device
+        where id in
+        <foreach collection="devIds" open="(" close=")" separator="," item="item">
+            #{item}
+        </foreach>
+        )
+        and is_delete = 0
+        and is_standard = 0
+        and prod_type_id = #{prodTypeId}
+    </select>
+</mapper>

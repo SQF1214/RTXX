@@ -1,0 +1,513 @@
+@import './variables.scss';
+@import './mixin.scss';
+@import './transition.scss';
+@import './element-ui.scss';
+@import './sidebar.scss';
+
+body {
+  height: 100%;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-family: "Barlow-Regular", Arial, Helvetica, sans-serif;
+}
+
+label {
+  font-weight: 700;
+}
+
+html {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+#app {
+  height: 100%;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+a:focus,
+a:active {
+  outline: none;
+}
+
+a,
+a:focus,
+a:hover {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+
+div:focus {
+  outline: none;
+}
+
+.clearfix {
+  &:after {
+    visibility: hidden;
+    display: block;
+    font-size: 0;
+    content: " ";
+    clear: both;
+    height: 0;
+  }
+}
+
+// xiot-container 全局样式
+.xiot-container {
+  min-height: calc(100vh - 70px);
+}
+
+// tree 组件css
+.el-tree--highlight-current .el-tree-node.is-current>.el-tree-node__content {
+  background-color: #f0f7ff;
+  color: #3ba3f8;
+}
+
+.custom-tree-node {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  padding-right: 8px;
+}
+
+.filter-tree {
+  .icon-custom {
+    color: #409EFF;
+    font-size: 16px;
+
+  }
+}
+
+// table 表格css
+.el-table th {
+  color: #3E4456;
+  background-color: #fafafa;
+}
+
+.el-table::before,
+.el-table__fixed-right::before,
+.el-table__fixed::before {
+  height: 0px;
+}
+
+.el-pagination {
+  padding: 20px 5px;
+  float: right;
+}
+
+// 页面顶部搜索框
+.filter-container {
+  overflow: hidden;
+  margin-bottom: 20px;
+
+  .el-input {
+    width: 260px;
+  }
+
+  .left-title {
+    display: inline-block;
+    vertical-align: middle;
+    height: 20px;
+    line-height: 20px;
+    border-right: 1px solid #e1e5ec;
+    padding-right: 8px;
+    margin-right: 5px;
+  }
+
+  .right-button {
+    float: right;
+  }
+
+  .left-button {
+    float: left;
+  }
+}
+
+// page(左边树形组件\右边表格或者表单布局)
+.page-wrapper {
+  position: relative;
+  padding: 0;
+  height: calc(100vh - 130px);
+  border-right: 1px solid #e9e9e9;
+
+  .filterText {
+    padding-right: 10px
+  }
+
+  .el-row {
+    padding-right: 10px
+  }
+
+  .el-tree {
+    padding-right: 10px
+  }
+}
+
+// 左树右列表 布局
+.elRow {
+  margin-right: -20px !important;
+
+  .el-col {
+    padding-right: 0 !important;
+  }
+}
+
+.app-right {
+  height: calc(100vh - 130px);
+  overflow-y: auto;
+  padding: 0 10px;
+
+  .app-right-title {
+    height: 32px;
+    line-height: 32px;
+    font-size: 13px;
+    color: #5e6977;
+  }
+
+  .app-right-content {
+    .app-ruleForm {
+      margin-top: 50px;
+
+      .el-form-item {
+        margin-bottom: 0;
+      }
+    }
+
+    .el-form-item__content {
+      padding-left: 10px;
+      max-width: 500px;
+
+      p {
+        line-height: 20px;
+        margin-top: 6px;
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+.head-info {
+  position: relative;
+  text-align: center;
+  padding: 20px 32px;
+
+  span {
+    color: #333333;
+    display: inline-block;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  em {
+    background-color: #e8e8e8;
+    position: absolute;
+    height: 66px;
+    width: 1px;
+    top: 0;
+    right: 0;
+  }
+}
+
+.span-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.selectedLabel {
+  color: #3ba3f8;
+}
+
+.alignLeft {
+  .el-form-item__label {
+    text-align: left;
+    color: #000000;
+    width: auto !important;
+  }
+
+  .el-form-item__content {
+    margin-left: 0 !important;
+  }
+}
+
+.miniInput {
+  .el-form-item__content {
+    .el-input {
+      width: 50px;
+
+      input {
+        padding: 0 5px;
+      }
+    }
+  }
+}
+
+.select-tip {
+  width: 120px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  top: 50%;
+  transform: translateY(-50%);
+
+  .select-word {
+    color: #9ea6b2;
+    font-size: 14px;
+  }
+}
+
+.detail-list {
+  margin-bottom: 24px;
+
+  .el-row {
+    margin: 0 !important;
+
+    .el-col {
+      padding: 0 !important;
+    }
+  }
+
+  .el-image {
+    display: block;
+  }
+
+  .title {
+    font-weight: 700;
+    font-size: 16px;
+    height: 32px;
+    line-height: 32px;
+    margin-bottom: 10px;
+    color: rgba(0, 0, 0, 0.85);
+
+    .el-button {
+      padding: 0;
+    }
+  }
+
+  .term {
+    color: rgba(0, 0, 0, 0.85);
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 22px;
+    padding-bottom: 16px;
+    margin-right: 8px;
+    white-space: nowrap;
+    display: table-cell;
+
+    &:after {
+      content: ":";
+      margin: 0 8px 0 2px;
+      position: relative;
+      top: -0.5px;
+    }
+  }
+
+  .detail {
+    font-size: 14px;
+    line-height: 1.5;
+    width: 100%;
+    padding-bottom: 16px;
+    color: rgba(0, 0, 0, 0.65);
+    display: table-cell;
+    white-space: normal;
+    word-break: break-all;
+    overflow: hidden;
+  }
+}
+
+// 详情页返回
+.goBack {
+  margin-bottom: 15px;
+}
+
+.customClass {
+  .el-dialog__body {
+    padding: 15px 20px 0;
+
+    .el-form-item--small.el-form-item {
+      margin-bottom: 15px;
+    }
+  }
+}
+
+.el-form--label-top .el-form-item__label {
+  padding: 0
+}
+
+.delete-btn {
+  margin-left: 8px;
+  color: #409EFF;
+  font-size: 12px;
+  cursor: pointer
+}
+
+// 描述列表
+.xiot-descriptions {
+  margin: 0;
+  line-height: 34px;
+  border: 1px solid #ecedee;
+
+  .el-col {
+    text-indent: 12px;
+
+    &:not(:last-of-type) {
+      border-right: 1px solid #ecedee;
+    }
+  }
+
+  .label {
+    background-color: #fbfbfc;
+  }
+
+  &:not(:last-of-type) {
+    border-bottom: none;
+  }
+
+  &:last-of-type {
+    .label {
+      line-height: 34px;
+    }
+  }
+}
+
+.logo {
+  .label {
+    height: 50px;
+    line-height: 50px !important
+  }
+
+  .text {
+    text-indent: 0;
+    height: 50px;
+    line-height: 50px !important
+  }
+}
+
+/*滚动条整体部分,必须要设置*/
+::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+}
+
+/* 滚动条的外层滑轨背景颜色 */
+::-webkit-scrollbar-track {
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  background-color: rgba(35, 46, 64, .05);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr=#0d232e40, endColorstr=#0d232e40);
+}
+
+/*滚动条的滑块按钮*/
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  -webkit-border-radius: 10px;
+  -moz-border-radius: 10px;
+  border-radius: 10px;
+  background-color: rgba(35, 46, 64, .1);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr=#1a232e40, endColorstr=#1a232e40);
+}
+
+div::-webkit-scrollbar-corner,
+textarea::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+.no-padding {
+  padding: 0 !important;
+}
+
+.no-margin {
+  margin: 0 !important;
+}
+
+//右侧详情页 暂无数据
+.xiot-noData {
+  height: calc(100vh - 260px);
+
+  .noData-container {
+    position: relative;
+    top: 50%;
+    /*偏移*/
+    text-align: center;
+    transform: translateY(-50%);
+    margin: 0 auto;
+
+    img {
+      width: 282px;
+    }
+
+    p {
+      font-size: 14px;
+      margin-top: 0;
+    }
+
+    .noData {
+      color: #333333;
+      margin-bottom: 10px;
+    }
+  }
+}
+
+.form-flex {
+  width: 100%;
+  display: flex;
+}
+
+.form-wrap {
+  flex-wrap: wrap
+}
+
+.main-box {
+  width: 100%;
+  height: calc(100% - 150px);
+  display: flex;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alarm_head {
+  font-weight: 500;
+  font-size: 14px;
+  color: #333333;
+  font-family: "Barlow-Medium", Arial, Helvetica, sans-serif;
+  img {
+    margin-right: 4px;
+  }
+}
+
+
+thead th{
+  background: #EDF4FF !important;
+  &:first-child {
+    border-top-left-radius: 10px;
+  }
+  &:last-child {
+    border-top-right-radius: 10px;
+  }
+}

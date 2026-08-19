@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.device.srv.mapper.XiotDevTagMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.goodyear.xiot.device.srv.entity.XiotDevTag">
+        <id column="id" property="id" />
+        <result column="tenant_id" property="tenantId" />
+        <result column="tag_key" property="tagKey" />
+        <result column="tag_value" property="tagValue" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+         ${item}.id, ${item}.tenant_id, ${item}.tag_key, ${item}.tag_value
+    </sql>
+    <select id="getDeviceTagList" resultType="com.goodyear.xiot.device.srv.entity.XiotDevTag">
+        select
+        <include refid="Base_Column_List" >
+            <property name="item" value="xiot_dev_tag"/>
+        </include>
+        from xiot_dev_tag
+        where id in (
+            select distinct tag.id
+            from xiot_dev_tag tag
+            join xiot_dev_tag_rel tagrel on tag.id = tagrel.tag_id
+            join xiot_dev_device device on device.id = tagrel.dev_id
+            where device.id in
+                <foreach collection="list" separator="," item="item" open="(" close=")">
+                    #{item}
+                </foreach>
+            )
+    </select>
+    <select id="getProdTagList" resultType="com.goodyear.xiot.device.srv.entity.XiotDevTag">
+        select
+        <include refid="Base_Column_List" >
+            <property name="item" value="xiot_dev_tag"/>
+        </include>
+        FROM xiot_dev_tag
+        WHERE id in (
+            SELECT distinct tag.id
+            FROM xiot_dev_tag tag
+                     join xiot_dev_tag_rel tagrel
+                          ON tag.id = tagrel.tag_id
+                     join xiot_dev_prod prod
+                          ON prod.prod_id = tagrel.prod_id
+            WHERE prod.prod_id in
+            <foreach collection="list" separator="," item="item" open="(" close=")">
+                #{item}
+            </foreach>
+            )
+    </select>
+
+</mapper>

@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api";
 export type KpiPattern = "random_walk" | "pure_random";
 export type KpiOwnerKind = "plant" | "mu" | "hpt" | "machine";
 export type KpiValueType = "decimal" | "integer";
+export type KpiZeroHandling = "include_zero" | "exclude_zero";
 export type KpiSourceType = "automatic" | "manual" | "computed";
 export type KpiManualFrequency = "shift" | "daily" | "weekly" | "monthly";
 export type AlarmAction = "ack_close" | "investigation" | "why_why";
@@ -31,6 +32,7 @@ export interface KpiDefinition {
   min_value: number;
   max_value: number;
   value_type: KpiValueType;
+  zero_handling: KpiZeroHandling;
   higher_better: boolean;
   history_start: string;
   history_end: string;
@@ -84,6 +86,7 @@ export interface KpiDefinitionCreate {
   min_value: number;
   max_value: number;
   value_type: KpiValueType;
+  zero_handling?: KpiZeroHandling;
   higher_better?: boolean;
   history_start: string;
   history_end: string;
@@ -103,6 +106,7 @@ export interface KpiDefinitionUpdate {
   min_value?: number;
   max_value?: number;
   value_type?: KpiValueType;
+  zero_handling?: KpiZeroHandling;
   higher_better?: boolean;
   history_start?: string;
   history_end?: string;
@@ -162,6 +166,7 @@ export interface DerivedKpiCreate {
   name?: string;
   unit?: string;
   value_type?: KpiValueType;
+  zero_handling?: KpiZeroHandling;
   higher_better?: boolean;
   computation_kind: DerivedKind;
   agg_method: string; // rollup: sum|avg|min|max ; temporal: sum|avg|last
@@ -182,6 +187,7 @@ export interface DerivedKpiUpdate {
   name?: string;
   unit?: string;
   value_type?: KpiValueType;
+  zero_handling?: KpiZeroHandling;
   higher_better?: boolean;
   agg_method: string;
   temporal_period?: TemporalPeriod | null;

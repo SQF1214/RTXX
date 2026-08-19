@@ -9,7 +9,7 @@ from the sidebar entry **Close Loop → Why-Why Analysis** (`/close-loop/why-why
 It was migrated from a legacy standalone Why-Why workspace. Only the
 **first-phase scope** below is implemented. Forward-looking items are listed in
 §9 Out of Scope and tracked in
-[../dms-digital-twin-roadmap.md](../dms-digital-twin-roadmap.md).
+[../pcvc-roadmap.md](../pcvc-roadmap.md).
 
 Per project Rule 8, this document must be updated in the same change set whenever
 the module's fields, validation, API contracts, or user flows change.
@@ -143,7 +143,7 @@ the module's fields, validation, API contracts, or user flows change.
     report with all-positive effects (or no associated KPIs) is `closed`
     automatically.
   - The window (days) and deadband (relative %) are the global
-    **CM effectiveness** config, edited in Data Connection (see simulator-prd.md).
+    retained **CM effectiveness** configuration (see simulator-prd.md).
 
 ### Out of Scope (Planned, Not Implemented)
 

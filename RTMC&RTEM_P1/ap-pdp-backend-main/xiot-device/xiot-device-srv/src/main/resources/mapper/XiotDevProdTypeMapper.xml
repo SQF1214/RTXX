@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.device.srv.mapper.XiotDevProdTypeMapper">
+
+    <select id="getHaveDeviceProdType" resultType="com.goodyear.xiot.device.api.model.dto.XiotDevProdTypeDto">
+        select prodtype.prod_type_id, prodtype.parent_id
+        from xiot_dev_prod_type prodtype
+                 join xiot_dev_prod prod on prodtype.prod_type_id = prod.prod_type_id
+                 join xiot_dev_device device on prod.prod_id = device.prod_id
+                 left join xiot_dev_tag_rel tagRel on device.id = tagRel.dev_id
+        ${ew.customSqlSegment}
+    </select>
+    <select id="getHaveProdProdType" resultType="com.goodyear.xiot.device.api.model.dto.XiotDevProdTypeDto">
+        select prodtype.prod_type_id, prodtype.parent_id
+        from xiot_dev_prod_type prodtype
+                 join xiot_dev_prod prod on prodtype.prod_type_id = prod.prod_type_id
+                 left join xiot_dev_tag_rel tagrel on prod.prod_id = tagrel.prod_id
+        ${ew.customSqlSegment}
+    </select>
+    <select id="getHaveDeviceProdTypeByPerm" resultType="com.goodyear.xiot.device.api.model.dto.XiotDevProdTypeDto">
+        select prodtype.prod_type_id, prodtype.parent_id
+        from xiot_dev_prod_type prodtype
+                 join xiot_dev_prod prod on prodtype.prod_type_id = prod.prod_type_id
+                 join xiot_dev_device device on prod.prod_id = device.prod_id
+                 join xiot_dev_perms perms on device.id = perms.perm_id
+        where perms.user_type = #{userType}
+          and perms.user_id = #{userId}
+          and perms.perm_type = 'device'
+          and prod.is_delete = 0
+          and prod.is_standard = 0
+          and device.is_delete = 0
+    </select>
+    <select id="getProdTypeByDevIds" resultType="com.goodyear.xiot.device.api.model.dto.XiotDevProdTypeDto">
+        SELECT prodtype.prod_type_id, prodtype.parent_id, device.id
+        FROM xiot_dev_prod_type prodtype
+            JOIN xiot_dev_prod prod ON prodtype.prod_type_id = prod.prod_type_id
+            JOIN xiot_dev_device device ON prod.prod_id = device.prod_id
+        WHERE prod.is_delete = 0
+            AND prod.is_standard = 0
+            AND device.is_delete = 0
+            AND device.id IN
+            <foreach collection="devIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+    </select>
+
+
+</mapper>

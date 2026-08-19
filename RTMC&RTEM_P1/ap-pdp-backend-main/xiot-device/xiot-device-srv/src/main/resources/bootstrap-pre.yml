@@ -1,0 +1,12 @@
+spring:
+  cloud:
+    nacos:
+      config:
+        group: pre
+        file-extension: yaml
+        namespace: 8d6574b9-3cb5-47d4-b01f-47635731684c
+        server-addr: 172.16.62.237:8848
+      discovery:
+        group: pre
+        server-addr: 172.16.62.237:8848
+        namespace: 8d6574b9-3cb5-47d4-b01f-47635731684c

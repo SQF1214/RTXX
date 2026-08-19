@@ -1,40 +1,31 @@
 # Product Requirements (PRD) Index
 
-This folder holds one PRD per feature module. Each PRD describes the **current
-implemented state** of that feature only. Forward-looking plans live in
-[../dms-digital-twin-roadmap.md](../dms-digital-twin-roadmap.md), not here.
+PRDs describe the current implemented behavior.
 
-## Maintenance Rule
+## Current Product Direction
 
-Per project Rule 8: whenever a feature's behavior, fields, validation, API
-contracts, user flows, or known limitations change, update that feature's PRD in
-the **same change set**. PRDs must stay descriptive of the actual product
-behavior, not intended future behavior.
+The application is being rebuilt as a Real-Time Machine Control System. The
+retired PCVC/SPC analysis, imported process-control data, and Run-quality alarm
+model have been removed while reusable equipment, access-control, plant-view,
+KPI alarm, and close-loop capabilities remain.
 
 ## Feature PRDs
 
-| Feature | PRD | Frontend | Backend |
-| --- | --- | --- | --- |
-| Master Data | [master-data-prd.md](master-data-prd.md) | `features/master-data/` | `api/v1/master_data.py` |
-| Dashboard | [dashboard-prd.md](dashboard-prd.md) | `features/dashboard/` | `api/v1/dashboard.py` |
-| Simulator | [simulator-prd.md](simulator-prd.md) | `features/simulator/` | `api/v1/simulator.py` |
-| Manual Forms | [manual-forms-prd.md](manual-forms-prd.md) | `features/manual-forms/` | `api/v1/manual_form.py` |
-| KPI Record | [kpi-record-prd.md](kpi-record-prd.md) | `features/kpi-record/` | `api/v1/kpi.py` |
-| Plant Machine Status Overview | [plant-twin-prd.md](plant-twin-prd.md) | `features/plant-twin/` | `api/v1/plant_twin.py` |
-| Close Loop | [close-loop-prd.md](close-loop-prd.md) | `features/close-loop/` | `api/v1/close_loop.py` |
-| Why-Why Report | [why-why-report-prd.md](why-why-report-prd.md) | `features/close-loop/` | `api/v1/whywhy.py` |
-| Auth | [auth-prd.md](auth-prd.md) | `features/auth/` | `api/v1/auth.py`, `api/v1/users.py` |
-| User & Roles | [user-roles-prd.md](user-roles-prd.md) | `features/user-roles/` | `api/v1/users.py`, `api/v1/roles.py`, `api/v1/job_titles.py` |
+| Feature | PRD | Main implementation |
+| --- | --- | --- |
+| Simulation Backend | [simulator-prd.md](simulator-prd.md) | `backend/app/api/v1/simulator.py` |
+| Machine Master Data | [master-data-prd.md](master-data-prd.md) | `features/master-data/`, `api/v1/master_data.py` |
+| Plant Machine Status Overview | [plant-twin-prd.md](plant-twin-prd.md) | `features/plant-twin/`, `api/v1/plant_twin.py` |
+| Close Loop | [close-loop-prd.md](close-loop-prd.md) | `features/close-loop/`, `api/v1/close_loop.py` |
+| Why-Why Report | [why-why-report-prd.md](why-why-report-prd.md) | `features/close-loop/`, `api/v1/whywhy.py` |
+| Auth | [auth-prd.md](auth-prd.md) | `features/auth/`, `api/v1/auth.py` |
+| User & Roles | [user-roles-prd.md](user-roles-prd.md) | `features/user-roles/`, roles and job-title APIs |
+| Alarm & Sensor Settings | [system-settings-prd.md](system-settings-prd.md) | `features/system-settings/`, `api/v1/system_settings.py` |
+| Team Shift Arrangement | [team-shift-arrangement-prd.md](team-shift-arrangement-prd.md) | `features/team-shift-arrangement/`, `api/v1/team_shift_arrangement.py` |
 
-## Notes
+## Maintenance
 
-- The former **KPI Master Data** module (`kpi_metrics` + materialized instances)
-  has been **removed**. All KPI / data-point master data is now created and
-  maintained directly in **Data Connection** (Simulator module). See
-  [kpi-master-data-prd.md](kpi-master-data-prd.md) for the removal record.
-- Some features share backend models. For example, alarm thresholds are defined
-  in the Simulator module but the alarm **events** they raise are consumed by
-  Close Loop. Each PRD links to the other where responsibilities overlap.
-- The closed-loop domain (Alarm rules engine, Work Order, RCA, Countermeasure,
-  KPI analysis, long-term feedback loop) is mostly **planned** and tracked in the
-  roadmap; the Close Loop PRD only documents what is implemented today.
+- Update every affected PRD in the same change as a behavior or API change.
+- Do not document planned functionality as implemented.
+- The existing simulator backend retains legacy internal KPI naming until the
+  RTMC telemetry model is defined.

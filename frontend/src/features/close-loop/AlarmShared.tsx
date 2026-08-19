@@ -23,7 +23,9 @@ export function AlarmContextCard({ alarm }: { alarm: AlarmEvent }) {
     <div className="rounded-md border bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Alarm KPI</div>
+          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+            {alarm.source_type === "equipment_sensor" ? "Sensor Alarm Rule" : "Alarm KPI"}
+          </div>
           <div className="text-base font-semibold text-slate-800">
             {alarm.kpi_name} <span className="text-sm font-normal text-muted-foreground">({alarm.unit})</span>
           </div>

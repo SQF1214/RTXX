@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.device.srv.mapper.XiotDevProdModelMapper">
+
+<!--    删除无用的历史物模型sql -->
+<!--    delete from xiot_dev_prod_model where id in (select id from (select id, prod_id, update_time, ROW_NUMBER() over (partition by prod_id ORDER BY update_time desc ) as rn FROM xiot_dev_prod_model) a where a.rn > 1)-->
+    <select id="getPage" resultType="com.goodyear.xiot.device.api.model.dto.XiotDevProdModelDto">
+        select prodModel.*,
+               prod.prod_no,
+               prod.tenant_id
+        from (select *
+              from (select *, ROW_NUMBER() over (partition by prod_id ORDER BY update_time desc ) as rn
+                    FROM xiot_dev_prod_model) A
+              WHERE A.rn = 1
+             ) prodModel
+                 join xiot_dev_prod prod on prodModel.prod_id = prod.prod_id
+            ${ew.customSqlSegment}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RTMC &amp; RTEM Reconstruction — Business Requirements</title>
+<style>
+  :root{
+    --navy:#0f2740;--blue:#1f6feb;--teal:#0e8a7d;--amber:#a97000;
+    --line:#dbe4ee;--bg:#f5f7fa;--card:#fff;--ink:#1b2733;--muted:#5b6b7b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,
+    "Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px;}
+  .hero{padding:32px 34px;border-radius:14px;background:var(--navy);color:#fff;}
+  .hero h1{margin:0;font-size:27px;}
+  .hero p{max-width:900px;margin:9px 0 0;font-size:15px;opacity:.88;}
+  .dimensions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;}
+  .dimension-summary{padding:14px 16px;border:1px solid rgba(255,255,255,.24);
+    border-radius:9px;background:rgba(255,255,255,.09);font-size:12px;}
+  .dimension-summary b{display:block;margin-bottom:3px;font-size:13px;}
+  @media(max-width:780px){.dimensions{grid-template-columns:1fr;}.wrap{padding:18px 12px 42px;}}
+  .section{margin-top:30px;border:1px solid var(--line);border-left:6px solid var(--blue);
+    border-radius:12px;background:var(--card);padding:23px 25px;}
+  .section:nth-of-type(2){border-left-color:var(--teal);}
+  .section:nth-of-type(3){border-left-color:var(--amber);}
+  .section-title{display:flex;align-items:center;gap:11px;margin:0 0 20px;color:var(--navy);font-size:21px;}
+  .number{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;
+    border-radius:8px;background:var(--blue);color:#fff;font-size:15px;}
+  .section:nth-of-type(2) .number{background:var(--teal);}
+  .section:nth-of-type(3) .number{background:var(--amber);}
+  .tree,.tree ul{list-style:none;margin:0;padding:0;}
+  .tree>li{position:relative;margin:14px 0;padding-left:0;}
+  .tree ul{position:relative;margin:10px 0 0 26px;padding-left:24px;border-left:2px solid var(--line);}
+  .tree ul>li{position:relative;margin:10px 0;}
+  .tree ul>li:before{content:"";position:absolute;left:-24px;top:17px;width:18px;border-top:2px solid var(--line);}
+  .node{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:#fbfdff;}
+  .node strong{color:var(--navy);}
+  .level-1>.node{background:#eaf2ff;border-color:#bfd3ee;font-size:15px;}
+  .level-2>.node{background:#f8fafc;font-size:14px;}
+  .level-3>.node{padding:9px 12px;background:#fff;font-size:13.5px;}
+  .requirement-id{display:inline-block;min-width:26px;margin-right:7px;padding:1px 6px;border-radius:999px;
+    background:#dceaff;color:#1758a6;font-size:10px;font-weight:700;text-align:center;vertical-align:1px;}
+  .source-ref{float:right;margin-left:12px;padding:2px 7px;border-radius:999px;
+    background:#fff3d4;color:#7b5900;border:1px solid #ead79a;font-size:10px;font-weight:700;white-space:nowrap;}
+  .legend{margin-top:14px;color:rgba(255,255,255,.88);font-size:12px;}
+  .legend .source-ref{float:none;margin:0 5px 0 0;vertical-align:1px;}
+  .note{margin-top:18px;padding:12px 14px;border-left:4px solid var(--amber);
+    border-radius:7px;background:#fff8e8;font-size:13px;}
+  .appendix{margin-top:34px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:23px 25px;}
+  .appendix h2{margin:0 0 6px;color:var(--navy);font-size:21px;}
+  .appendix-intro{margin:0 0 16px;color:var(--muted);font-size:13px;}
+  .appendix-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .appendix-table th,.appendix-table td{padding:10px 11px;border:1px solid var(--line);vertical-align:top;text-align:left;}
+  .appendix-table th{background:#eef3f9;color:var(--navy);font-size:12px;}
+  .scope{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap;}
+  .scope-recon{background:#e7f6ed;color:#1e7d46;border:1px solid #b8dfc8;}
+  .scope-phase{background:#edf1f5;color:#5b6b7b;border:1px solid #d6dee6;}
+  @media(max-width:780px){.appendix{overflow-x:auto;}.appendix-table{min-width:900px;}}
+  footer{margin-top:36px;padding-top:17px;border-top:1px solid var(--line);
+    color:var(--muted);text-align:center;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>RTMC &amp; RTEM Reconstruction — Business Requirements</h1>
+    <p>
+      The reconstruction scope is organized into three connected business dimensions:
+      a governed machine and sensor foundation, measurable alarm closed-loop management,
+      and hierarchy-driven electronic operational visualization.
+    </p>
+    <div class="dimensions">
+      <div class="dimension-summary">
+        <b>1 · Machine, Sensor &amp; Realtime Data</b>
+        Maintain reusable machine structures, future SAP PM references, sensor context, alarm rules and realtime data subscriptions.
+      </div>
+      <div class="dimension-summary">
+        <b>2 · Alarm Closed-Loop Management</b>
+        Standardize handling, ownership, electronic evidence, response measurement and problem resolution.
+      </div>
+      <div class="dimension-summary">
+        <b>3 · Electronic Dashboard &amp; Visualization</b>
+        Present operational status by machine hierarchy and provide drill-down to the alarm evidence.
+      </div>
+    </div>
+    <div class="legend"><span class="source-ref">Source #</span>Requirement number matched to the Appendix</div>
+  </header>
+
+  <section class="section">
+    <h2 class="section-title"><span class="number">1</span> Machine, Sensor &amp; Realtime Data Foundation</h2>
+    <ul class="tree">
+      <li class="level-1">
+        <span class="node"><strong>Machine Master Data</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Organization and Machine Hierarchy</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.1</span>Maintain the hierarchy <strong>Plant → Manufacturing Unit → HPT → Machine → Function Location → Equipment</strong>.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.2</span>Support create, edit, activate, deactivate and controlled deletion at the valid hierarchy level.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.3</span>Provide hierarchy search and expand/collapse behavior across all levels.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Reusable Machine Structure</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.4</span>Maintain standard Function Location and Equipment templates by HPT or machine group.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.5</span>Assign a standard structure template to an individual machine.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.6</span>Allow machine-specific Function Location and Equipment customization without changing the source template or other machines.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>SAP PM Master Data Mapping</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.6A</span>Reserve an optional <strong>SAP PM Reference</strong> field in the machine master-data structure for potential future SAP data linkage and analysis.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Equipment Sensor Management</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Sensor Master Data</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.7</span>Maintain Sensor Types centrally and support active/inactive control.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.8</span>Mount Sensors directly under Equipment and maintain Sensor ID, name, type, unit and operating status.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Sensor Data Visibility</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.10</span>Provide Sensor trend views with selectable time windows.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.12</span>Overlay applicable Yellow and Red alarm thresholds and automatically scale the chart to include values and limits.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Equipment Alarm Configuration</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Alarm Rule Master Data</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.13</span>Maintain Alert Types centrally and select an active Alert Type for every Alarm Rule.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.14</span>Define the applicable Machine, Function Location, Equipment, Sensor inputs and output alarm identity for every rule.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.15</span>Support reusable Alarm Rule templates with parameters that can be assigned and adjusted for different machines or equipment.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Configurable Formula &amp; Calculation Logic</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.16</span>Provide a configurable expression builder that allows authorized users to define custom alarm formulas without changing application code.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.17</span>Allow a formula to reference one or more Sensor values, constants, maintained parameters and calculated intermediate variables within its permitted scope.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.18</span>Support arithmetic, comparison and Boolean operators together with configurable functions such as difference, ratio, rate of change, moving average, minimum, maximum, count and time-window aggregation.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.19</span>Allow formulas to combine multiple conditions using AND / OR / NOT and nested calculation groups.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.20</span>Map formula results to configurable Yellow, Red or other maintained alarm levels and alarm outputs.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.21</span>Do not restrict business alarm logic to a fixed list of prebuilt threshold or two-Sensor comparison rule types.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Trigger, Persistence &amp; Recovery Logic</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.22</span>Define alarm trigger and recovery as independent configurable expressions.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.23</span>Support stateful conditions including consecutive results, accumulated duration, N occurrences within a time window, hysteresis and deadband.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.24</span>Define rule behavior for missing, stale, invalid or out-of-order Sensor data.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Formula Validation &amp; Rule Governance</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.25</span>Validate formula syntax, referenced data points, units, parameter types and permitted functions before activation.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.26</span>Preview and test a rule against historical or simulated data before it becomes effective.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.27</span>Support Draft, Active and Inactive rule states, effective dates, version history, change traceability and rollback to a previous approved version.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Realtime Data Source &amp; Subscription</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>PDH Broker Integration</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.28</span>Replace CSV-based operational data transfer with direct subscription to MQTT messages from the PDH broker.<span class="source-ref">Source #2</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.29</span>Use the Unified Namespace naming approach for MQTT topics.<span class="source-ref">Source #2</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.30</span>Allow authorized users to maintain the MQTT topic associated with a Machine or Sensor and control its subscription.<span class="source-ref">Source #2</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">1.31</span>Provide data timeliness sufficient for the RT team to observe the first abnormal condition without operational delay.<span class="source-ref">Source #2</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <div class="note">
+      <strong>Related IT architecture change:</strong> application hosting will move from AWS to the local
+      environment. This item is noted as a dependency and does not change the business workflow described above.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title"><span class="number">2</span> Alarm Closed-Loop Process Management</h2>
+    <ul class="tree">
+      <li class="level-1">
+        <span class="node"><strong>Alarm Personnel Master Data &amp; Relationship</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Personnel and Team Master Data</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.1</span>Maintain machine-specific teams and team-member rosters independently from application login accounts.<span class="source-ref">Source #13</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.2</span>Maintain each member's Worker ID, name, team, machine scope and active status.<span class="source-ref">Source #13</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.3</span>Maintain shift assignments and identify the team and members working on a machine at the time of an alarm.<span class="source-ref">Source #13</span></span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Personnel-to-Alarm Relationship</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.4</span>Associate every alarm with the responsible machine team, notified person and actual handling person.<span class="source-ref">Source #13</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.5</span>Restrict handling-person selection to active members applicable to the alarm's machine and current team.<span class="source-ref">Source #13</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.6</span>Retain the responsible team and handling-person relationship as part of the alarm handling record.<span class="source-ref">Source #13</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Alarm Notification &amp; Responsibility Routing</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Personnel Notification</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.7</span>Generate an in-system notification when an alarm requires personnel action.<span class="source-ref">Source #13</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.8</span>Route the notification according to Machine, Function, Alert Type and maintained responsibility.<span class="source-ref">Source #13</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.9</span>Record notification creation, delivery, acknowledgement, reassignment and completion timestamps.<span class="source-ref">Source #13</span></span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Facilities Notification / Work Item</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.10</span>Create a notification or work item directly from an RTEM or facilities-related alarm.<span class="source-ref">Source #13</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.12</span>Track owner, response, action, status and completion on the notification or work item.<span class="source-ref">Source #13</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Alarm Checklist Template Management</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Template Applicability</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.13</span>Maintain checklist templates configurable by Sensor Type, Alarm Type, or an exact Sensor Type and Alarm Type combination, with either dimension optionally applicable to all types.<span class="source-ref">Source #1</span></span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Checklist Definition and Use</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.16</span>Maintain ordered checklist items, required-item flags, instructions and active status.<span class="source-ref">Source #1</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.17</span>Automatically resolve the applicable checklist from the alarm's Sensor Type and Alarm Type.<span class="source-ref">Source #1</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.18</span>Store checklist responses with the alarm and require mandatory items before handling completion.<span class="source-ref">Source #1</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Alarm Response, Team &amp; Functional Analysis</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Response Speed &amp; MTTR</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.19</span>Record the key alarm and handling timestamps and calculate response time, handling duration and MTTR using agreed business milestones.<span class="source-ref">Source #3 / #12</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.20</span>Analyze response time and MTTR by Machine, Team, Shift, Person, Sensor Type and Alarm Type, highlighting excessive values and supporting drill-down to the related alarms.<span class="source-ref">Source #3 / #12</span></span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Team Alarm &amp; Handling Situation</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.21</span>Report alarm workload and handling results by Team and Shift, including received, handled, open and overdue alarms, response performance and checklist completion.<span class="source-ref">Source #3 / #12</span></span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Function → Component → Failure Mode</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">2.22</span>Classify and analyze alarm volume, recurrence and handling performance by Function → Component → Failure Mode, with drill-down to the related alarm records.<span class="source-ref">Source #4</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title"><span class="number">3</span> Electronic Dashboard &amp; Operational Visualization</h2>
+    <ul class="tree">
+      <li class="level-1">
+        <span class="node"><strong>Machine Group Dashboard</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Machine Category Views</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.1</span>Provide dedicated operational views for Mixer, Extruder and Calendar machine groups.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.2</span>Generate the displayed machine population from maintained Machine Master Data.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.3</span>Display machine cards in responsive layouts suitable for different screen resolutions.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Machine Alarm Summary</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.4</span>Show Red, Yellow, Open, In Progress and To Be Closed counts for each machine.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.6</span>Prioritize machines with live alarms and order them by active alarm volume.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Function Location Dashboard</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Function Location Status</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.7</span>Display up to six Function Location positions on the machine overview and use placeholders for unused positions.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.8</span>Indicate whether each Function Location currently has an active alarm.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.9</span>Provide Function Location cards with Red, Yellow, Open, In Progress and To Be Closed summaries.</span></li>
+            </ul>
+          </li>
+          <li class="level-2">
+            <span class="node"><strong>Equipment Status</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.10</span>Show Equipment status as Red : Yellow : Green according to current live alarms.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.11</span>Prioritize Equipment with active alarms and display affected Sensor names and alarm counts.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Operational Drill-Down</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Equipment → Sensor → Alarm</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.12</span>Expand an Equipment row to display mounted Sensors, latest values, units and alarm status.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.13</span>Expand an alarming Sensor to display its active alarm entries.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.14</span>Open Alarm Details from the alarm entry and preserve the originating machine context when returning.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Electronic RTMC Board</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Electronic Visual Management</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.15</span>Replace reliance on physical boards and printed RTMC material with an electronic operational board.<span class="source-ref">Source #6</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.16</span>Summarize machine availability, live alarms, handling progress, response performance and unresolved actions.<span class="source-ref">Source #6</span></span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.17</span>Support shift review and management follow-up using the same governed machine and alarm information.<span class="source-ref">Source #6</span></span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="level-1">
+        <span class="node"><strong>Plant-Level Machine Status Overview</strong></span>
+        <ul>
+          <li class="level-2">
+            <span class="node"><strong>Plant Context</strong></span>
+            <ul>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.18</span>Display machines in their plant context and bind every displayed machine to Machine Master Data.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.19</span>Show machine status and active alarm indication from the plant overview.</span></li>
+              <li class="level-3"><span class="node"><span class="requirement-id">3.20</span>Allow users to enter the applicable machine and alarm views directly from the plant context.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section class="appendix">
+    <h2>Appendix — Optimization Requirements (English Translation)</h2>
+    <p class="appendix-intro">
+      Faithful English translation of the complete requirement list, preserved in source order for reference.
+    </p>
+    <table class="appendix-table">
+      <thead>
+        <tr>
+          <th style="width:5%;">No.</th>
+          <th style="width:8%;">Area</th>
+          <th style="width:36%;">Pain Point</th>
+          <th>Optimization Requirement</th>
+          <th style="width:13%;">Scope</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>RTMC</td>
+          <td>After a Sensor alarm, the checklist is currently paper-based. Users must complete it manually and upload it to the system. Poor network conditions sometimes cause the upload to fail, making the process time-consuming and inefficient.</td>
+          <td>Provide an electronic checklist in the system so users can complete the checklist directly online according to the handling requirement.</td>
+          <td><span class="scope scope-recon">Reconstruction</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>RTMC</td>
+          <td>The Phase I Sensor data has an approximately two-minute delay, which affects timely RT alarm inspection. For fast-changing points such as speed Sensors, the field team cannot see the first abnormal condition promptly.</td>
+          <td>Provide realtime data transmission. The final direction depends on the PDH update that was pending for October.</td>
+          <td><span class="scope scope-recon">Reconstruction</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>RTMC</td>
+          <td>The current RTMC MTTR calculation has a defect. It cannot correctly identify which team has excessive MTTR, and the resulting statistics are inaccurate.</td>
+          <td>Correct the MTTR calculation defect and restore accurate team-level MTTR analysis.</td>
+          <td><span class="scope scope-recon">Reconstruction</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>RTMC</td>
+          <td>Alarm counts are currently grouped by Function Location, so users cannot understand functional trends. The current path is Workstation → Failure Mode.</td>
+          <td>Analyze alarm statistics by function rather than only by Function Location. The required hierarchy is Function → Component → Failure Mode.</td>
+          <td><span class="scope scope-recon">Reconstruction</span></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>RTMC</td>
+          <td>Whether an RTMC alarm should trigger Why-Why is currently determined manually, which can result in required Why-Why analyses being missed.</td>
+          <td>Enable the system to determine automatically whether an alarm should trigger Why-Why.</td>
+          <td><span class="scope scope-phase">Phase II</span></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>RTMC</td>
+          <td>RTMC presentation currently requires a large physical board on site and a significant amount of printed material.</td>
+          <td>Establish an electronic RTMC board comparable to an electronic RE Pillar board.</td>
+          <td><span class="scope scope-recon">Reconstruction</span></td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>RTMC</td>
+          <td>The system currently contains too many alarms and does not provide a way to clarify whether each alarm is a true alarm or a false alarm.</td>
+          <td>Add true-alarm / false-alarm clarification for individual alarms.</td>
+          <td><span class="scope scope-phase">Phase II</span></td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>RTMC</td>
+          <td>Alarm notification is currently available only through the computer web page, requiring RT personnel to check periodically whether any new alarm has occurred.</td>
+          <td>Provide employees with Pads to improve access to alarm information.</td>
+          <td><span class="scope scope-phase">Phase II</span></td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td>RTMC</td>
+          <td>Minor stops are counted, but users can only see that a minor stop occurred. There is no detailed minor-stop analysis, and the current function can easily be misunderstood.</td>
+          <td>Phase I retains only the minor-stop count. Phase II will connect to MES for detailed minor-stop analysis.</td>
+          <td><span class="scope scope-phase">Phase II</span></td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td>RTMC</td>
+          <td>Participation by different organizational levels can be viewed in RTMC, but the analysis covers only login counts and cannot evaluate other types of participation.</td>
+          <td>Redesign the participation function. The proposed direction is a points mechanism that awards points for positive behavior.</td>
+          <td><span class="scope scope-phase">Phase II</span></td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td>RTEM</td>
+          <td>Alarm notification is currently available only through the computer web page, requiring RT personnel to check periodically whether any new alarm has occurred.</td>
+          <td>Improve this function in Phase II so alarm information can be received in realtime through mobile SMS.</td>
+          <td><span class="scope scope-phase">Phase II</span></td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td>RTEM</td>
+          <td>RTEM currently does not record alarm response time.</td>
+          <td>Record and report alarm response time in the system in the same manner required for RTMC.</td>
+          <td><span class="scope scope-recon">Reconstruction</span></td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td>RTEM</td>
+          <td>Facilities personnel monitor and record RTEM conditions, but communication with workshop RT personnel is not closely connected.</td>
+          <td>For example, when winter heating temperature is below target, contact the responsible facilities owner directly instead of adding workshop workload and response delay. The system shall generate a notification order and assign it to the appropriate person.</td>
+          <td><span class="scope scope-recon">Reconstruction</span></td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td>RTEM</td>
+          <td>Workshop follow-up and problem resolution have no assessment mechanism, so the effectiveness of problem solving by different teams cannot be determined.</td>
+          <td>Establish an assessment mechanism and measurable indicators for problem-solving effectiveness. Consider an AI-supported scoring approach.</td>
+          <td><span class="scope scope-phase">Phase II</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    RTMC &amp; RTEM Reconstruction · Business Requirements
+  </footer>
+
+</div>
+</body>
+</html>

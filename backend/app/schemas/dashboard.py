@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-DashboardWidgetDisplayMode = Literal["today_summary", "trend_chart"]
+DashboardWidgetDisplayMode = Literal["today_summary", "last_value", "trend_chart", "period_bars"]
 DashboardWidgetChartType = Literal["line", "bar"]
 DashboardWidgetYAxisMode = Literal["auto", "zero", "tight"]
 
@@ -18,13 +18,92 @@ TREND_SIZE_TEMPLATES: tuple[tuple[int, int], ...] = (
     (3, 9),
     (3, 12),
 )
+PERIOD_BARS_SIZE_TEMPLATES: tuple[tuple[int, int], ...] = ((3, 8),)
 
 GRID_ROW_COUNT = 10
 GRID_COLUMN_COUNT = 16
 
 
+class FunctionLocationSensorAlarmOut(BaseModel):
+    id: int
+    rule_name: str
+    severity: str
+    workflow_status: str
+    kind: str
+    value: float
+    threshold_value: float
+    triggered_at: datetime
+
+
+class FunctionLocationSensorStatusOut(BaseModel):
+    id: int
+    sensor_id: str
+    name: str
+    unit: str | None = None
+    latest_value: float | None = None
+    latest_timestamp: datetime | None = None
+    alarm_count: int = 0
+    alarm_severity: str | None = None
+    alarm_workflow_status: str | None = None
+    alarms: list[FunctionLocationSensorAlarmOut]
+
+
+class FunctionLocationEquipmentStatusOut(BaseModel):
+    id: int
+    name: str
+    sensor_count: int
+    alarm_count: int
+    critical_count: int = 0
+    warning_count: int = 0
+    open_count: int = 0
+    in_progress_count: int = 0
+    to_be_closed_count: int = 0
+    alarming_sensor_names: list[str]
+    sensors: list[FunctionLocationSensorStatusOut]
+
+
+class FunctionLocationStatusOut(BaseModel):
+    id: int
+    name: str
+    display_order: int
+    equipments: list[FunctionLocationEquipmentStatusOut]
+
+
+class MachineFunctionLocationDashboardOut(BaseModel):
+    machine_id: int
+    machine_code: str
+    function_locations: list[FunctionLocationStatusOut]
+
+
+class MachineFunctionLocationAlarmSummaryOut(BaseModel):
+    function_location_id: int
+    critical_count: int = 0
+    warning_count: int = 0
+    open_count: int = 0
+    in_progress_count: int = 0
+    to_be_closed_count: int = 0
+    red_equipment_count: int = 0
+    yellow_equipment_count: int = 0
+
+
+class MachineAlarmSummaryOut(BaseModel):
+    machine_id: int
+    critical_count: int = 0
+    warning_count: int = 0
+    open_count: int = 0
+    in_progress_count: int = 0
+    to_be_closed_count: int = 0
+    function_locations: list[MachineFunctionLocationAlarmSummaryOut] = Field(
+        default_factory=list
+    )
+
+
 def _allowed_sizes(display_mode: str) -> tuple[tuple[int, int], ...]:
-    return SUMMARY_SIZE_TEMPLATES if display_mode == "today_summary" else TREND_SIZE_TEMPLATES
+    if display_mode in ("today_summary", "last_value"):
+        return SUMMARY_SIZE_TEMPLATES
+    if display_mode == "period_bars":
+        return PERIOD_BARS_SIZE_TEMPLATES
+    return TREND_SIZE_TEMPLATES
 
 
 class DashboardWidgetKpiOut(BaseModel):
@@ -285,4 +364,34 @@ class Oee2ProductionV2Out(BaseModel):
     hpt_id: int
     year: int
     metrics: list[Oee2ProductionV2Series] = []
+
+
+class WidgetPeriodBarsOut(BaseModel):
+    """Single-KPI year / month / week / day bar data for a machine widget."""
+
+    widget_id: int
+    kpi_definition_id: int
+    kpi_name: str
+    year: int
+    unit: str
+    ytd_avg: float | None = None
+    months: list[Oee2BarPoint] = []
+    weeks: list[Oee2BarPoint] = []
+    last5: list[Oee2BarPoint] = []
+
+
+class HptMachinePeriodBarsCardOut(BaseModel):
+    machine_id: int
+    machine_code: str
+    name: str | None = None
+    latest_date: str | None = None
+    open_alarms: int = 0
+    series: Oee2ProductionV2Series | None = None
+
+
+class HptMachinePeriodBarsOut(BaseModel):
+    hpt_id: int
+    year: int
+    kpi_kind: str
+    machines: list[HptMachinePeriodBarsCardOut] = []
 

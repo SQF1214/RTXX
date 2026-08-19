@@ -1,0 +1,9526 @@
+{
+	"4667436": {
+		"zh-cn": "大料秤 #2",
+		"en": "Large material Scale #2"
+	},
+	"4667446": {
+		"zh-cn": "大料秤 #1",
+		"en": "Large material scale #1"
+	},
+	"k4l1": {
+		"zh-cn": "日",
+		"en": "Day"
+	},
+	"feo1": {
+		"zh-cn": "一",
+		"en": "One"
+	},
+	"fik1": {
+		"zh-cn": "二",
+		"en": "Two"
+	},
+	"fex1": {
+		"zh-cn": "三",
+		"en": "Three"
+	},
+	"h5n1": {
+		"zh-cn": "四",
+		"en": "Four"
+	},
+	"fis1": {
+		"zh-cn": "五",
+		"en": "Five"
+	},
+	"g311": {
+		"zh-cn": "六",
+		"en": "Six"
+	},
+	"eeyo2": {
+		"zh-cn": "刚刚",
+		"en": "Just now"
+	},
+	"cq8lw3": {
+		"zh-cn": "分钟前",
+		"en": "A Minute ago"
+	},
+	"dz7ty3": {
+		"zh-cn": "小时前",
+		"en": "An hour ago"
+	},
+	"gmk53": {
+		"zh-cn": "1天前",
+		"en": "One day ago"
+	},
+	"kco1": {
+		"zh-cn": "月",
+		"en": "Month"
+	},
+	"k521": {
+		"zh-cn": "时",
+		"en": "Hour"
+	},
+	"g7a1": {
+		"zh-cn": "分",
+		"en": "Minute"
+	},
+	"cjx46t4": {
+		"zh-cn": "循环类型",
+		"en": "Loop Type"
+	},
+	"ayjfsh4": {
+		"zh-cn": "单次循环",
+		"en": "Single Loop"
+	},
+	"ctz8t3": {
+		"zh-cn": "周循环",
+		"en": "Weekly Loop"
+	},
+	"eugx2": {
+		"zh-cn": "周天",
+		"en": "Sunday"
+	},
+	"es9k2": {
+		"zh-cn": "周一",
+		"en": "Monday"
+	},
+	"esdg2": {
+		"zh-cn": "周二",
+		"en": "Tuesday"
+	},
+	"es9t2": {
+		"zh-cn": "周三",
+		"en": "Wednesday"
+	},
+	"eu0j2": {
+		"zh-cn": "周四",
+		"en": "Thursday"
+	},
+	"esdo2": {
+		"zh-cn": "周五",
+		"en": "Friday"
+	},
+	"esxx2": {
+		"zh-cn": "周六",
+		"en": "Saturday"
+	},
+	"ekjvb3": {
+		"zh-cn": "循环值",
+		"en": "Loop Value"
+	},
+	"fk6rx3": {
+		"zh-cn": "月循环",
+		"en": "Monthly Loop"
+	},
+	"gl31": {
+		"zh-cn": "号",
+		"en": "Number"
+	},
+	"dj1ny3": {
+		"zh-cn": "天循环",
+		"en": "Daily Loop"
+	},
+	"cjtmmb4": {
+		"zh-cn": "循环时间",
+		"en": "Loop Time"
+	},
+	"ijk6fir": {
+		"zh-cn": "暂不支持的计算类型，现已支持的有加法、减法、乘法、除法",
+		"en": "Currently NOT supported calculation types, supported include addition, subtraction, multiplication and division"
+	},
+	"cji55w7": {
+		"zh-cn": "普兰店数智工厂",
+		"en": "Pulandian Digital and Intelligent Factory"
+	},
+	"erq5nia": {
+		"zh-cn": "请设置操作权限标签值",
+		"en": "Please set the value of the operation permission label"
+	},
+	"fg6k2r4": {
+		"zh-cn": "监测设备",
+		"en": "Monitoring Equipment"
+	},
+	"ckz69c8": {
+		"zh-cn": "获取用户信息失败",
+		"en": "Failed to obtain user information"
+	},
+	"i7svulc": {
+		"zh-cn": "未登录或token已过期",
+		"en": "Not logged in or the token has expired"
+	},
+	"7ji3y96": {
+		"zh-cn": "请输入手机号",
+		"en": "Please enter your mobile phone number"
+	},
+	"dxlt2ta": {
+		"zh-cn": "请输入有效的手机号码",
+		"en": "Please enter a valid mobile phone number"
+	},
+	"j5s52": {
+		"zh-cn": "添加",
+		"en": "Add"
+	},
+	"j5zv43": {
+		"zh-cn": "职位1",
+		"en": "Position 1"
+	},
+	"j5zv53": {
+		"zh-cn": "职位2",
+		"en": "Position 2"
+	},
+	"hqwuho7": {
+		"zh-cn": "请输入租户名称",
+		"en": "Please enter the tenant name"
+	},
+	"anhu2ra": {
+		"zh-cn": "请输入正确的邮箱地址",
+		"en": "Please enter the correct email address"
+	},
+	"mekb2": {
+		"zh-cn": "编辑",
+		"en": "Edit "
+	},
+	"h4sv2": {
+		"zh-cn": "成功",
+		"en": "Success"
+	},
+	"9u8vgj8": {
+		"zh-cn": "是否删除该租户？",
+		"en": "Should this tenant be deleted?"
+	},
+	"hn562": {
+		"zh-cn": "提示",
+		"en": "Confirmation"
+	},
+	"kzjg2": {
+		"zh-cn": "确定",
+		"en": "Sure"
+	},
+	"ev022": {
+		"zh-cn": "取消",
+		"en": "Cancel"
+	},
+	"azeh8z4": {
+		"zh-cn": "删除成功",
+		"en": "Deleted successfully"
+	},
+	"ws1zd69": {
+		"zh-cn": "是否批量删除租户？",
+		"en": "Should tenants be deleted in batches?"
+	},
+	"l0gg187": {
+		"zh-cn": "是否重置密码？",
+		"en": "Do you want to reset the password?"
+	},
+	"16erg56": {
+		"zh-cn": "重置密码成功",
+		"en": "Password reset successful"
+	},
+	"e82ltp4": {
+		"zh-cn": "添加租户",
+		"en": "Add"
+	},
+	"d0w7cq4": {
+		"zh-cn": "批量删除",
+		"en": "Batch Deletion"
+	},
+	"fqmy2": {
+		"zh-cn": "姓名",
+		"en": "Name"
+	},
+	"haa72": {
+		"zh-cn": "手机",
+		"en": "Mobile Phone"
+	},
+	"ar84e54": {
+		"zh-cn": "创建时间",
+		"en": "Creation Time"
+	},
+	"hkxb2": {
+		"zh-cn": "操作",
+		"en": "Operation"
+	},
+	"ix54os4": {
+		"zh-cn": "重置密码",
+		"en": "Reset password"
+	},
+	"eslg2": {
+		"zh-cn": "删除",
+		"en": "Delete"
+	},
+	"gmo1pv4": {
+		"zh-cn": "编辑租户",
+		"en": "Edit"
+	},
+	"fs66d74": {
+		"zh-cn": "租户名称",
+		"en": "Tenant Name"
+	},
+	"gphnfh4": {
+		"zh-cn": "联系方式",
+		"en": "Contact Information"
+	},
+	"irh79v4": {
+		"zh-cn": "邮箱地址",
+		"en": "Email Address"
+	},
+	"caoqm3": {
+		"zh-cn": "取 消",
+		"en": "Cancel"
+	},
+	"hnjoo3": {
+		"zh-cn": "确 定",
+		"en": "OK"
+	},
+	"htfu2": {
+		"zh-cn": "新建",
+		"en": "Create "
+	},
+	"l42c8w7": {
+		"zh-cn": "请输入应用名称",
+		"en": "Please enter the application name"
+	},
+	"ogwh2": {
+		"zh-cn": "账号",
+		"en": "Account"
+	},
+	"ibpi2": {
+		"zh-cn": "查看",
+		"en": "View"
+	},
+	"ttxih55": {
+		"zh-cn": "应用成功，",
+		"en": "Apply Successful"
+	},
+	"cf2un74": {
+		"zh-cn": "应用成功",
+		"en": "Apply Successful"
+	},
+	"9y5kf38": {
+		"zh-cn": "是否删除该应用？",
+		"en": "Should this application be deleted?"
+	},
+	"eo3f4i5": {
+		"zh-cn": "删除成功!",
+		"en": "Deleted successfully!"
+	},
+	"lb5z2": {
+		"zh-cn": "禁用",
+		"en": "Deactivate"
+	},
+	"eymx2": {
+		"zh-cn": "启用",
+		"en": "Active"
+	},
+	"k4g1": {
+		"zh-cn": "无",
+		"en": "No"
+	},
+	"q481y27": {
+		"zh-cn": "输入关键词搜索",
+		"en": "Enter keywords to search"
+	},
+	"d83ly64": {
+		"zh-cn": "新建应用",
+		"en": "Create a new application"
+	},
+	"cf0olz4": {
+		"zh-cn": "应用名称",
+		"en": "Application Name"
+	},
+	"cf7zr34": {
+		"zh-cn": "应用编码",
+		"en": "Application Code"
+	},
+	"tf793f5": {
+		"zh-cn": "应用key",
+		"en": "Application Key"
+	},
+	"cfa2zy4": {
+		"zh-cn": "应用说明",
+		"en": "Application Instructions"
+	},
+	"tyz5ko6": {
+		"zh-cn": "最后更新时间",
+		"en": "Lastest Update Time"
+	},
+	"29yi428": {
+		"zh-cn": "创建mqtt用户",
+		"en": "Create an mqtt user"
+	},
+	"gqac2": {
+		"zh-cn": "应用",
+		"en": "Application"
+	},
+	"fqo12": {
+		"zh-cn": "备注",
+		"en": "Remarks"
+	},
+	"bbcsn36": {
+		"zh-cn": "应用code",
+		"en": "Application Code"
+	},
+	"gixp2": {
+		"zh-cn": "平台",
+		"en": "Platform"
+	},
+	"g9ob2": {
+		"zh-cn": "密码",
+		"en": "Password"
+	},
+	"i02pu74": {
+		"zh-cn": "设备概览",
+		"en": "Equipment Overview"
+	},
+	"npv3ct7": {
+		"zh-cn": "设备总数(台)",
+		"en": "Total Number of Equipment (piece)"
+	},
+	"pf2mwv7": {
+		"zh-cn": "在线设备(台)",
+		"en": "Online Equipment (piece)"
+	},
+	"sq7k187": {
+		"zh-cn": "离线设备(台)",
+		"en": "Offline Equipment (piece)"
+	},
+	"v8q2p07": {
+		"zh-cn": "报警设备(台)",
+		"en": "Alert Equipment (piece)"
+	},
+	"rgyawj8": {
+		"zh-cn": "未激活设备(台)",
+		"en": "Unactivated Equipment (piece)"
+	},
+	"r8m0tu6": {
+		"zh-cn": "设备资产统计",
+		"en": "Statistics of Equipment Assets"
+	},
+	"av7nam4": {
+		"zh-cn": "单位：台",
+		"en": "Unit: Piece"
+	},
+	"fi0b9l7": {
+		"zh-cn": "设备在线率统计",
+		"en": "Equipment Online Rate Statistics"
+	},
+	"av76qr4": {
+		"zh-cn": "单位：%",
+		"en": "Unit: %"
+	},
+	"ti9oq96": {
+		"zh-cn": "设备离线统计",
+		"en": "Equipment Offline Rate Statistics"
+	},
+	"av7rvj4": {
+		"zh-cn": "单位：次",
+		"en": "Unit: Times"
+	},
+	"b7j8qy4": {
+		"zh-cn": "报警信息",
+		"en": "Alert Information"
+	},
+	"btvc68c": {
+		"zh-cn": "最近七天报警数量变化情况",
+		"en": "Alert changes in the last seven days"
+	},
+	"d81iyw4": {
+		"zh-cn": "新建分组",
+		"en": "Create"
+	},
+	"e7vzgj4": {
+		"zh-cn": "添加分组",
+		"en": "Add"
+	},
+	"agma6l4": {
+		"zh-cn": "保存组件",
+		"en": "Save"
+	},
+	"rxsvp86": {
+		"zh-cn": "添加展示组件",
+		"en": "Add"
+	},
+	"ertl2": {
+		"zh-cn": "启动",
+		"en": "Start"
+	},
+	"eod62": {
+		"zh-cn": "关闭",
+		"en": "Close"
+	},
+	"fezfi3": {
+		"zh-cn": "无数据",
+		"en": "NO Data"
+	},
+	"e83bzr4": {
+		"zh-cn": "添加组件",
+		"en": "Add"
+	},
+	"a9yp1w4": {
+		"zh-cn": "产品品类",
+		"en": "Product Categories"
+	},
+	"a9yk8t4": {
+		"zh-cn": "产品名称",
+		"en": "Product Name"
+	},
+	"2eolfz5": {
+		"zh-cn": "请选择产品",
+		"en": "Please select the product"
+	},
+	"hzyzbg4": {
+		"zh-cn": "设备名称",
+		"en": "Equipment Name"
+	},
+	"2ee6io5": {
+		"zh-cn": "请选择设备",
+		"en": "Please select the Equipment"
+	},
+	"c1wix84": {
+		"zh-cn": "属性名称",
+		"en": "Attribute Name"
+	},
+	"2em77k5": {
+		"zh-cn": "请选择属性",
+		"en": "Please select the attribute"
+	},
+	"c5lol14": {
+		"zh-cn": "展示类型",
+		"en": "Display Type"
+	},
+	"vy7gx87": {
+		"zh-cn": "请选择展示类型",
+		"en": "Please select the display type"
+	},
+	"eyrn2": {
+		"zh-cn": "名称",
+		"en": "Name"
+	},
+	"izebr3": {
+		"zh-cn": "组名称",
+		"en": "Group Name"
+	},
+	"gbkq0l4": {
+		"zh-cn": "组件名称",
+		"en": "Component Name"
+	},
+	"diengr4": {
+		"zh-cn": "曲线分组",
+		"en": "Curve Group"
+	},
+	"iftp2": {
+		"zh-cn": "查询",
+		"en": "Query"
+	},
+	"d73zsc4": {
+		"zh-cn": "新增分组",
+		"en": "Creat New Groups"
+	},
+	"rq1jr17": {
+		"zh-cn": "您还未添加分组",
+		"en": "You haven't added groups yet"
+	},
+	"dld2x3": {
+		"zh-cn": "备注：",
+		"en": "Remarks："
+	},
+	"ar7uqh4": {
+		"zh-cn": "创建日期",
+		"en": "Creation Date"
+	},
+	"ar5p214": {
+		"zh-cn": "创建姓名",
+		"en": "Create a Name"
+	},
+	"bokzlb4": {
+		"zh-cn": "备注信息",
+		"en": "Remark Information"
+	},
+	"phz52": {
+		"zh-cn": "重置",
+		"en": "Reset"
+	},
+	"p1j42": {
+		"zh-cn": "选择",
+		"en": "Choose"
+	},
+	"i041xw4": {
+		"zh-cn": "设备状态",
+		"en": "Equipment Status"
+	},
+	"i0095e4": {
+		"zh-cn": "设备属性",
+		"en": "Equipment Attribute"
+	},
+	"ayn8ku4": {
+		"zh-cn": "功能类型",
+		"en": "Function Type"
+	},
+	"aygjsx4": {
+		"zh-cn": "功能名称",
+		"en": "Function Name"
+	},
+	"dih8uq4": {
+		"zh-cn": "曲线报告",
+		"en": "Curve Report"
+	},
+	"d8532v4": {
+		"zh-cn": "新建曲线",
+		"en": "New Curve"
+	},
+	"rq53v07": {
+		"zh-cn": "您还未添加曲线",
+		"en": "You haven't added the curve yet"
+	},
+	"d77jwb4": {
+		"zh-cn": "新增曲线",
+		"en": "Create Curve"
+	},
+	"cd0ag54": {
+		"zh-cn": "开始日期",
+		"en": "Start Date"
+	},
+	"gfhy2u4": {
+		"zh-cn": "结束日期",
+		"en": "End Date"
+	},
+	"dieyxc4": {
+		"zh-cn": "曲线名称",
+		"en": "Curve Name"
+	},
+	"fnqgn3": {
+		"zh-cn": "时间段",
+		"en": "Time Period"
+	},
+	"3ibtnk6": {
+		"zh-cn": "请选择时间段",
+		"en": "Please select the time period"
+	},
+	"e7zjdk4": {
+		"zh-cn": "添加标尺",
+		"en": "Add"
+	},
+	"d8x62t4": {
+		"zh-cn": "是否聚合",
+		"en": "Whether to aggregate"
+	},
+	"gjinmt4": {
+		"zh-cn": "聚合周期",
+		"en": "Aggregation Period"
+	},
+	"ov8y2": {
+		"zh-cn": "输入",
+		"en": "Input"
+	},
+	"gjlk2s4": {
+		"zh-cn": "聚合方式",
+		"en": "Aggregation Method"
+	},
+	"yowpk57": {
+		"zh-cn": "请选择聚合方式",
+		"en": "Please select the aggregation method"
+	},
+	"fafk0b4": {
+		"zh-cn": "百分位数",
+		"en": "Percentile"
+	},
+	"xs73yv6": {
+		"zh-cn": "添加设备属性",
+		"en": "Add Equipment Attributes"
+	},
+	"bwm0k44": {
+		"zh-cn": "子属性名",
+		"en": "Sub-attribute Name"
+	},
+	"2j7bkj5": {
+		"zh-cn": "请输入正文",
+		"en": "Please enter the main text"
+	},
+	"ez5v4ga": {
+		"zh-cn": "必须含有${}的模板",
+		"en": "The template must contain ${}"
+	},
+	"ehj32": {
+		"zh-cn": "创建",
+		"en": "Create"
+	},
+	"jpm93q7": {
+		"zh-cn": "请输入模板名称",
+		"en": "Please enter the template name"
+	},
+	"wk18r27": {
+		"zh-cn": "请选择通知类型",
+		"en": "Please select the notification type"
+	},
+	"wjxhdp7": {
+		"zh-cn": "请选择通知配置",
+		"en": "Please select the notification configuration"
+	},
+	"jpexym7": {
+		"zh-cn": "请输入模板编码",
+		"en": "Please enter the template code"
+	},
+	"2j4oeg5": {
+		"zh-cn": "请输入签名",
+		"en": "Please enter your signature"
+	},
+	"3is0gt6": {
+		"zh-cn": "请选择收件人",
+		"en": "Please select the recipient"
+	},
+	"ey2gm67": {
+		"zh-cn": "请输入邮件标题",
+		"en": "Please enter the subject of the email"
+	},
+	"obrz2": {
+		"zh-cn": "详情",
+		"en": "Details"
+	},
+	"er4vm3": {
+		"zh-cn": "成功!",
+		"en": "Success!"
+	},
+	"eo8xeb7": {
+		"zh-cn": "请输入配置名称",
+		"en": "Please enter the configuration name"
+	},
+	"3ihngl6": {
+		"zh-cn": "请选择服务商",
+		"en": "Please select a service provider"
+	},
+	"dk0rnf8": {
+		"zh-cn": "请输入服务器地址",
+		"en": "Please enter the server address"
+	},
+	"mk95bp7": {
+		"zh-cn": "请输入到达端口",
+		"en": "Please enter the arrival port"
+	},
+	"7lqlmc6": {
+		"zh-cn": "请输入发件人",
+		"en": "Please enter the sender"
+	},
+	"7grhuz6": {
+		"zh-cn": "请输入用户名",
+		"en": "Please enter your username"
+	},
+	"2j9vj05": {
+		"zh-cn": "请输入密码",
+		"en": "Please enter the password."
+	},
+	"9on46tb": {
+		"zh-cn": "请输入Regionld",
+		"en": "Please enter Regionld"
+	},
+	"86p1cme": {
+		"zh-cn": "请输入AccessKeyld",
+		"en": "Please enter AccessKeyld"
+	},
+	"fkmt13": {
+		"zh-cn": "未开始",
+		"en": "Not started yet"
+	},
+	"f2hhk3": {
+		"zh-cn": "执行中",
+		"en": "In Execution"
+	},
+	"cz8w7o4": {
+		"zh-cn": "执行成功",
+		"en": "Successful Execution"
+	},
+	"cz7pg94": {
+		"zh-cn": "执行失败",
+		"en": "Execution Failure"
+	},
+	"ixzm5w7": {
+		"zh-cn": "动作链执行记录",
+		"en": "Action Chain Execution Record"
+	},
+	"lcrs6z5": {
+		"zh-cn": "动作链Id",
+		"en": "Action Chain ID"
+	},
+	"lc7tua5": {
+		"zh-cn": "动作链版本",
+		"en": "Action Chain Version"
+	},
+	"zbbqj15": {
+		"zh-cn": "任务链Id",
+		"en": "Task Chain Id"
+	},
+	"sdi6vc7": {
+		"zh-cn": "任务链执行状态",
+		"en": "Task Chain Execution Status"
+	},
+	"cd0k3t4": {
+		"zh-cn": "开始时间",
+		"en": "Start Time"
+	},
+	"gfi7qi4": {
+		"zh-cn": "结束时间",
+		"en": "End Time"
+	},
+	"6erl7l6": {
+		"zh-cn": "节点执行记录",
+		"en": "Node Execution Record"
+	},
+	"7ziqnl5": {
+		"zh-cn": "处理消息:",
+		"en": "Process Messages"
+	},
+	"i1corc5": {
+		"zh-cn": "触发消息:",
+		"en": "Trigger Messages"
+	},
+	"cz6lms4": {
+		"zh-cn": "执行句柄",
+		"en": "Execute Handle"
+	},
+	"cz6kc34": {
+		"zh-cn": "执行参数",
+		"en": "Execution Parameters"
+	},
+	"bppn8p4": {
+		"zh-cn": "处理消息",
+		"en": "Process Messages"
+	},
+	"hqybbm4": {
+		"zh-cn": "触发消息",
+		"en": "Trigger Messages"
+	},
+	"bpongg4": {
+		"zh-cn": "处理时间",
+		"en": "Processing Time"
+	},
+	"hqxbjd4": {
+		"zh-cn": "触发时间",
+		"en": "Trigger Time"
+	},
+	"k0o1xj7": {
+		"zh-cn": "请输入曲线名称",
+		"en": "Please enter the name of the curve"
+	},
+	"x8i0hj7": {
+		"zh-cn": "请选择设备属性",
+		"en": "Please select the Equipment properties"
+	},
+	"gzkd827": {
+		"zh-cn": "请输入聚合周期",
+		"en": "Please enter the aggregation period"
+	},
+	"i8nguk7": {
+		"zh-cn": "请输入百分位数",
+		"en": "Please enter the percentile"
+	},
+	"o2a1": {
+		"zh-cn": "秒",
+		"en": "S"
+	},
+	"g7uv2": {
+		"zh-cn": "小时",
+		"en": "H"
+	},
+	"hm11": {
+		"zh-cn": "天",
+		"en": "D"
+	},
+	"fj7rh3": {
+		"zh-cn": "最小值",
+		"en": "Minimum Value"
+	},
+	"fipyt3": {
+		"zh-cn": "最大值",
+		"en": "Maximum Value"
+	},
+	"e9bbc3": {
+		"zh-cn": "平均值",
+		"en": "Average Value"
+	},
+	"bu9io3": {
+		"zh-cn": "中位数",
+		"en": "Median"
+	},
+	"dcv57g4": {
+		"zh-cn": "暂无数据",
+		"en": "NO Data Available."
+	},
+	"55rsrr6": {
+		"zh-cn": "不可重复添加",
+		"en": "Cannot add repeatedly"
+	},
+	"gmkzgo4": {
+		"zh-cn": "编辑曲线",
+		"en": "Edit"
+	},
+	"9wvtdk8": {
+		"zh-cn": "是否删除该曲线？",
+		"en": "Should this curve be deleted?"
+	},
+	"d8cakr4": {
+		"zh-cn": "新建配置",
+		"en": "Create"
+	},
+	"gms6yk4": {
+		"zh-cn": "编辑配置",
+		"en": "Edit"
+	},
+	"i23sm84": {
+		"zh-cn": "详情配置",
+		"en": "Detail"
+	},
+	"iuu3gk4": {
+		"zh-cn": "配置名称",
+		"en": "Configuration Name"
+	},
+	"ioh0vv4": {
+		"zh-cn": "通知类型",
+		"en": "Notification Type"
+	},
+	"fhwnm3": {
+		"zh-cn": "服务商",
+		"en": "Service Provider"
+	},
+	"ch2bek5": {
+		"zh-cn": "服务器地址",
+		"en": "Server Address"
+	},
+	"aytvj64": {
+		"zh-cn": "到达端口",
+		"en": "Arrival Port"
+	},
+	"cntp13": {
+		"zh-cn": "发件人",
+		"en": "Sender"
+	},
+	"hmxge3": {
+		"zh-cn": "用户名",
+		"en": "User Name"
+	},
+	"hs6m2": {
+		"zh-cn": "新增",
+		"en": "Create"
+	},
+	"d85k414": {
+		"zh-cn": "新建模版",
+		"en": "Create"
+	},
+	"gmled54": {
+		"zh-cn": "编辑模板",
+		"en": "Edit"
+	},
+	"i1x25i4": {
+		"zh-cn": "模版详情",
+		"en": "Details"
+	},
+	"dv1n2i4": {
+		"zh-cn": "模版名称",
+		"en": "Template Name"
+	},
+	"jo1dsd7": {
+		"zh-cn": "请输入模版名称",
+		"en": "Please enter the template name"
+	},
+	"ioks984": {
+		"zh-cn": "通知配置",
+		"en": "Notification Configuration"
+	},
+	"dto2w94": {
+		"zh-cn": "模板编码",
+		"en": "Template Code"
+	},
+	"lgsv2": {
+		"zh-cn": "签名",
+		"en": "Signature"
+	},
+	"fgmwrs4": {
+		"zh-cn": "短信内容",
+		"en": "SMS Content"
+	},
+	"ivwvoxk": {
+		"zh-cn": "提示：短信内容为阿里云短信配置中模版内容",
+		"en": "Note: The SMS content is the template content in the Alibaba Cloud SMS configuration"
+	},
+	"azug3x4": {
+		"zh-cn": "参数详情",
+		"en": "Parameter Details"
+	},
+	"mjf4x47": {
+		"zh-cn": "请输入参数描述",
+		"en": "Please enter the parameter description"
+	},
+	"iodwho4": {
+		"zh-cn": "通知标题",
+		"en": "Notification Title"
+	},
+	"il0k8p4": {
+		"zh-cn": "邮件标题",
+		"en": "Email Title"
+	},
+	"ioe6z34": {
+		"zh-cn": "通知正文",
+		"en": "Notification Text"
+	},
+	"f7jne3": {
+		"zh-cn": "收件人",
+		"en": "Recipient"
+	},
+	"6je3fbc": {
+		"zh-cn": "可添加多个 以 , 隔开",
+		"en": "Can add more, seperate with "
+	},
+	"ioe1si4": {
+		"zh-cn": "通知模版",
+		"en": "Notification Template"
+	},
+	"vcp4vp6": {
+		"zh-cn": "新增报警配置",
+		"en": "Create new Alert configuration"
+	},
+	"fijoc3": {
+		"zh-cn": "条件1",
+		"en": "Condition 1"
+	},
+	"mbixiw7": {
+		"zh-cn": "请输入报警名称",
+		"en": "Please enter the alert name"
+	},
+	"v0cwon7": {
+		"zh-cn": "请选择报警级别",
+		"en": "Please select the alert level"
+	},
+	"xhf8957": {
+		"zh-cn": "请选择触发规则",
+		"en": "Please select the trigger rule"
+	},
+	"wzoab57": {
+		"zh-cn": "请选择收敛规则",
+		"en": "Please select the convergence rule"
+	},
+	"fli1": {
+		"zh-cn": "件",
+		"en": "Piece"
+	},
+	"g660zo6": {
+		"zh-cn": "报警配置详情",
+		"en": "Alert Configuration Details"
+	},
+	"5eb57s6": {
+		"zh-cn": "编辑报警配置",
+		"en": "Edit"
+	},
+	"i0mt2": {
+		"zh-cn": "条件",
+		"en": "Conditions"
+	},
+	"qv9hm28": {
+		"zh-cn": "最多添加五个条件",
+		"en": "Add up to five conditions at most"
+	},
+	"bllhxw4": {
+		"zh-cn": "基础模式",
+		"en": "Basic Mode"
+	},
+	"leg52": {
+		"zh-cn": "等于",
+		"en": "Equal to"
+	},
+	"c0ylu3": {
+		"zh-cn": "不等于",
+		"en": "Not equal to"
+	},
+	"xhl3ft7": {
+		"zh-cn": "请选择触发条件",
+		"en": "Please select the trigger condition"
+	},
+	"v5g0ra": {
+		"zh-cn": "请选择触发子属性参数",
+		"en": "Please select the trigger sub-attribute parameter"
+	},
+	"6r6ht39": {
+		"zh-cn": "请选择触发属性参数",
+		"en": "Please select the trigger attribute parameter"
+	},
+	"xheus57": {
+		"zh-cn": "请选择触发设备",
+		"en": "Please select the trigger Equipment"
+	},
+	"vzknoz9": {
+		"zh-cn": "请填写完整触发条件",
+		"en": "Please fill in the complete trigger conditions"
+	},
+	"vzesib9": {
+		"zh-cn": "请填写完整触发规则",
+		"en": "Please fill in the complete trigger rules"
+	},
+	"yhoq1z9": {
+		"zh-cn": "请填写完整收敛规则",
+		"en": "Please fill in the complete convergence rule"
+	},
+	"gv4l2vn": {
+		"zh-cn": "消息通知信息不完整，不保存通知消息，是否确认？",
+		"en": "The notification information message is incomplete and the notification message is NOT saved. Confirm?"
+	},
+	"up2ce59": {
+		"zh-cn": "请选择报警记录状态",
+		"en": "Please select the alert record status"
+	},
+	"ysppa5b": {
+		"zh-cn": "请输入报警名称、关键字",
+		"en": "Please enter the alert name and keywords"
+	},
+	"d12nsc4": {
+		"zh-cn": "批量确认",
+		"en": "Batch confirmation"
+	},
+	"b756d34": {
+		"zh-cn": "报警ID",
+		"en": "Alert ID"
+	},
+	"b7tdut4": {
+		"zh-cn": "报警设备",
+		"en": "Alert Equipment"
+	},
+	"b7r4cg4": {
+		"zh-cn": "报警级别",
+		"en": "Alert Level"
+	},
+	"b7jhv44": {
+		"zh-cn": "报警内容",
+		"en": "Alert Content"
+	},
+	"b7naje4": {
+		"zh-cn": "报警时间",
+		"en": "Alert Time"
+	},
+	"k1e32": {
+		"zh-cn": "状态",
+		"en": "Status"
+	},
+	"ecmeg3": {
+		"zh-cn": "已确认",
+		"en": "Confirmed"
+	},
+	"ekx8b3": {
+		"zh-cn": "待确认",
+		"en": "To be Confirmed"
+	},
+	"aglxgk4": {
+		"zh-cn": "一键确认",
+		"en": "One-click Confirmation"
+	},
+	"um0ooj6": {
+		"zh-cn": "当日报警记录",
+		"en": "Today Alert Record"
+	},
+	"dcsg3e4": {
+		"zh-cn": "暂无报警",
+		"en": "No Alert for the time being"
+	},
+	"f9g0yk6": {
+		"zh-cn": "今日报警记录",
+		"en": "Today's Alert Record"
+	},
+	"b7tgcb4": {
+		"zh-cn": "报警详情",
+		"en": "Details"
+	},
+	"hr3eus4": {
+		"zh-cn": "触发设备",
+		"en": "Trigger Equipment"
+	},
+	"aa57yi4": {
+		"zh-cn": "产品类别",
+		"en": "Product Category"
+	},
+	"hqsy464": {
+		"zh-cn": "触发事件",
+		"en": "Trigger Event"
+	},
+	"hqve5w4": {
+		"zh-cn": "触发属性",
+		"en": "Trigger Attribute"
+	},
+	"kltyp3": {
+		"zh-cn": "触发值",
+		"en": "Trigger Value"
+	},
+	"biyzkw4": {
+		"zh-cn": "基本信息",
+		"en": "Basic Information"
+	},
+	"2jb6fo5": {
+		"zh-cn": "请输入名称",
+		"en": "Please enter the name"
+	},
+	"2egg115": {
+		"zh-cn": "请选择级别",
+		"en": "Please select the level"
+	},
+	"hqx6744": {
+		"zh-cn": "触发条件",
+		"en": "Trigger Condition"
+	},
+	"xj410l6": {
+		"zh-cn": "添加触发条件",
+		"en": "Add"
+	},
+	"hqwz8h4": {
+		"zh-cn": "触发方式",
+		"en": "Trigger Method"
+	},
+	"xhlaeg7": {
+		"zh-cn": "请选择触发方式",
+		"en": "Please select the trigger method"
+	},
+	"c25h4k4": {
+		"zh-cn": "属性触发",
+		"en": "Attribute Trigger"
+	},
+	"a8v35i4": {
+		"zh-cn": "事件触发",
+		"en": "Event Trigger"
+	},
+	"a8lvss4": {
+		"zh-cn": "事件列表",
+		"en": "Event List"
+	},
+	"2eon9a5": {
+		"zh-cn": "请选择事件",
+		"en": "Please select the event"
+	},
+	"c1wd2v4": {
+		"zh-cn": "属性参数",
+		"en": "Attribute Parameters"
+	},
+	"a97ea14": {
+		"zh-cn": "上报参数",
+		"en": "Report Parameters"
+	},
+	"vui5f27": {
+		"zh-cn": "请选择属性参数",
+		"en": "Please select the attribute parameters"
+	},
+	"dxepon5": {
+		"zh-cn": "子属性参数",
+		"en": "Sub-attribute Parameters"
+	},
+	"l72nr3": {
+		"zh-cn": "请选择",
+		"en": "Please select"
+	},
+	"hr31ds4": {
+		"zh-cn": "触发规则",
+		"en": "Trigger Rule"
+	},
+	"lu6zhm6": {
+		"zh-cn": "报警收敛规则",
+		"en": "Alert Convergence Rule"
+	},
+	"b7mwch4": {
+		"zh-cn": "报警收敛",
+		"en": "Alert Convergence"
+	},
+	"e85vzm4": {
+		"zh-cn": "消息通知",
+		"en": "Message Notification"
+	},
+	"wk47uf7": {
+		"zh-cn": "请选择通知模版",
+		"en": "Please select the notification template"
+	},
+	"2j7m1y5": {
+		"zh-cn": "请输入标题",
+		"en": "Please enter the title"
+	},
+	"dv11ln4": {
+		"zh-cn": "模版内容",
+		"en": "Template Content"
+	},
+	"azul7i4": {
+		"zh-cn": "参数设置",
+		"en": "Parameter Setting"
+	},
+	"l6wdl3": {
+		"zh-cn": "请输入",
+		"en": "Please enter"
+	},
+	"75dfwje": {
+		"zh-cn": "请选择通知人（可自定义输入）",
+		"en": "Please select the notificator (customizable input is available)"
+	},
+	"flrstw7": {
+		"zh-cn": "请输入角色名称",
+		"en": "Please enter the role name"
+	},
+	"9rrai38": {
+		"zh-cn": "是否删除该角色？",
+		"en": "Should this character be deleted?"
+	},
+	"6y12p8": {
+		"zh-cn": "请输入用户组名称",
+		"en": "Please enter the user group name"
+	},
+	"2ehz0a5": {
+		"zh-cn": "请选择用户",
+		"en": "Please select a user"
+	},
+	"u2khe37": {
+		"zh-cn": "请选择产品品类",
+		"en": "Please select the product category"
+	},
+	"uz0i1v6": {
+		"zh-cn": "添加用户成功",
+		"en": "User added successfully"
+	},
+	"lj60309": {
+		"zh-cn": "是否删除该用户组？",
+		"en": "Should this user group be deleted?"
+	},
+	"x8j4e6a": {
+		"zh-cn": "请选择要删除的设备！",
+		"en": "Please select the Equipment you want to delete!"
+	},
+	"wphb7f9": {
+		"zh-cn": "是否批量删除设备？",
+		"en": "Are Equipments to be deleted in batches?"
+	},
+	"9ro7as8": {
+		"zh-cn": "是否删除该设备？",
+		"en": "Should this Equipment be deleted?"
+	},
+	"xbsnk4a": {
+		"zh-cn": "请选择要删除的用户！",
+		"en": "Please select the user you want to delete!"
+	},
+	"wsqudd9": {
+		"zh-cn": "是否批量删除用户？",
+		"en": "Should users be deleted in batches?"
+	},
+	"9uxqgq8": {
+		"zh-cn": "是否删除该用户？",
+		"en": "Should this user be deleted?"
+	},
+	"br3runb": {
+		"zh-cn": "请输入正确的电话号码!",
+		"en": "Please enter the correct phone number!"
+	},
+	"p31ihj9": {
+		"zh-cn": "两次输入密码不一致",
+		"en": "The passwords entered twice were inconsistent"
+	},
+	"hrcq067": {
+		"zh-cn": "请输入确认密码",
+		"en": "Please enter the confirmation password"
+	},
+	"nf0yk06": {
+		"zh-cn": "部门不能为空",
+		"en": "The department cannot be empty"
+	},
+	"icbjnp7": {
+		"zh-cn": "请输入用户名称",
+		"en": "Please enter the user name"
+	},
+	"j099soo": {
+		"zh-cn": "密码应当至少8位且含有数字、大小写字母及特殊字符",
+		"en": "Passwords should be at least 8 characters and contain numbers, upper and lower case letters, and special characters"
+	},
+	"2eea3t5": {
+		"zh-cn": "请选择角色",
+		"en": "Please select a role"
+	},
+	"xtjjzq8": {
+		"zh-cn": "请先选中左侧部门",
+		"en": "Please select the department first"
+	},
+	"nyp5u98": {
+		"zh-cn": "请选择表格中用户",
+		"en": "Please select the user in the table"
+	},
+	"au5q134": {
+		"zh-cn": "冻结成功",
+		"en": "Frozen successfully"
+	},
+	"hqjdfr4": {
+		"zh-cn": "解冻成功",
+		"en": "Unfrozen successfully"
+	},
+	"sez2tj8": {
+		"zh-cn": "等级必须为正整数",
+		"en": "The grade must be a positive integer"
+	},
+	"emqwes7": {
+		"zh-cn": "请输入部门名称",
+		"en": "Please enter the department name"
+	},
+	"e86t394": {
+		"zh-cn": "添加部门",
+		"en": "Add"
+	},
+	"gms8zf4": {
+		"zh-cn": "编辑部门",
+		"en": "Edit"
+	},
+	"ljxcgi9": {
+		"zh-cn": "请先选中某个部门！",
+		"en": "Please select a certain department first!"
+	},
+	"eo09ql5": {
+		"zh-cn": "添加成功!",
+		"en": "Add successful!"
+	},
+	"aellqi5": {
+		"zh-cn": "更新成功!",
+		"en": "Update successful!"
+	},
+	"gme1": {
+		"zh-cn": "否",
+		"en": "No"
+	},
+	"k6n1": {
+		"zh-cn": "是",
+		"en": "Yes"
+	},
+	"qbbl5c7": {
+		"zh-cn": "输入关键字搜索",
+		"en": "Enter keywords to search"
+	},
+	"d864s44": {
+		"zh-cn": "新建流程",
+		"en": "Create"
+	},
+	"e9ygzp4": {
+		"zh-cn": "流程ID",
+		"en": "Process ID"
+	},
+	"eaddyl4": {
+		"zh-cn": "流程名称",
+		"en": "Process Name"
+	},
+	"chizf3": {
+		"zh-cn": "创建人",
+		"en": "Creator"
+	},
+	"eamqyx4": {
+		"zh-cn": "流程详情",
+		"en": "Details"
+	},
+	"gxigca4": {
+		"zh-cn": "节点名称",
+		"en": "Node Name"
+	},
+	"nzav628": {
+		"zh-cn": "节点名称不能为空",
+		"en": "The node name cannot be empty"
+	},
+	"ro52bw5": {
+		"zh-cn": "节点审核人",
+		"en": "Node Reviewer"
+	},
+	"42w0m49": {
+		"zh-cn": "节点审核人不能为空",
+		"en": "The node reviewer cannot be empty"
+	},
+	"20vz1x8": {
+		"zh-cn": "请选择节点审核人",
+		"en": "Please select the node reviewer"
+	},
+	"e845ks4": {
+		"zh-cn": "添加节点",
+		"en": "Add"
+	},
+	"7ikfar6": {
+		"zh-cn": "请输入标签名",
+		"en": "Please enter the label name"
+	},
+	"7j270r6": {
+		"zh-cn": "请输入数据值",
+		"en": "Please enter the data value"
+	},
+	"2j4hnr5": {
+		"zh-cn": "请输入类型",
+		"en": "Please enter the type"
+	},
+	"x8ic62a": {
+		"zh-cn": "请选择要删除的记录！",
+		"en": "Please select the records you want to delete!"
+	},
+	"wv1is09": {
+		"zh-cn": "是否批量删除数据？",
+		"en": "Should data be deleted in batches?"
+	},
+	"n9dqgm9": {
+		"zh-cn": "是否删除该条数据？",
+		"en": "Should this piece of data be deleted?"
+	},
+	"f1ow2": {
+		"zh-cn": "发送",
+		"en": "Send"
+	},
+	"ij5d2": {
+		"zh-cn": "标题",
+		"en": "Title"
+	},
+	"edas2": {
+		"zh-cn": "内容",
+		"en": "Content"
+	},
+	"cyvze3": {
+		"zh-cn": "发送人",
+		"en": "Sender"
+	},
+	"f32jt3": {
+		"zh-cn": "接收人",
+		"en": "Recipient"
+	},
+	"b67b5j4": {
+		"zh-cn": "发送消息",
+		"en": "Send a message"
+	},
+	"1rkhj4": {
+		"zh-cn": "IP地址",
+		"en": "IP Address"
+	},
+	"ai9edl4": {
+		"zh-cn": "修改时间",
+		"en": "Modification Time"
+	},
+	"cime2n5": {
+		"zh-cn": "最后修改人",
+		"en": "Last Modifier"
+	},
+	"no6t53": {
+		"zh-cn": "黑名单",
+		"en": "Blacklist"
+	},
+	"y4xxqz6": {
+		"zh-cn": "系统管理日志",
+		"en": "System Management Log"
+	},
+	"tbce5c6": {
+		"zh-cn": "设备管理日志",
+		"en": "Equipment Management Log"
+	},
+	"tie6bl6": {
+		"zh-cn": "设备离线日志",
+		"en": "Equipment Offline Log"
+	},
+	"ge4eao6": {
+		"zh-cn": "智能远控日志",
+		"en": "Intelligent Remote Control Log"
+	},
+	"eimo176": {
+		"zh-cn": "数据管理日志",
+		"en": "Data Management Log"
+	},
+	"il3hn44": {
+		"zh-cn": "选择类别",
+		"en": "Select the category"
+	},
+	"m2sh2": {
+		"zh-cn": "编号",
+		"en": "No."
+	},
+	"fu00m3": {
+		"zh-cn": "标签名",
+		"en": "Tag Name"
+	},
+	"fc8am3": {
+		"zh-cn": "数据值",
+		"en": "Data Value"
+	},
+	"lnjk2": {
+		"zh-cn": "类型",
+		"en": "Type"
+	},
+	"hrlt2": {
+		"zh-cn": "描述",
+		"en": "Description"
+	},
+	"8j576e6": {
+		"zh-cn": "排序(升序)",
+		"en": "Sort (in ascending order)"
+	},
+	"enc3e35": {
+		"zh-cn": "添加子部门",
+		"en": "Add"
+	},
+	"iwitmt4": {
+		"zh-cn": "部门管理",
+		"en": "Department Management"
+	},
+	"mj3l2": {
+		"zh-cn": "职能",
+		"en": "Function"
+	},
+	"fb4g2": {
+		"zh-cn": "地址",
+		"en": "Address"
+	},
+	"lny62": {
+		"zh-cn": "等级",
+		"en": "Grade"
+	},
+	"d8x4t44": {
+		"zh-cn": "是否职位",
+		"en": "position?"
+	},
+	"d8pu5s4": {
+		"zh-cn": "是否启用",
+		"en": "enable?"
+	},
+	"5zbf5k8": {
+		"zh-cn": "请从左侧选择部门",
+		"en": "Please select the department from the left"
+	},
+	"iwc4g34": {
+		"zh-cn": "部门名称",
+		"en": "Department Name"
+	},
+	"ie0d2": {
+		"zh-cn": "权限",
+		"en": "Permission"
+	},
+	"gmqxqz4": {
+		"zh-cn": "编辑角色",
+		"en": "Edit"
+	},
+	"e85hut4": {
+		"zh-cn": "添加角色",
+		"en": "Add"
+	},
+	"hxb80z4": {
+		"zh-cn": "角色名称",
+		"en": "Role Name"
+	},
+	"hxbzxd4": {
+		"zh-cn": "角色备注",
+		"en": "Remarks"
+	},
+	"dnivja4": {
+		"zh-cn": "权限菜单",
+		"en": "Permission Menu"
+	},
+	"j8pmwa7": {
+		"zh-cn": "请输入流程名称",
+		"en": "Please enter the process name"
+	},
+	"mtfb2": {
+		"zh-cn": "节点",
+		"en": "Node"
+	},
+	"d840gp4": {
+		"zh-cn": "新建成功",
+		"en": "Create successfully"
+	},
+	"n84o829": {
+		"zh-cn": "是否删除该条流程？",
+		"en": "Should this process be deleted?"
+	},
+	"d5q87o9": {
+		"zh-cn": "输入用户组名称搜索",
+		"en": "Enter the user group name to search"
+	},
+	"g4bwfp5": {
+		"zh-cn": "新建用户组",
+		"en": "Create"
+	},
+	"q8144o5": {
+		"zh-cn": "用户组名称",
+		"en": "User Group Name"
+	},
+	"q7rpqp5": {
+		"zh-cn": "用户组说明",
+		"en": "User Group Description"
+	},
+	"devbay4": {
+		"zh-cn": "更新时间",
+		"en": "Update Time"
+	},
+	"hn5w53": {
+		"zh-cn": "用户组",
+		"en": "User Group"
+	},
+	"2jaeja5": {
+		"zh-cn": "请输入备注",
+		"en": "Please enter the remarks"
+	},
+	"4ge7015": {
+		"zh-cn": "查看用户组",
+		"en": "View user groups"
+	},
+	"kgsv2": {
+		"zh-cn": "用户",
+		"en": "User"
+	},
+	"qa66ba8": {
+		"zh-cn": "输入用户名称搜索",
+		"en": "Enter the user name to search"
+	},
+	"y35bju7": {
+		"zh-cn": "添加用户进该组",
+		"en": "Add the user to this group"
+	},
+	"azht8z4": {
+		"zh-cn": "删除用户",
+		"en": "Delete"
+	},
+	"il2byn4": {
+		"zh-cn": "选择用户",
+		"en": "Select a user"
+	},
+	"e81syc4": {
+		"zh-cn": "添加用户",
+		"en": "Add"
+	},
+	"eliw2": {
+		"zh-cn": "冻结",
+		"en": "Frozen"
+	},
+	"i0ivq14": {
+		"zh-cn": "解除冻结",
+		"en": "Unfrozen"
+	},
+	"gmn8ui4": {
+		"zh-cn": "编辑用户",
+		"en": "Edit"
+	},
+	"pgxs2": {
+		"zh-cn": "部门",
+		"en": "Department"
+	},
+	"fcgq33": {
+		"zh-cn": "新密码",
+		"en": "New password"
+	},
+	"frqaup4": {
+		"zh-cn": "确认密码",
+		"en": "Confirm Password"
+	},
+	"o5pc2": {
+		"zh-cn": "角色",
+		"en": "Role"
+	},
+	"asvlvp4": {
+		"zh-cn": "入职时间",
+		"en": "Onboarding Time"
+	},
+	"ikzrh64": {
+		"zh-cn": "选择日期",
+		"en": "Select a date"
+	},
+	"padf2": {
+		"zh-cn": "邮箱",
+		"en": "Email"
+	},
+	"gnzn2": {
+		"zh-cn": "座机",
+		"en": "Office Phone"
+	},
+	"arhkt34": {
+		"zh-cn": "办公地点",
+		"en": "Office Location"
+	},
+	"gfki4v4": {
+		"zh-cn": "维护详情",
+		"en": "Maintenance Details"
+	},
+	"lgrs665": {
+		"zh-cn": "操作设备：",
+		"en": "Operating Equipment"
+	},
+	"i5lba64": {
+		"zh-cn": "设置参数",
+		"en": "Set parameters"
+	},
+	"doq8gr4": {
+		"zh-cn": "查询数据",
+		"en": "Query data"
+	},
+	"gjm02": {
+		"zh-cn": "序号",
+		"en": "No."
+	},
+	"b35b0i4": {
+		"zh-cn": "协议名称",
+		"en": "Agreement Name"
+	},
+	"cwv4ye4": {
+		"zh-cn": "接入方式",
+		"en": "Access Method"
+	},
+	"czv6bp4": {
+		"zh-cn": "接收端口",
+		"en": "Receiving Port"
+	},
+	"i022i04": {
+		"zh-cn": "设备数量",
+		"en": "Number of Equipments"
+	},
+	"bb1r1c4": {
+		"zh-cn": "固件版本",
+		"en": "Firmware Version"
+	},
+	"cs128o4": {
+		"zh-cn": "所属产品",
+		"en": "Belonging Product"
+	},
+	"t5o3o86": {
+		"zh-cn": "选择所属产品",
+		"en": "Select the belonging product"
+	},
+	"bawpmn4": {
+		"zh-cn": "固件名称",
+		"en": "Firmware Name"
+	},
+	"pn524v6": {
+		"zh-cn": "输入固件名称",
+		"en": "Enter the firmware name"
+	},
+	"h8m1f3": {
+		"zh-cn": "版本号",
+		"en": "Version Number"
+	},
+	"3vb50h5": {
+		"zh-cn": "输入版本号",
+		"en": "Enter the version number"
+	},
+	"euh8oc4": {
+		"zh-cn": "版本序号",
+		"en": "Version Serial Number"
+	},
+	"m3kj366": {
+		"zh-cn": "输入版本序号",
+		"en": "Enter the version serial number"
+	},
+	"fxjc3p4": {
+		"zh-cn": "签名方式",
+		"en": "Signature Method"
+	},
+	"wb6dj96": {
+		"zh-cn": "选择签名方式",
+		"en": "Select the signature method"
+	},
+	"igfmkh4": {
+		"zh-cn": "输入签名",
+		"en": "Enter signature"
+	},
+	"d4xyhx4": {
+		"zh-cn": "文件上传",
+		"en": "File upload"
+	},
+	"75e6p78": {
+		"zh-cn": "您还未添加模拟器",
+		"en": "You haven't added the simulator yet"
+	},
+	"e5mns3": {
+		"zh-cn": "已停止",
+		"en": "Has stopped"
+	},
+	"lpxkh3": {
+		"zh-cn": "运行中",
+		"en": "Working"
+	},
+	"g0wne3": {
+		"zh-cn": "模拟器",
+		"en": "Simulator"
+	},
+	"blh1h04": {
+		"zh-cn": "基础信息",
+		"en": "Basic Information"
+	},
+	"ipcq3u4": {
+		"zh-cn": "运行信息",
+		"en": "Operation Information"
+	},
+	"btcrz3": {
+		"zh-cn": "上一步",
+		"en": "Previous Step"
+	},
+	"btdio3": {
+		"zh-cn": "下一步",
+		"en": "Next Step"
+	},
+	"heqc2": {
+		"zh-cn": "提交",
+		"en": "Submit"
+	},
+	"ek24ph4": {
+		"zh-cn": "点位编号",
+		"en": "Location Number"
+	},
+	"iz0w5e7": {
+		"zh-cn": "请输入点位编号",
+		"en": "Please enter the location number"
+	},
+	"ejv0on4": {
+		"zh-cn": "点位名称",
+		"en": "Location Name"
+	},
+	"iz80687": {
+		"zh-cn": "请输入点位名称",
+		"en": "Please enter the location name"
+	},
+	"ffyppe4": {
+		"zh-cn": "监测对象",
+		"en": "Monitor Object"
+	},
+	"z8ki1l7": {
+		"zh-cn": "请选择监测对象",
+		"en": "Please select the monitor object"
+	},
+	"ffzpq24": {
+		"zh-cn": "监测指标",
+		"en": "Monitor Indicators"
+	},
+	"z8li297": {
+		"zh-cn": "请选择监测指标",
+		"en": "Please select the monitor indicators"
+	},
+	"toj58m7": {
+		"zh-cn": "珠基高程修正值",
+		"en": "The correction value of the Zhuji elevation"
+	},
+	"hktwwfa": {
+		"zh-cn": "请输入珠基高程修正值",
+		"en": "Please enter the Zhuji elevation correction value"
+	},
+	"x8mf8e7": {
+		"zh-cn": "黄基高程修正值",
+		"en": "Huangji Elevation Correction Value"
+	},
+	"poseeja": {
+		"zh-cn": "请输入黄基高程修正值",
+		"en": "Please enter the Huangji elevation correction value"
+	},
+	"6rxzfa6": {
+		"zh-cn": "排水系统类型",
+		"en": "Drainage System Type"
+	},
+	"crfmwr4": {
+		"zh-cn": "所在片区",
+		"en": "Belonging Area"
+	},
+	"wk1f8y7": {
+		"zh-cn": "请选择所在片区",
+		"en": "Please select your belonging area"
+	},
+	"csb88e4": {
+		"zh-cn": "所属街镇",
+		"en": "Belonging Town or Street"
+	},
+	"wkx0kl7": {
+		"zh-cn": "请选择所属街镇",
+		"en": "Please select the belonging town or steet"
+	},
+	"ccbnxt7": {
+		"zh-cn": "监测点周边描述",
+		"en": "Description of the surrounding area of the monitor point"
+	},
+	"og0wa0a": {
+		"zh-cn": "请输入监测点周边描述",
+		"en": "Please enter the description of the surrounding area of the monitor point"
+	},
+	"bd3x1w4": {
+		"zh-cn": "地图打点",
+		"en": "Map Dot"
+	},
+	"2j42005": {
+		"zh-cn": "请输入经度",
+		"en": "Please enter the longitude"
+	},
+	"2j42u55": {
+		"zh-cn": "请输入纬度",
+		"en": "Please enter the latitude."
+	},
+	"sjfzxl6": {
+		"zh-cn": "管点编码搜索",
+		"en": "Point Code Search"
+	},
+	"cc6fld4": {
+		"zh-cn": "开启捕获",
+		"en": "Enable capture"
+	},
+	"xlom365": {
+		"zh-cn": "平面坐标X",
+		"en": "Planar Coordinate X"
+	},
+	"becctz8": {
+		"zh-cn": "请输入平面坐标X",
+		"en": "Please enter the planar coordinate X"
+	},
+	"xlom375": {
+		"zh-cn": "平面坐标Y",
+		"en": "Planar Coordinates Y"
+	},
+	"beccty8": {
+		"zh-cn": "请输入平面坐标Y",
+		"en": "Please enter the planar coordinates Y"
+	},
+	"eumqnr4": {
+		"zh-cn": "物探点号",
+		"en": "Geophysical Exploration Point Number"
+	},
+	"ioga747": {
+		"zh-cn": "请输入物探点号",
+		"en": "Please enter the geophysical exploration point number"
+	},
+	"e0disb7": {
+		"zh-cn": "设施对象标识码",
+		"en": "Facility Object Identification Code"
+	},
+	"q42r4ia": {
+		"zh-cn": "请输入设施对象标识码",
+		"en": "Please enter the facility object identification code"
+	},
+	"cscjoa4": {
+		"zh-cn": "所属道路",
+		"en": "Belonging Road"
+	},
+	"kqqh6l7": {
+		"zh-cn": "请输入所属道路",
+		"en": "Please enter the belonging road"
+	},
+	"e32z2": {
+		"zh-cn": "保存",
+		"en": "Save"
+	},
+	"x8cljk7": {
+		"zh-cn": "请选择设备类型",
+		"en": "Please select the Equipment type"
+	},
+	"fiwqeb7": {
+		"zh-cn": "请输入设备编码",
+		"en": "Please enter the Equipment code"
+	},
+	"po31": {
+		"zh-cn": "至",
+		"en": "To"
+	},
+	"9sv65z5": {
+		"zh-cn": "迁移起日期",
+		"en": "Start Date"
+	},
+	"9nvggy5": {
+		"zh-cn": "迁移止日期",
+		"en": "End Date"
+	},
+	"sb01pn7": {
+		"zh-cn": "关键字模糊搜索",
+		"en": "Keyword Fuzzy Search"
+	},
+	"hpqe2": {
+		"zh-cn": "搜索",
+		"en": "Search"
+	},
+	"d8c0104": {
+		"zh-cn": "新建迁移",
+		"en": "Create"
+	},
+	"1j4qha6": {
+		"zh-cn": "监测设备编码",
+		"en": "Monitor Equipment Code"
+	},
+	"sddga76": {
+		"zh-cn": "当前点位编号",
+		"en": "Current Point Number"
+	},
+	"i05o3d4": {
+		"zh-cn": "设备类型",
+		"en": "Equipment Type"
+	},
+	"p1zog16": {
+		"zh-cn": "历史点位编号",
+		"en": "Historical Point Numbers"
+	},
+	"in1a574": {
+		"zh-cn": "迁移备注",
+		"en": "Remarks"
+	},
+	"in3fsk4": {
+		"zh-cn": "迁移日期",
+		"en": "Migration Date"
+	},
+	"l22rm3": {
+		"zh-cn": "责任人",
+		"en": "Responsible"
+	},
+	"in9srn4": {
+		"zh-cn": "迁移设备",
+		"en": "Migrate Equipment"
+	},
+	"wl8gva7": {
+		"zh-cn": "请选择迁移设备",
+		"en": "Please select the migrate Equipment"
+	},
+	"ffsnrh4": {
+		"zh-cn": "目标点位",
+		"en": "Target Point"
+	},
+	"37ujdq9": {
+		"zh-cn": "请选择迁移目标点位",
+		"en": "Please select the migration target point"
+	},
+	"avik4r4": {
+		"zh-cn": "分组权限",
+		"en": "Group Permissions"
+	},
+	"hvhx2fe": {
+		"zh-cn": "系统支持标准设备类型品类列表",
+		"en": "Supported Standard Equipment Type List"
+	},
+	"i00xum4": {
+		"zh-cn": "设备总数",
+		"en": "Total Number of Equipments"
+	},
+	"ejvsy84": {
+		"zh-cn": "激活总数",
+		"en": "Total Number of Activations"
+	},
+	"cdbek14": {
+		"zh-cn": "当前在线",
+		"en": "Currently Online"
+	},
+	"fj41jf7": {
+		"zh-cn": "请输入设备名称",
+		"en": "Please enter the Equipment name"
+	},
+	"ifcpbv7": {
+		"zh-cn": "请输入生产厂家",
+		"en": "Please enter the manufacturer"
+	},
+	"c45mie4": {
+		"zh-cn": "安装日期",
+		"en": "Installation Date"
+	},
+	"fg26zx4": {
+		"zh-cn": "监测片区",
+		"en": "Monitor Area"
+	},
+	"i34b5h7": {
+		"zh-cn": "请输入监测对象",
+		"en": "Please enter the monitor object"
+	},
+	"i036by4": {
+		"zh-cn": "设备添加",
+		"en": "Add"
+	},
+	"i003w24": {
+		"zh-cn": "设备导入",
+		"en": "Import"
+	},
+	"i004074": {
+		"zh-cn": "设备导出",
+		"en": "Export"
+	},
+	"i9dcxe6": {
+		"zh-cn": "导出配置文件",
+		"en": "Export Configuration File"
+	},
+	"agkaax4": {
+		"zh-cn": "一键激活",
+		"en": "One-click Activation"
+	},
+	"1j4jd06": {
+		"zh-cn": "监测设备编号",
+		"en": "Monitor Equipment Number"
+	},
+	"1wzf9t6": {
+		"zh-cn": "监测点位编号",
+		"en": "Monitor Point Number"
+	},
+	"asq3gi4": {
+		"zh-cn": "入网方式",
+		"en": "Network Access Method"
+	},
+	"i7ej2": {
+		"zh-cn": "未知",
+		"en": "Unknown"
+	},
+	"c4tqn3": {
+		"zh-cn": "互联网",
+		"en": "Internet"
+	},
+	"f8mdr3": {
+		"zh-cn": "政务网",
+		"en": "Government Affairs Network"
+	},
+	"uagdqz6": {
+		"zh-cn": "设备生产厂家",
+		"en": "Equipment Manufacturer"
+	},
+	"d8uhea4": {
+		"zh-cn": "是否激活",
+		"en": "Activate?"
+	},
+	"eaz8t3": {
+		"zh-cn": "已激活",
+		"en": "Activated"
+	},
+	"fnl7p3": {
+		"zh-cn": "未激活",
+		"en": "Not activated"
+	},
+	"i8qjeo4": {
+		"zh-cn": "调试模式",
+		"en": "Debugging Mode"
+	},
+	"h8ul2": {
+		"zh-cn": "打开",
+		"en": "Open"
+	},
+	"x0fj3z6": {
+		"zh-cn": "最后上线时间",
+		"en": "Latest Online Time"
+	},
+	"3kdmqn7": {
+		"zh-cn": "未找到任何设备",
+		"en": "No Equipments Found"
+	},
+	"94s8ipu": {
+		"zh-cn": "设备类型指同一个型号的设备类型，设备就是该型号下的某个设备。",
+		"en": "The Equipment type refers to the type of Equipment of the same model, and the Equipment is a certain Equipment under that model."
+	},
+	"c275fis": {
+		"zh-cn": "创建完设备类型后，需要在该设备类型下创建不同的设备分身。",
+		"en": "After creating the Equipment type, it is necessary to create different Equipment avatars under this Equipment type."
+	},
+	"dtfv804": {
+		"zh-cn": "模板下载",
+		"en": "Template Download"
+	},
+	"i08cbs4": {
+		"zh-cn": "设备详情",
+		"en": "Equipment Details"
+	},
+	"m9wr2": {
+		"zh-cn": "编码",
+		"en": "Code"
+	},
+	"hzz44j4": {
+		"zh-cn": "设备品类",
+		"en": "Equipment Category"
+	},
+	"hzy4qf4": {
+		"zh-cn": "设备信息",
+		"en": "Equipment Information"
+	},
+	"e1qvt3": {
+		"zh-cn": "子设备",
+		"en": "Sub-Equipment"
+	},
+	"yi5bv16": {
+		"zh-cn": "设备历史数据",
+		"en": "Equipment Historical Data"
+	},
+	"i02dy84": {
+		"zh-cn": "设备标签",
+		"en": "Equipment Label"
+	},
+	"lb3uly7": {
+		"zh-cn": "给设备打的标签",
+		"en": "Equipment Label"
+	},
+	"ejyfbf4": {
+		"zh-cn": "点位标签",
+		"en": "Point Label"
+	},
+	"fkjjcr7": {
+		"zh-cn": "给产品打的标签",
+		"en": "Product Label"
+	},
+	"i5klvy4": {
+		"zh-cn": "资产编码",
+		"en": "Asset Code"
+	},
+	"fdieyx7": {
+		"zh-cn": "请输入资产编码",
+		"en": "Please enter the asset code"
+	},
+	"yviaeb6": {
+		"zh-cn": "设备使用状态",
+		"en": "Equipment Usage Status"
+	},
+	"9a39fe9": {
+		"zh-cn": "请输入设备使用状态",
+		"en": "Please enter the Equipment usage status"
+	},
+	"v7dblvl": {
+		"zh-cn": "只允许字母、数字、下划线、连字符的字符组合",
+		"en": "Only combinations of letters, numbers, underscores and hyphens are allowed"
+	},
+	"i06agk4": {
+		"zh-cn": "设备编码",
+		"en": "Equipment Code"
+	},
+	"1j463j6": {
+		"zh-cn": "监测设备系列",
+		"en": "Monitor Equipment Series"
+	},
+	"1ixt7z6": {
+		"zh-cn": "监测设备型号",
+		"en": "Monitor Equipment Model"
+	},
+	"yp8e6t6": {
+		"zh-cn": "设备出厂日期",
+		"en": "Equipment Factory Date"
+	},
+	"det1zn4": {
+		"zh-cn": "权属单位",
+		"en": "Ownership"
+	},
+	"inzy644": {
+		"zh-cn": "运维单位",
+		"en": "Operation and Maintenance"
+	},
+	"c42c504": {
+		"zh-cn": "安装单位",
+		"en": "Installation"
+	},
+	"ejxrne4": {
+		"zh-cn": "点位搜索",
+		"en": "Point Search"
+	},
+	"lp9jl3": {
+		"zh-cn": "运营商",
+		"en": "Operator"
+	},
+	"3caakm6": {
+		"zh-cn": "请选择运营商",
+		"en": "Please select the operator"
+	},
+	"m37b2": {
+		"zh-cn": "经度",
+		"en": "Longitude"
+	},
+	"m2d62": {
+		"zh-cn": "纬度",
+		"en": "Latitude"
+	},
+	"hzzfte4": {
+		"zh-cn": "设备图片",
+		"en": "Equipment Picture"
+	},
+	"icf7x2k": {
+		"zh-cn": "仅支持上传 jpg/png/svg 格式",
+		"en": "Only jpg/png/svg formats are supported for upload"
+	},
+	"mr28aq9": {
+		"zh-cn": "请选择设备入网方式",
+		"en": "Please select the network access method for the Equipment"
+	},
+	"d8per94": {
+		"zh-cn": "是否利旧",
+		"en": "Whether to reuse the old"
+	},
+	"jaiawd8": {
+		"zh-cn": "我创建的设备类型",
+		"en": "The type of Equipment I created"
+	},
+	"n46fhbd": {
+		"zh-cn": "当前用户创建的产品品类列表",
+		"en": "The list of product categories created by the current user"
+	},
+	"eaz7ds7": {
+		"zh-cn": "设备类型品类库",
+		"en": "Equipment Type Category Library"
+	},
+	"bglt0mc": {
+		"zh-cn": "系统支持标准产品品类列表",
+		"en": "Supported List of Standard Product Categories"
+	},
+	"t7ejns6": {
+		"zh-cn": "创建设备类型",
+		"en": "Create"
+	},
+	"1dzzec6": {
+		"zh-cn": "编辑设备类型",
+		"en": "Edit"
+	},
+	"cs2bg84": {
+		"zh-cn": "所属品类",
+		"en": "Belonging Category"
+	},
+	"j5n5p4o": {
+		"zh-cn": "标准品类库中选择的品类，定义了该类设备的物模型，",
+		"en": "The categories selected from the standard category library define the physical model of such Equipments."
+	},
+	"70h6oq": {
+		"zh-cn": "您可以直接选择并快速完成设备类型的功能定义，您也可以",
+		"en": "You can directly select and quickly complete the functional definition of the Equipment type. You can also"
+	},
+	"rqe9bfq": {
+		"zh-cn": "根据实际需要进行扩展和自定义完成设备类型的功能定义。",
+		"en": "Expand and customize according to actual needs to complete the functional definition of the Equipment type."
+	},
+	"xo82x1b": {
+		"zh-cn": "品类的物模型标准来源于",
+		"en": "The Physical Model Standards of the Category are derived from"
+	},
+	"jd5jr3": {
+		"zh-cn": "联盟。",
+		"en": "Alliance."
+	},
+	"hoxd1y9": {
+		"zh-cn": "暂不支持自定义品类",
+		"en": "Custom Categories are not supported for the time being"
+	},
+	"s0spfu9": {
+		"zh-cn": "请选择设备类型品类",
+		"en": "Please select the Equipment type category"
+	},
+	"whwkylb": {
+		"zh-cn": "请输入设备类型、关键字",
+		"en": "Please enter the Equipment type and keywords"
+	},
+	"ajoqngb": {
+		"zh-cn": "您还未创建任何设备类型",
+		"en": "You haven't created any Equipment types yet"
+	},
+	"avqswmu": {
+		"zh-cn": "设备类型是设备的集合，通常是一组具有相同功能定义的设备集合。",
+		"en": "An Equipment type is a collection of Equipments, usually a group of Equipments with the same functional definition."
+	},
+	"d6pbfw17": {
+		"zh-cn": "如果您希望使用平台查看设备上报的数据信息，并对设备进行管理控制，就需要开发设备类型模型",
+		"en": "If you wish to use the platform to view the data information reported by the Equipments and manage and control the Equipments, you need to develop a Equipment type model"
+	},
+	"tbiycc6": {
+		"zh-cn": "设备类型编码",
+		"en": "Equipment Type Code"
+	},
+	"7aca2b6": {
+		"zh-cn": "所属协议类型",
+		"en": "Belonging Agreement Type"
+	},
+	"bl0djj5": {
+		"zh-cn": "是否激活心跳",
+		"en": "Wheather to activate the heartbeat"
+	},
+	"u2stcf8": {
+		"zh-cn": "心跳周期(分钟)",
+		"en": "Heartbeat Loop (Minutes)"
+	},
+	"kv26ds7": {
+		"zh-cn": "请输入心跳周期",
+		"en": "Please enter your heartbeat loop"
+	},
+	"at3tb04": {
+		"zh-cn": "加密方式",
+		"en": "Encryption Method"
+	},
+	"ulpln77": {
+		"zh-cn": "请选择加密方式",
+		"en": "Please select the encryption method"
+	},
+	"tbosx46": {
+		"zh-cn": "设备类型密钥",
+		"en": "Equipment Type Encryption Key"
+	},
+	"ekc8nk4": {
+		"zh-cn": "点击更换",
+		"en": " Click to replace"
+	},
+	"ek7w3c4": {
+		"zh-cn": "点击上传",
+		"en": " Click to upload"
+	},
+	"xzpkc35": {
+		"zh-cn": "仅支持上传",
+		"en": "Only supports upload"
+	},
+	"i91v2": {
+		"zh-cn": "格式",
+		"en": "Format"
+	},
+	"ayhlf14": {
+		"zh-cn": "功能定义",
+		"en": "Function Definition"
+	},
+	"eoq8aa7": {
+		"zh-cn": "添加自定义功能",
+		"en": "Add"
+	},
+	"5no3a06": {
+		"zh-cn": "编辑功能定义",
+		"en": "Edit"
+	},
+	"gd7lsq6": {
+		"zh-cn": "物模型TSL",
+		"en": "Physical Model TSL"
+	},
+	"fwzfr3": {
+		"zh-cn": "标识符",
+		"en": "Identifier"
+	},
+	"d7r5da4": {
+		"zh-cn": "数据类型",
+		"en": "Data Type"
+	},
+	"d7li7h4": {
+		"zh-cn": "数据定义",
+		"en": "Data Definition"
+	},
+	"ajcl87": {
+		"zh-cn": "是否在地图展示",
+		"en": "Whether it is displayed on the map"
+	},
+	"1uu2v77": {
+		"zh-cn": "是否在曲线展示",
+		"en": "Whether it is displayed on the curve"
+	},
+	"4jah9n6": {
+		"zh-cn": "曲线默认显示",
+		"en": "Default Display on the Curve"
+	},
+	"erte2": {
+		"zh-cn": "发布",
+		"en": "Publish"
+	},
+	"iih8dx4": {
+		"zh-cn": "退出编辑",
+		"en": "Exit"
+	},
+	"erem2": {
+		"zh-cn": "功能",
+		"en": "Function"
+	},
+	"mkmh1y7": {
+		"zh-cn": "请输入功能名称",
+		"en": "Please enter the function name"
+	},
+	"3i2kog6": {
+		"zh-cn": "请选择标识符",
+		"en": "Please select the identifier"
+	},
+	"x0cxph7": {
+		"zh-cn": "请选择数据类型",
+		"en": "Please select the data type"
+	},
+	"e7tnv3": {
+		"zh-cn": "布尔值",
+		"en": "Boolean value"
+	},
+	"ebvvs3": {
+		"zh-cn": "如：开",
+		"en": "For example: On"
+	},
+	"ebt7f3": {
+		"zh-cn": "如：关",
+		"en": "For example: Off"
+	},
+	"ax1uk74": {
+		"zh-cn": "取值范围",
+		"en": "Value Range"
+	},
+	"j35m2": {
+		"zh-cn": "步长",
+		"en": "Step Length"
+	},
+	"2j721p5": {
+		"zh-cn": "请输入步长",
+		"en": "Please enter the step length"
+	},
+	"ely02": {
+		"zh-cn": "单位",
+		"en": "Unit"
+	},
+	"2jbj9b5": {
+		"zh-cn": "请输入单位",
+		"en": "Please enter the unit"
+	},
+	"d7vfyd4": {
+		"zh-cn": "数据长度",
+		"en": "Data Length"
+	},
+	"kb7kwi7": {
+		"zh-cn": "请输入数据长度",
+		"en": "Please enter the data length"
+	},
+	"fkfmd3": {
+		"zh-cn": "枚举项",
+		"en": "Enumeration Item"
+	},
+	"crci63": {
+		"zh-cn": "参数值",
+		"en": "Parameter Value"
+	},
+	"aznvxr4": {
+		"zh-cn": "参数描述",
+		"en": "Parameter Description"
+	},
+	"ru4ffi7": {
+		"zh-cn": "参数值不能为空",
+		"en": "The parameter value cannot be empty"
+	},
+	"p9ugi56": {
+		"zh-cn": "编号如'0'",
+		"en": "Numbers such as '0"
+	},
+	"6e6zun8": {
+		"zh-cn": "参数描述不能为空",
+		"en": "The parameter description cannot be empty"
+	},
+	"fcae1w8": {
+		"zh-cn": "对该枚举项的描述",
+		"en": "The description of this enumeration item"
+	},
+	"z1rbfp6": {
+		"zh-cn": "+添加枚举项",
+		"en": "+ Add"
+	},
+	"fq90j3": {
+		"zh-cn": "格式化",
+		"en": "Formatting"
+	},
+	"vxkmzn8": {
+		"zh-cn": "请选择格式化结构",
+		"en": "Please select the formatting structure"
+	},
+	"9selvk7": {
+		"zh-cn": "JSON 对象",
+		"en": "JSON Object"
+	},
+	"eid7ef5": {
+		"zh-cn": "参数名称：",
+		"en": "Parameter Name"
+	},
+	"adohlc4": {
+		"zh-cn": "不能为空",
+		"en": "Can't be empty."
+	},
+	"y1nbch6": {
+		"zh-cn": "+ 新增参数",
+		"en": "+ New"
+	},
+	"d8woju4": {
+		"zh-cn": "是否索引",
+		"en": "Whether to index"
+	},
+	"bd2y1f4": {
+		"zh-cn": "地图展示",
+		"en": "Map Display"
+	},
+	"bxndrf6": {
+		"zh-cn": "曲线数据返回",
+		"en": "Return"
+	},
+	"i05fxq4": {
+		"zh-cn": "读写类型",
+		"en": "Read and Write Types"
+	},
+	"o9a62": {
+		"zh-cn": "读写",
+		"en": "Read and Writing"
+	},
+	"f1ht2": {
+		"zh-cn": "只读",
+		"en": "Read-only"
+	},
+	"i5e7y34": {
+		"zh-cn": "调用方式",
+		"en": "Call Method"
+	},
+	"ig8yow4": {
+		"zh-cn": "输入参数",
+		"en": "Input Parameters"
+	},
+	"igc16d4": {
+		"zh-cn": "输出参数",
+		"en": "Output Parameters"
+	},
+	"a8stq34": {
+		"zh-cn": "事件类型",
+		"en": "Event Type"
+	},
+	"4grjkj5": {
+		"zh-cn": "查看物模型",
+		"en": "View the object model"
+	},
+	"rbblscu": {
+		"zh-cn": "物模型是对设备在云端的功能描述，包括设备的属性、服务和事件。",
+		"en": "The object model is the description of the functions of the Equipment in the cloud, including the Equipment's attributes, services, and events."
+	},
+	"14l50br": {
+		"zh-cn": "物联网平台通过定义一种物的描述语言来描述物模型，称之为",
+		"en": "The Internet of Things platform describes the object model by defining a description language for the object, which is called"
+	},
+	"ghf1": {
+		"zh-cn": "即",
+		"en": "namely"
+	},
+	"pfsx2": {
+		"zh-cn": "采用",
+		"en": "Adopt"
+	},
+	"3xff168": {
+		"zh-cn": "格式，您可以根据",
+		"en": "Format, you can refer to"
+	},
+	"evg5g4s": {
+		"zh-cn": "组装上报设备的数据。您可以复制完整物模型，用于应用开发。",
+		"en": "Data of Assemble and Report Equipment. You can copy the complete object model for application development."
+	},
+	"pvpp645": {
+		"zh-cn": "接入服务器",
+		"en": "Access Server"
+	},
+	"ji59j18": {
+		"zh-cn": "请选择接入服务器",
+		"en": "Please select the access server"
+	},
+	"gldnqc4": {
+		"zh-cn": "网络通道",
+		"en": "Network Channel"
+	},
+	"gla0d74": {
+		"zh-cn": "网络类型",
+		"en": "Network Type"
+	},
+	"yn899q7": {
+		"zh-cn": "请选择网络类型",
+		"en": "Please select the network type"
+	},
+	"is29ju4": {
+		"zh-cn": "通道编号",
+		"en": "Channel Number"
+	},
+	"irv5j04": {
+		"zh-cn": "通道名称",
+		"en": "Channel Name"
+	},
+	"aarcmn4": {
+		"zh-cn": "主机地址",
+		"en": "Host Address"
+	},
+	"ldck2": {
+		"zh-cn": "端口",
+		"en": "Port"
+	},
+	"32dfhv5": {
+		"zh-cn": "固定消息头",
+		"en": "Fixed Message Header"
+	},
+	"qtzf7g8": {
+		"zh-cn": "数据长度起始字节",
+		"en": "The start bytes of data length"
+	},
+	"smh0jo8": {
+		"zh-cn": "数据长度结束字节",
+		"en": "The end bytes of data length"
+	},
+	"t13jo95": {
+		"zh-cn": "从设备地址",
+		"en": "From Equipment Address 还是SlaveEquipment Address"
+	},
+	"x2vm506": {
+		"zh-cn": "通用数据接入",
+		"en": "General Data Access"
+	},
+	"cwze2p4": {
+		"zh-cn": "接入编号",
+		"en": "Access Number"
+	},
+	"km3ms67": {
+		"zh-cn": "请输入接入编号",
+		"en": "Please enter the access number"
+	},
+	"cwsa1v4": {
+		"zh-cn": "接入名称",
+		"en": "Access Name"
+	},
+	"kmaqt07": {
+		"zh-cn": "请输入接入名称",
+		"en": "Please enter the access name"
+	},
+	"d7usqf4": {
+		"zh-cn": "数据通道",
+		"en": "Data Channel"
+	},
+	"il762h4": {
+		"zh-cn": "选择通道",
+		"en": "Select channel"
+	},
+	"d7timj4": {
+		"zh-cn": "数据解析",
+		"en": "Data Parsing"
+	},
+	"t00dg06": {
+		"zh-cn": "添加数据解析",
+		"en": "Add"
+	},
+	"ruwh2e8": {
+		"zh-cn": "请输入topic",
+		"en": "Please enter topic"
+	},
+	"3xx5ky6": {
+		"zh-cn": "请选择qos",
+		"en": "Please select qos"
+	},
+	"ywuttq6": {
+		"zh-cn": "设备信息来源",
+		"en": "Source of Equipment Information"
+	},
+	"hsse2": {
+		"zh-cn": "数据",
+		"en": "Data"
+	},
+	"fl11": {
+		"zh-cn": "以",
+		"en": "To"
+	},
+	"apqj0s4": {
+		"zh-cn": "分割，第",
+		"en": "Division, th"
+	},
+	"jz9v65a": {
+		"zh-cn": "个数据为产品编号，第",
+		"en": "The data is the product number, th"
+	},
+	"a56byc8": {
+		"zh-cn": "个数据为设备编号",
+		"en": "the data is the Equipment number"
+	},
+	"i063ca4": {
+		"zh-cn": "设备编号",
+		"en": "Equipment Number"
+	},
+	"fnol13": {
+		"zh-cn": "时间戳",
+		"en": "Timestamp"
+	},
+	"gakqv64": {
+		"zh-cn": "系统时间",
+		"en": "System Time"
+	},
+	"htv0hp4": {
+		"zh-cn": "解析类型",
+		"en": "Parsing Type"
+	},
+	"xen9587": {
+		"zh-cn": "请选择解析类型",
+		"en": "Please select the parsing type"
+	},
+	"gppc284": {
+		"zh-cn": "脚本代码",
+		"en": "Script Code"
+	},
+	"i42h9c4": {
+		"zh-cn": "请求路径",
+		"en": "Request Path"
+	},
+	"azrrvi4": {
+		"zh-cn": "参数类型",
+		"en": "Parameter Type"
+	},
+	"usdk7p7": {
+		"zh-cn": "请选择参数类型",
+		"en": "Please select the parameter type"
+	},
+	"cvp41e4": {
+		"zh-cn": "指定获取",
+		"en": "Specified Acquisition"
+	},
+	"j0frq16": {
+		"zh-cn": "json获取",
+		"en": "JSON Acquisition"
+	},
+	"i3vpnr4": {
+		"zh-cn": "请求方法",
+		"en": "Request Method"
+	},
+	"x4mjz67": {
+		"zh-cn": "请选择请求方法",
+		"en": "Please select the request method"
+	},
+	"g5242": {
+		"zh-cn": "定时",
+		"en": "Timing"
+	},
+	"cps4dy4": {
+		"zh-cn": "成功响应",
+		"en": "Successful Response"
+	},
+	"bu2mij4": {
+		"zh-cn": "失败响应",
+		"en": "Failed Response"
+	},
+	"i3sm6x4": {
+		"zh-cn": "请求参数",
+		"en": "Request Parameters"
+	},
+	"udemlc7": {
+		"zh-cn": "请选择传输方式",
+		"en": "Please select the transmission method"
+	},
+	"7ln2226": {
+		"zh-cn": "请输入参数名",
+		"en": "Please enter the parameter name"
+	},
+	"crd9b3": {
+		"zh-cn": "参数名",
+		"en": "Parameter Name"
+	},
+	"7ln2t76": {
+		"zh-cn": "请输入参数值",
+		"en": "Please enter the parameter values"
+	},
+	"g8ll2": {
+		"zh-cn": "属性",
+		"en": "Attribute"
+	},
+	"dsjv2": {
+		"zh-cn": "事件",
+		"en": "Event"
+	},
+	"fea6c75": {
+		"zh-cn": "功能标识符",
+		"en": "Functional Identifier"
+	},
+	"bzykft4": {
+		"zh-cn": "对应数据",
+		"en": "Corresponding Data"
+	},
+	"nxrsg3": {
+		"zh-cn": "默认值",
+		"en": "Default Value"
+	},
+	"nm7fq4a": {
+		"zh-cn": "设置接入网关jar包",
+		"en": "Set up the access gateway jar package"
+	},
+	"313nxdb": {
+		"zh-cn": "Topic名称模糊搜索",
+		"en": "Topic Names Fuzzy Search"
+	},
+	"8p7x767": {
+		"zh-cn": "Topic名称",
+		"en": "Topic Name"
+	},
+	"eepg2": {
+		"zh-cn": "分区",
+		"en": "Zone"
+	},
+	"el5p2": {
+		"zh-cn": "副本",
+		"en": "Copy"
+	},
+	"d7l5xi4": {
+		"zh-cn": "数据大小",
+		"en": "Data Size"
+	},
+	"kf9t785": {
+		"zh-cn": "消费组编号",
+		"en": "Consumer Group Number"
+	},
+	"4hb2tu5": {
+		"zh-cn": "查看消费者",
+		"en": "View Consumers"
+	},
+	"3kdnnf7": {
+		"zh-cn": "未找到任何记录",
+		"en": "No Records found"
+	},
+	"h7iaua7": {
+		"zh-cn": "请输入组件名称",
+		"en": "Please enter the component name"
+	},
+	"3aq3dxk": {
+		"zh-cn": "只允许字母、数字、下划线、连字符的字符组",
+		"en": "Only character groups consisting of letters, numbers, underscores and hyphens are allowed"
+	},
+	"ywquuf7": {
+		"zh-cn": "请选择组件类型",
+		"en": "Please select the component type"
+	},
+	"at0n415": {
+		"zh-cn": "请上传组件",
+		"en": "Please upload the component"
+	},
+	"by2at44": {
+		"zh-cn": "导入成功",
+		"en": "Import successful"
+	},
+	"ovukgn5": {
+		"zh-cn": "已成功上传",
+		"en": "Upload successfully"
+	},
+	"a6dm224": {
+		"zh-cn": "上传失败",
+		"en": "Upload failed"
+	},
+	"fkuaph4": {
+		"zh-cn": "确定移除",
+		"en": "Confirm"
+	},
+	"wpl3gp7": {
+		"zh-cn": "请选择接入组件",
+		"en": "Please select the access component"
+	},
+	"gg9aey5": {
+		"zh-cn": "数据解析1",
+		"en": "Data Analysis 1"
+	},
+	"ccu653": {
+		"zh-cn": "入参：",
+		"en": "Input Parameters:"
+	},
+	"gex42": {
+		"zh-cn": "对象",
+		"en": "Object"
+	},
+	"cfwnm3": {
+		"zh-cn": "出参：",
+		"en": "Output Parameters:"
+	},
+	"er0rb17": {
+		"zh-cn": "请输入通道编号",
+		"en": "Please enter the channel number"
+	},
+	"er7vbv7": {
+		"zh-cn": "请输入通道名称",
+		"en": "Please enter the channel name"
+	},
+	"n8bo887": {
+		"zh-cn": "请输入主机地址",
+		"en": "Please enter the host address"
+	},
+	"2j4rur5": {
+		"zh-cn": "请输入端口",
+		"en": "Please enter the port"
+	},
+	"l9i3wnc": {
+		"zh-cn": "请输入client ID",
+		"en": "Please enter the client ID"
+	},
+	"mypnk48": {
+		"zh-cn": "请输入固定消息头",
+		"en": "Please enter a fixed message header"
+	},
+	"6stikzb": {
+		"zh-cn": "请输入数据长度起始字节",
+		"en": "Please enter the start byte of the data length"
+	},
+	"8lb3x7b": {
+		"zh-cn": "请输入数据长度结束字节",
+		"en": "Please enter the end byte of the data length"
+	},
+	"300gma8": {
+		"zh-cn": "请输入从设备地址",
+		"en": "Please enter the Equipment address"
+	},
+	"p9218je": {
+		"zh-cn": "字符串长度应为1-10240",
+		"en": "The string length should range from 1 to 10240"
+	},
+	"7i6d4a6": {
+		"zh-cn": "请输入正整数",
+		"en": "Please enter a positive integer"
+	},
+	"7iv7jw6": {
+		"zh-cn": "请输入最小值",
+		"en": "Please enter the minimum value"
+	},
+	"2nohffa": {
+		"zh-cn": "最大值必须大于最小值",
+		"en": "The maximum value must be greater than the minimum value"
+	},
+	"7ivpck6": {
+		"zh-cn": "请输入最大值",
+		"en": "Please enter the maximum value"
+	},
+	"nw1le96": {
+		"zh-cn": "步长应大于0",
+		"en": "The step length should be greater than 0"
+	},
+	"g1w9sad": {
+		"zh-cn": "步长不能大于取值范围的差值",
+		"en": "The step length cannot be greater than the difference within the value range"
+	},
+	"7h5t9y6": {
+		"zh-cn": "请输入版本号",
+		"en": "Please enter the version number"
+	},
+	"iokk6q7": {
+		"zh-cn": "请输入版本描述",
+		"en": "Please enter the version description"
+	},
+	"q1pfj1a": {
+		"zh-cn": "请输入设备类型KEY",
+		"en": "Please enter the Equipment type KEY"
+	},
+	"7ihfvm6": {
+		"zh-cn": "请输入标识符",
+		"en": "Please enter the identifier"
+	},
+	"aynix17": {
+		"zh-cn": "布尔值不能为空",
+		"en": "A Boolean value cannot be empty"
+	},
+	"g6kxuf4": {
+		"zh-cn": "索引必选",
+		"en": "Index required"
+	},
+	"vcukd2b": {
+		"zh-cn": "请选择时间戳格式化结构",
+		"en": "Please select the timestamp formatting structure"
+	},
+	"hqjb2": {
+		"zh-cn": "整型",
+		"en": "Integer"
+	},
+	"gko9s3": {
+		"zh-cn": "浮点型",
+		"en": "Float"
+	},
+	"fk2sn3": {
+		"zh-cn": "枚举型",
+		"en": "Enumeration"
+	},
+	"e7v3u3": {
+		"zh-cn": "布尔型",
+		"en": "Boolean"
+	},
+	"dz0bn3": {
+		"zh-cn": "字符串",
+		"en": "String"
+	},
+	"ff9l2": {
+		"zh-cn": "图片",
+		"en": "Picture"
+	},
+	"j2s823": {
+		"zh-cn": "结构体",
+		"en": "Structura body"
+	},
+	"hzck2": {
+		"zh-cn": "服务",
+		"en": "Service"
+	},
+	"evvd2": {
+		"zh-cn": "同步",
+		"en": "Synchronization"
+	},
+	"gqzn2": {
+		"zh-cn": "异步",
+		"en": "Asynchronous"
+	},
+	"e46m2": {
+		"zh-cn": "信息",
+		"en": "Information"
+	},
+	"f3oc2": {
+		"zh-cn": "报警",
+		"en": "Alert"
+	},
+	"i1vb2": {
+		"zh-cn": "故障",
+		"en": "Fault"
+	},
+	"ja8eduj": {
+		"zh-cn": "请检查最小值与最大值的差是否能整除步长",
+		"en": "Please check whether the difference between the minimum and maximum values can divide the step length"
+	},
+	"aytobl4": {
+		"zh-cn": "发布成功",
+		"en": "Publish successfully"
+	},
+	"jh1ll3": {
+		"zh-cn": "自定义",
+		"en": "Custom"
+	},
+	"i55r2": {
+		"zh-cn": "标准",
+		"en": "Standard"
+	},
+	"ghv52": {
+		"zh-cn": "布尔",
+		"en": "Boolean"
+	},
+	"hta42": {
+		"zh-cn": "整数",
+		"en": "Integer"
+	},
+	"i1us2": {
+		"zh-cn": "枚举",
+		"en": "Enumeration"
+	},
+	"xgery75": {
+		"zh-cn": "事件类型：",
+		"en": "Event type:"
+	},
+	"5lm7295": {
+		"zh-cn": "调用方式：",
+		"en": "Calling method:"
+	},
+	"eh5oq3": {
+		"zh-cn": "待执行",
+		"en": "To be executed"
+	},
+	"e7hbq3": {
+		"zh-cn": "已完成",
+		"en": "Completed"
+	},
+	"cz8fsr4": {
+		"zh-cn": "执行异常",
+		"en": "Execution Exception"
+	},
+	"fiqf2": {
+		"zh-cn": "在线",
+		"en": "Online"
+	},
+	"leg42": {
+		"zh-cn": "离线",
+		"en": "Offline"
+	},
+	"ik6s354": {
+		"zh-cn": "远控下发",
+		"en": "Remote Control Distribution"
+	},
+	"dk4iqj4": {
+		"zh-cn": "校时下发",
+		"en": "Distribute Time Synchronization"
+	},
+	"je8cwf4": {
+		"zh-cn": "防汛下发",
+		"en": "Flood Control Notice"
+	},
+	"vr7d8m7": {
+		"zh-cn": "请选择完成状态",
+		"en": "Please select the completed status"
+	},
+	"byjftq4": {
+		"zh-cn": "完成日期",
+		"en": "Completion Date"
+	},
+	"d0yzol4": {
+		"zh-cn": "批量操作",
+		"en": "Batch Operation"
+	},
+	"abboja4": {
+		"zh-cn": "任务类型",
+		"en": "Task Type"
+	},
+	"bylkwf4": {
+		"zh-cn": "完成状态",
+		"en": "Completed Status"
+	},
+	"byjphe4": {
+		"zh-cn": "完成时间",
+		"en": "Completion Time"
+	},
+	"doxula4": {
+		"zh-cn": "查询配置",
+		"en": "Query Configuration"
+	},
+	"fu9mif4": {
+		"zh-cn": "立即操作",
+		"en": "Immediate Operation"
+	},
+	"i6yz2": {
+		"zh-cn": "来源",
+		"en": "Source"
+	},
+	"jed73r4": {
+		"zh-cn": "防汛模式",
+		"en": "Flood Control Mode"
+	},
+	"dhccnr4": {
+		"zh-cn": "时间同步",
+		"en": "Time Synchronization"
+	},
+	"fg03ko4": {
+		"zh-cn": "监测数据",
+		"en": "Monitor Data"
+	},
+	"nqb40h6": {
+		"zh-cn": "无物模型数据",
+		"en": "No object model data"
+	},
+	"ghfrxl5": {
+		"zh-cn": "原始字符串",
+		"en": "Original String"
+	},
+	"j10z2": {
+		"zh-cn": "污水",
+		"en": "Sewage"
+	},
+	"u61yjr7": {
+		"zh-cn": "请选择上级片区",
+		"en": "Please select the superior area"
+	},
+	"irl6697": {
+		"zh-cn": "请输入片区名称",
+		"en": "Please enter the name of the area"
+	},
+	"erhlj84": {
+		"zh-cn": "片区列表",
+		"en": "Area List"
+	},
+	"h8mavd7": {
+		"zh-cn": "确定删除片区：",
+		"en": "Confirm to delete the area:"
+	},
+	"ooml5yb": {
+		"zh-cn": "点位名称、编号模糊搜索",
+		"en": "Fuzzy search for point names and numbers"
+	},
+	"e80y2h4": {
+		"zh-cn": "添加点位",
+		"en": "Add"
+	},
+	"ejw5994": {
+		"zh-cn": "点位导入",
+		"en": "Import"
+	},
+	"g3ge2": {
+		"zh-cn": "导出",
+		"en": "Export"
+	},
+	"1x6jan6": {
+		"zh-cn": "监测点位名称",
+		"en": "Name of the monitoring point"
+	},
+	"nb3mej6": {
+		"zh-cn": "所在监测片区",
+		"en": "The monitored area where it is located"
+	},
+	"gmmdyn4": {
+		"zh-cn": "编辑点位",
+		"en": "Editing"
+	},
+	"azgyd44": {
+		"zh-cn": "删除点位",
+		"en": "Delete"
+	},
+	"d2c2fv8": {
+		"zh-cn": "设备名称模糊搜索",
+		"en": "Equipment Name Fuzzy Search"
+	},
+	"iakk3t4": {
+		"zh-cn": "起止时间",
+		"en": "Start and End Time"
+	},
+	"c200rs4": {
+		"zh-cn": "属性标识",
+		"en": "Attribute Identifier"
+	},
+	"bltm86": {
+		"zh-cn": "查看原始数据",
+		"en": "View the original data"
+	},
+	"gxhus65": {
+		"zh-cn": "无原始数据",
+		"en": "No original data"
+	},
+	"axc64q4": {
+		"zh-cn": "原始数据",
+		"en": "Original Data"
+	},
+	"e818d44": {
+		"zh-cn": "添加片区",
+		"en": "Add"
+	},
+	"d0khwm4": {
+		"zh-cn": "排水系统",
+		"en": "Drainage system"
+	},
+	"i7rxj16": {
+		"zh-cn": "一级排水分区",
+		"en": "Primary Drainage Area"
+	},
+	"dgyyr56": {
+		"zh-cn": "二级排水分区",
+		"en": "Secondary Drainage Area"
+	},
+	"ejy3v74": {
+		"zh-cn": "点位数量",
+		"en": "Number of Points"
+	},
+	"gmmo9a4": {
+		"zh-cn": "编辑片区",
+		"en": "Editing"
+	},
+	"azh8nr4": {
+		"zh-cn": "删除片区",
+		"en": "Delete"
+	},
+	"jw7n2": {
+		"zh-cn": "片区",
+		"en": "Area"
+	},
+	"adg67k4": {
+		"zh-cn": "上级片区",
+		"en": "Superior Area"
+	},
+	"ln70r5o": {
+		"zh-cn": "请选择上级片区（不选择上级片区视为增加排水系统）",
+		"en": "Please select the superior area (not selecting the superior area will be regarded as adding the drainage system)."
+	},
+	"erhuom4": {
+		"zh-cn": "片区名称",
+		"en": "Area Name"
+	},
+	"2j68zo5": {
+		"zh-cn": "请输入片区",
+		"en": "Please enter the area"
+	},
+	"t8otv1a": {
+		"zh-cn": "请选择要导出的日志！",
+		"en": "Please select the logs you want to export!"
+	},
+	"eayl2": {
+		"zh-cn": "入参",
+		"en": "Enter the input parameters"
+	},
+	"ya6vqm6": {
+		"zh-cn": "设备名称搜索",
+		"en": "Equipment Name Search"
+	},
+	"fvsu1u4": {
+		"zh-cn": "离线时间",
+		"en": "Offline Time"
+	},
+	"iuf6ho4": {
+		"zh-cn": "配置ID",
+		"en": "Configuration ID"
+	},
+	"dd2rbz4": {
+		"zh-cn": "暂无配置",
+		"en": "No configuration available for now"
+	},
+	"dumq3m4": {
+		"zh-cn": "模版ID",
+		"en": "Template ID"
+	},
+	"dtgrr54": {
+		"zh-cn": "模板名称",
+		"en": "Template Name"
+	},
+	"dcvyqk4": {
+		"zh-cn": "暂无模板",
+		"en": "There is no template for the time being."
+	},
+	"orc02": {
+		"zh-cn": "路灯",
+		"en": "Streetlight"
+	},
+	"uoggru5": {
+		"zh-cn": "照明路灯1",
+		"en": "Streetlight 1"
+	},
+	"i0btvo4": {
+		"zh-cn": "读取属性",
+		"en": "Read Attribute"
+	},
+	"d1x8m74": {
+		"zh-cn": "操作类型",
+		"en": "Operation Type"
+	},
+	"f5g8b3": {
+		"zh-cn": "操作人",
+		"en": "Operator"
+	},
+	"w4t3nq6": {
+		"zh-cn": "设备日志详情",
+		"en": "Details"
+	},
+	"aa5vdx4": {
+		"zh-cn": "产品编码",
+		"en": "Product Code"
+	},
+	"ffcr53": {
+		"zh-cn": "方法名",
+		"en": "Method Name"
+	},
+	"nn6z2": {
+		"zh-cn": "行号",
+		"en": "Line Number"
+	},
+	"ghds934": {
+		"zh-cn": "线程ID",
+		"en": "Thread ID"
+	},
+	"lmuq2": {
+		"zh-cn": "类名",
+		"en": "Class Name"
+	},
+	"j5rb2": {
+		"zh-cn": "消息",
+		"en": "News"
+	},
+	"btbvq3": {
+		"zh-cn": "上下文",
+		"en": "Context"
+	},
+	"edkk23": {
+		"zh-cn": "异常栈",
+		"en": "Abnormal Stack"
+	},
+	"by46j64": {
+		"zh-cn": "导出失败",
+		"en": "Export failed"
+	},
+	"q4mu2": {
+		"zh-cn": "错误",
+		"en": "Error"
+	},
+	"zflmhk6": {
+		"zh-cn": "网络连接错误",
+		"en": "Network connection error"
+	},
+	"k71k2mg": {
+		"zh-cn": "请输入产品名称、设备名称、关键字",
+		"en": "Please enter the product name, Equipment name and keywords"
+	},
+	"7j1yla6": {
+		"zh-cn": "请输入新密码",
+		"en": "Please enter the new password"
+	},
+	"ph3nf96": {
+		"zh-cn": "密码修改成功",
+		"en": "The password has been modified successfully."
+	},
+	"ai7i2u4": {
+		"zh-cn": "修改密码",
+		"en": "Change password"
+	},
+	"tkyih86": {
+		"zh-cn": "感知设备展示",
+		"en": "Display of sensing Equipments"
+	},
+	"5cy5z95": {
+		"zh-cn": "设置新密码",
+		"en": "Set a new password"
+	},
+	"dhl87f5": {
+		"zh-cn": "重复新密码",
+		"en": "Repeat the new password"
+	},
+	"2549x06": {
+		"zh-cn": "请重复新密码",
+		"en": "Please repeat the new password"
+	},
+	"i1rhhp9": {
+		"zh-cn": "是否删除该通知模板",
+		"en": "Whether to delete this notification template"
+	},
+	"i1kowa9": {
+		"zh-cn": "是否删除该通知配置",
+		"en": "Whether to delete this notification configuration"
+	},
+	"f63k41a": {
+		"zh-cn": "是否删除该网络通道？",
+		"en": "Should this network channel be deleted?"
+	},
+	"e9ae2": {
+		"zh-cn": "停止",
+		"en": "Stop"
+	},
+	"huc72": {
+		"zh-cn": "是否",
+		"en": "Whether or not"
+	},
+	"4o2xx35": {
+		"zh-cn": "该网络通道",
+		"en": "This network channel"
+	},
+	"e656z3": {
+		"zh-cn": "已启动",
+		"en": "Started"
+	},
+	"it3us94": {
+		"zh-cn": "部署成功",
+		"en": "Deploy successful"
+	},
+	"s7ncdka": {
+		"zh-cn": "确定删除此新增执行？",
+		"en": "Are you sure to delete this new execution?"
+	},
+	"l3nmf3": {
+		"zh-cn": "该组件",
+		"en": "This component"
+	},
+	"n94gm27": {
+		"zh-cn": "请输入产品名称",
+		"en": "Please enter the product name"
+	},
+	"n8x5gy7": {
+		"zh-cn": "请输入产品编码",
+		"en": "Please enter the product code"
+	},
+	"yat4iq7": {
+		"zh-cn": "请选择节点类型",
+		"en": "Please select the node type"
+	},
+	"yikgws7": {
+		"zh-cn": "请选择联网类型",
+		"en": "Please select the type of network connection"
+	},
+	"eb7w2": {
+		"zh-cn": "停用",
+		"en": "Deactivated"
+	},
+	"tr99wm8": {
+		"zh-cn": "新增通用数据接入",
+		"en": "Added general data access"
+	},
+	"5z01yp8": {
+		"zh-cn": "请从左侧选择一项",
+		"en": "Please select an item from the left"
+	},
+	"d7dlrr4": {
+		"zh-cn": "新增设备",
+		"en": "New"
+	},
+	"tssjnx5": {
+		"zh-cn": "所属设备:",
+		"en": "Belonging Equipment"
+	},
+	"pz60mm6": {
+		"zh-cn": "新增网络通道",
+		"en": "Add"
+	},
+	"b3bzsf4": {
+		"zh-cn": "协议类型",
+		"en": "Protocol Type"
+	},
+	"is085g4": {
+		"zh-cn": "通道状态",
+		"en": "Channel Status"
+	},
+	"fixcri7": {
+		"zh-cn": "请输入设备类型",
+		"en": "Please enter the Equipment type"
+	},
+	"3q3xdf9": {
+		"zh-cn": "请输入设备类型编码",
+		"en": "Please enter the Equipment type code"
+	},
+	"c4w6n8a": {
+		"zh-cn": "是否删除该设备类型？",
+		"en": "Should this Equipment type be deleted?"
+	},
+	"iqsl2": {
+		"zh-cn": "正在",
+		"en": "Right now"
+	},
+	"r1xz3e8": {
+		"zh-cn": "中，请稍候...",
+		"en": "Please wait a moment..."
+	},
+	"b7gkco4": {
+		"zh-cn": "品类信息",
+		"en": "Category Information"
+	},
+	"b7oq2t4": {
+		"zh-cn": "品类编码",
+		"en": "Category Code"
+	},
+	"b7hexp4": {
+		"zh-cn": "品类名称",
+		"en": "Category Name"
+	},
+	"tbqimu6": {
+		"zh-cn": "设备类型列表",
+		"en": "Equipment Type List"
+	},
+	"fwjxf21h": {
+		"zh-cn": "如果您希望使用平台查看设备上报的数据信息，并对设备进行管理控制，就需要开发设备类型模型(Profile)。",
+		"en": "If you wish to use the platform to view the data information reported by Equipments, manage and control the Equipments, you need to develop a Equipment type model (Profile)."
+	},
+	"tbq4od6": {
+		"zh-cn": "设备类型品类",
+		"en": "Equipment Type and Category"
+	},
+	"hj31u79": {
+		"zh-cn": "未找到任何设备类型",
+		"en": "No Equipment type found"
+	},
+	"9xkxnv8": {
+		"zh-cn": "是否删除该接入？",
+		"en": "Should this access be deleted?"
+	},
+	"9tmc8t8": {
+		"zh-cn": "是否删除该组件？",
+		"en": "Should this component be deleted?"
+	},
+	"esxa2": {
+		"zh-cn": "参数",
+		"en": "Parameter"
+	},
+	"azl33l4": {
+		"zh-cn": "参数名称",
+		"en": "Parameter Name"
+	},
+	"ddqueda": {
+		"zh-cn": "struct不能为空",
+		"en": "struct cannot be empty"
+	},
+	"q9fw2": {
+		"zh-cn": "雨水",
+		"en": "Rain Water"
+	},
+	"ew552": {
+		"zh-cn": "合流",
+		"en": "Convergence"
+	},
+	"ejyo8i4": {
+		"zh-cn": "点位模板",
+		"en": "Point Template"
+	},
+	"ejurj94": {
+		"zh-cn": "点位列表",
+		"en": "List of Points"
+	},
+	"h8v6167": {
+		"zh-cn": "确定删除点位：",
+		"en": "Confirm to delete the point:"
+	},
+	"3q9ry79": {
+		"zh-cn": "请输入设备类型密钥",
+		"en": "Please enter the Equipment type key"
+	},
+	"iw48yb7": {
+		"zh-cn": "请上传在线图标",
+		"en": "Please upload the online icon"
+	},
+	"j7a7ke7": {
+		"zh-cn": "请上传报警图标",
+		"en": "Please upload the alert icon"
+	},
+	"ej4o1y7": {
+		"zh-cn": "请上传离线图标",
+		"en": "Please upload the offline icon"
+	},
+	"biqgf44": {
+		"zh-cn": "在线图标",
+		"en": "Online Icon"
+	},
+	"b7kht14": {
+		"zh-cn": "报警图标",
+		"en": "Alert Icon"
+	},
+	"fvq1bh4": {
+		"zh-cn": "离线图标",
+		"en": "Offline Icon"
+	},
+	"a7dfv54": {
+		"zh-cn": "一型一密",
+		"en": "One type, one password"
+	},
+	"a9o51c4": {
+		"zh-cn": "一机一密",
+		"en": "One Equipment, one password"
+	},
+	"a6esth4": {
+		"zh-cn": "上传成功",
+		"en": "Upload successfully"
+	},
+	"wk14yb7": {
+		"zh-cn": "请选择所在点位",
+		"en": "Please select the point"
+	},
+	"is6t2": {
+		"zh-cn": "正常",
+		"en": "Normal"
+	},
+	"d7m67o4": {
+		"zh-cn": "数据异常",
+		"en": "Abnormal Data"
+	},
+	"d7rmid4": {
+		"zh-cn": "数据缺失",
+		"en": "Missing Data"
+	},
+	"fi59v3": {
+		"zh-cn": "未使用",
+		"en": "Not used"
+	},
+	"fgu82": {
+		"zh-cn": "在用",
+		"en": "In use"
+	},
+	"m16i2": {
+		"zh-cn": "维修",
+		"en": "Maintenance"
+	},
+	"haqi2": {
+		"zh-cn": "报废",
+		"en": "Scrap"
+	},
+	"fcdn2": {
+		"zh-cn": "在库",
+		"en": "In the stock"
+	},
+	"kn932": {
+		"zh-cn": "盘亏",
+		"en": "Inventory Loss"
+	},
+	"g5fb2": {
+		"zh-cn": "封存",
+		"en": "Sealed"
+	},
+	"q7cs2": {
+		"zh-cn": "闲置",
+		"en": "Idle"
+	},
+	"i06f444": {
+		"zh-cn": "设备编辑",
+		"en": "Edit"
+	},
+	"qu2xm46": {
+		"zh-cn": "资产编码有误",
+		"en": "The asset code is incorrect."
+	},
+	"8wn6xci": {
+		"zh-cn": "当前限制选择 2 个文件，本次选择了",
+		"en": "Currently, the selection is restricted to two files. This time, it has been selected"
+	},
+	"mbhyy08": {
+		"zh-cn": "个文件，共选择了",
+		"en": "A total of files were selected"
+	},
+	"bxuyh3": {
+		"zh-cn": "个文件",
+		"en": " file"
+	},
+	"bzyhlc5": {
+		"zh-cn": "没有此点位",
+		"en": "There is no such point"
+	},
+	"e7ygyc4": {
+		"zh-cn": "添加成功",
+		"en": "Add successfully"
+	},
+	"ai8d7e4": {
+		"zh-cn": "修改成功",
+		"en": "Modify successfully"
+	},
+	"plzke69": {
+		"zh-cn": "WMS数据(管线)",
+		"en": "WMS Data (Pipeline)"
+	},
+	"jlvf2": {
+		"zh-cn": "激活",
+		"en": "Activate"
+	},
+	"l5x2m3": {
+		"zh-cn": "该设备",
+		"en": "This Equipment"
+	},
+	"j0ip0t4": {
+		"zh-cn": "采集模式",
+		"en": "Collection Mode"
+	},
+	"cdqooyc": {
+		"zh-cn": "是否将设备工作模式切换为",
+		"en": "Whether to switch the Equipment's working mode to"
+	},
+	"chv1b3": {
+		"zh-cn": "切换为",
+		"en": "Switch to"
+	},
+	"lcpa3a8": {
+		"zh-cn": "请先选择设备类型",
+		"en": "Please select the Equipment type first"
+	},
+	"hzyq624": {
+		"zh-cn": "设备列表",
+		"en": "Equipment List"
+	},
+	"j0sa456": {
+		"zh-cn": "批量激活完成",
+		"en": "Batch activation completed"
+	},
+	"imbi2": {
+		"zh-cn": "模板",
+		"en": "Template"
+	},
+	"gep6174": {
+		"zh-cn": "网关设备",
+		"en": "Gateway Equipment"
+	},
+	"b91k2f5": {
+		"zh-cn": "网关子设备",
+		"en": "Gateway sub-Equipment"
+	},
+	"flv7qr4": {
+		"zh-cn": "直连设备",
+		"en": "Directly-connected Equipment"
+	},
+	"h4wfru7": {
+		"zh-cn": "确定删除设备?",
+		"en": "Are you sure to delete the Equipment?"
+	},
+	"s9a5jy9": {
+		"zh-cn": "请选择设备类进行个",
+		"en": "Please select the Equipment type to proceed"
+	},
+	"yf9j3i6": {
+		"zh-cn": "添加迁移成功",
+		"en": "Add migration successful"
+	},
+	"wpgxal7": {
+		"zh-cn": "请选择接入方式",
+		"en": "Please select the access method"
+	},
+	"2ee8jo5": {
+		"zh-cn": "请选择证书",
+		"en": "Please select the certificate"
+	},
+	"k6n3kj7": {
+		"zh-cn": "请输入服务地址",
+		"en": "Please enter the service address"
+	},
+	"ywm981b": {
+		"zh-cn": "请输入ClientId",
+		"en": "Please enter ClientId"
+	},
+	"kuqrmv7": {
+		"zh-cn": "请输入心跳间隔",
+		"en": "Please enter the heart beat interval"
+	},
+	"jq8ois7": {
+		"zh-cn": "请输入模拟总数",
+		"en": "Please enter the total number of simulations"
+	},
+	"fazkq87": {
+		"zh-cn": "请输入起始索引",
+		"en": "Please enter the starting index"
+	},
+	"7k5is46": {
+		"zh-cn": "请输入并发数",
+		"en": "Please enter the concurrent number"
+	},
+	"2enoej5": {
+		"zh-cn": "请选择功能",
+		"en": "Please select the function"
+	},
+	"k1f83d7": {
+		"zh-cn": "请输入时间间隔",
+		"en": "Please enter the time interval"
+	},
+	"yiig907": {
+		"zh-cn": "请选择脚本语言",
+		"en": "Please select the scripting language"
+	},
+	"gtde9d7": {
+		"zh-cn": "请输入脚本内容",
+		"en": "Please enter the script content"
+	},
+	"mixe2": {
+		"zh-cn": "脚本",
+		"en": "Script"
+	},
+	"c1vdic4": {
+		"zh-cn": "属性上报",
+		"en": "Attribute reporting"
+	},
+	"a8kzja4": {
+		"zh-cn": "事件上报",
+		"en": "Incident reporting"
+	},
+	"o9n68v7": {
+		"zh-cn": "运行中无法编辑",
+		"en": "It cannot be edited while running"
+	},
+	"o9us7q7": {
+		"zh-cn": "运行中无法删除",
+		"en": "It cannot be deleted while running"
+	},
+	"cte5ofb": {
+		"zh-cn": "是否删除该模拟器数据？",
+		"en": "Should the data of this simulator be deleted?"
+	},
+	"v5ryyh7": {
+		"zh-cn": "请选择地图点位",
+		"en": "Please select a map point"
+	},
+	"ek2ghb4": {
+		"zh-cn": "点位编辑",
+		"en": "Edit"
+	},
+	"ek4doz4": {
+		"zh-cn": "点位详情",
+		"en": "Details"
+	},
+	"ejz7p54": {
+		"zh-cn": "点位添加",
+		"en": "Add"
+	},
+	"imtgd0b": {
+		"zh-cn": "点位编号重复，请换一个",
+		"en": "The point number is duplicate. Please change to another one"
+	},
+	"jymvfd6": {
+		"zh-cn": "所在道路名称",
+		"en": "Belonging Road Name"
+	},
+	"vijkl5b": {
+		"zh-cn": "无线智能消防栓检测终端",
+		"en": "Wireless Intelligent Fire Hydrant Detection Terminal"
+	},
+	"wkmukv7": {
+		"zh-cn": "请选择所属产品",
+		"en": "Please select the product you belong to"
+	},
+	"m86b887": {
+		"zh-cn": "请输入固件名称",
+		"en": "Please enter the firmware name"
+	},
+	"iols6j7": {
+		"zh-cn": "请输入版本序号",
+		"en": "Please enter the version number"
+	},
+	"at4xno5": {
+		"zh-cn": "请上传文件",
+		"en": "Please upload the file."
+	},
+	"kzsqg3": {
+		"zh-cn": "请描述",
+		"en": "Please describe"
+	},
+	"zayxj87": {
+		"zh-cn": "请选择签名方式",
+		"en": "Please select the signature method"
+	},
+	"6ptuh1a": {
+		"zh-cn": "是否删除该固件数据？",
+		"en": "Should this firmware data be deleted?"
+	},
+	"xgqd287": {
+		"zh-cn": "请输入ip地址",
+		"en": "Please enter the ip address"
+	},
+	"fysmcj8": {
+		"zh-cn": "请输入有效的ip",
+		"en": "Please enter a valid ip address"
+	},
+	"ewxbo45": {
+		"zh-cn": "添加黑名单",
+		"en": "Add"
+	},
+	"ig9ye65": {
+		"zh-cn": "编辑黑名单",
+		"en": "Edit"
+	},
+	"h5810pa": {
+		"zh-cn": "是否批量删除黑名单？",
+		"en": "Is the blacklist deleted in batches?"
+	},
+	"4ov2igc": {
+		"zh-cn": "是否删除该条黑名单记录？",
+		"en": "Should this blacklist record be deleted?"
+	},
+	"2jbrwj5": {
+		"zh-cn": "请输入内容",
+		"en": "Please enter the content"
+	},
+	"b65a734": {
+		"zh-cn": "发送成功",
+		"en": "Send successfully"
+	},
+	"wy7pj49": {
+		"zh-cn": "是否批量删除信息？",
+		"en": "Should the information be deleted in batches?"
+	},
+	"77cms5b": {
+		"zh-cn": "是否删除该条信息记录？",
+		"en": "Should this information record be deleted?"
+	},
+	"blre5y4": {
+		"zh-cn": "基础设置",
+		"en": "Basic Configuration"
+	},
+	"txyfxl6": {
+		"zh-cn": "设备监测阈值",
+		"en": "Equipment Monitor threshold"
+	},
+	"dzcc2": {
+		"zh-cn": "一般",
+		"en": "Normal"
+	},
+	"ltcu2": {
+		"zh-cn": "紧急",
+		"en": "Urgent"
+	},
+	"e3bc2": {
+		"zh-cn": "严重",
+		"en": "Serious"
+	},
+	"du4i2": {
+		"zh-cn": "不是",
+		"en": "No"
+	},
+	"ce61eb7": {
+		"zh-cn": "确认报警ID:",
+		"en": "Confirm the Alert ID"
+	},
+	"z8a8pcc": {
+		"zh-cn": "一键确认该设备所有报警？",
+		"en": "One-click confirmation of all alerts of this Equipment?"
+	},
+	"7u2e9i9": {
+		"zh-cn": "一键确认所有报警？",
+		"en": "One-click confirmation of all alerts?"
+	},
+	"frr5z94": {
+		"zh-cn": "确认成功",
+		"en": "Confirm successful"
+	},
+	"tbr42h6": {
+		"zh-cn": "设备类型信息",
+		"en": "Equipment Type Information"
+	},
+	"gxp5474": {
+		"zh-cn": "节点类型",
+		"en": "Node Type"
+	},
+	"gpxsq54": {
+		"zh-cn": "联网类型",
+		"en": "Network Connection Type"
+	},
+	"tbpv0e6": {
+		"zh-cn": "设备类型图标",
+		"en": "Equipment Type Icon"
+	},
+	"dcsron4": {
+		"zh-cn": "暂无图片",
+		"en": "No pictures for now"
+	},
+	"mnnvyu7": {
+		"zh-cn": "请输入分组名称",
+		"en": "Please enter the group name"
+	},
+	"talia86": {
+		"zh-cn": "添加曲线分组",
+		"en": "Add"
+	},
+	"33r18a6": {
+		"zh-cn": "编辑曲线分组",
+		"en": "Edit"
+	},
+	"9zy4sp8": {
+		"zh-cn": "是否删除该分组？",
+		"en": "Should this group be deleted?"
+	},
+	"krrih59": {
+		"zh-cn": "确定删除当前分组?",
+		"en": "Are you sure to delete the current group?"
+	},
+	"gltf2": {
+		"zh-cn": "开关",
+		"en": "Switch"
+	},
+	"c7ysa3": {
+		"zh-cn": "仪表盘",
+		"en": "Dashboard"
+	},
+	"f1x2v3": {
+		"zh-cn": "折线图",
+		"en": "Line Graph"
+	},
+	"d7lv5v4": {
+		"zh-cn": "数据展示",
+		"en": "Data Display"
+	},
+	"eo20s25": {
+		"zh-cn": "删除成功！",
+		"en": "Delete successfully!"
+	},
+	"2xnklh8": {
+		"zh-cn": "请输入仪表板名称",
+		"en": "Please enter the dashboard name"
+	},
+	"vrjbnx7": {
+		"zh-cn": "请选择完整信息",
+		"en": "Please select the complete information"
+	},
+	"a0dpyh8": {
+		"zh-cn": "是否删除该仪表板",
+		"en": "Whether to delete this dashboard"
+	},
+	"mwapcz8": {
+		"zh-cn": "报警中心(当天)",
+		"en": "Today Alert Center"
+	},
+	"b7nwln4": {
+		"zh-cn": "报警次数",
+		"en": "Alert Number:"
+	},
+	"2ensx85": {
+		"zh-cn": "请选择区块",
+		"en": "Please select a block"
+	},
+	"2j4buq5": {
+		"zh-cn": "请输入系数",
+		"en": "Please enter the coefficient"
+	},
+	"gmjwui4": {
+		"zh-cn": "编辑成功",
+		"en": "Edit successful"
+	},
+	"dlq5mi4": {
+		"zh-cn": "查看点位",
+		"en": "View"
+	},
+	"gmr1c44": {
+		"zh-cn": "编辑设备",
+		"en": "Edit"
+	},
+	"e85lfy4": {
+		"zh-cn": "添加设备",
+		"en": "Add"
+	},
+	"j0qpf94": {
+		"zh-cn": "采集频率",
+		"en": "Collection Frequency"
+	},
+	"d78yea4": {
+		"zh-cn": "新增点位",
+		"en": "Add"
+	},
+	"5yyt2i9": {
+		"zh-cn": "寄存器读取开始地址",
+		"en": "The Starting Address for register to reads"
+	},
+	"fj7ewj5": {
+		"zh-cn": "寄存器数量",
+		"en": "Register Number"
+	},
+	"ltcl2": {
+		"zh-cn": "系数",
+		"en": "Coefficient"
+	},
+	"dzemp3": {
+		"zh-cn": "属性:",
+		"en": "Attribute:"
+	},
+	"dpeilv4": {
+		"zh-cn": "标识符:",
+		"en": "Identifier"
+	},
+	"giapdg5": {
+		"zh-cn": "数据类型:",
+		"en": "Data Type:"
+	},
+	"emvx2": {
+		"zh-cn": "区块",
+		"en": "Block"
+	},
+	"plgcz4b": {
+		"zh-cn": "请输入设备名称、关键字",
+		"en": "Please enter the Equipment name and keywords"
+	},
+	"d4z7rm4": {
+		"zh-cn": "文件名称",
+		"en": "File Name"
+	},
+	"d4zx3r4": {
+		"zh-cn": "文件大小",
+		"en": "File Size"
+	},
+	"a6ftzo4": {
+		"zh-cn": "上传时间",
+		"en": "Upload Time"
+	},
+	"e28i2": {
+		"zh-cn": "下载",
+		"en": "Download"
+	},
+	"co6uwd4": {
+		"zh-cn": "微软雅黑",
+		"en": "Microsoft Yahei"
+	},
+	"ffed4w4": {
+		"zh-cn": "直接访问",
+		"en": "Direct Access"
+	},
+	"fuahet4": {
+		"zh-cn": "立即查询",
+		"en": "Query Now"
+	},
+	"2s680h7": {
+		"zh-cn": "最后查询时间：",
+		"en": "Last Query Time"
+	},
+	"j61i5n7": {
+		"zh-cn": "查询返回时间：",
+		"en": "Query Return Time"
+	},
+	"cz9maf4": {
+		"zh-cn": "执行日志",
+		"en": "Execution Log"
+	},
+	"ejix2": {
+		"zh-cn": "刷新",
+		"en": "Refresh"
+	},
+	"iienub4": {
+		"zh-cn": "返回结果",
+		"en": "Return Result"
+	},
+	"i5s5wg4": {
+		"zh-cn": "设置类型",
+		"en": "Set Type"
+	},
+	"fugigo4": {
+		"zh-cn": "立即设置",
+		"en": "Set Now"
+	},
+	"i099zf4": {
+		"zh-cn": "设备重启",
+		"en": "Equipment restart"
+	},
+	"e7zq93": {
+		"zh-cn": "已开启",
+		"en": "Enabled"
+	},
+	"gmcv2": {
+		"zh-cn": "开启",
+		"en": "Open"
+	},
+	"wf6kjj6": {
+		"zh-cn": "防汛模式吗?",
+		"en": "Flood Control Mode?"
+	},
+	"rbk3xf5": {
+		"zh-cn": "开启成功!",
+		"en": "Start successfully!"
+	},
+	"hdbt7s5": {
+		"zh-cn": "关闭成功!",
+		"en": "Close successfully!"
+	},
+	"jbdsaj8": {
+		"zh-cn": "确定移出白名单?",
+		"en": "Are you sure to remove it from the whitelist?"
+	},
+	"9iwewd5": {
+		"zh-cn": "移出成功！",
+		"en": "Remove successfully!"
+	},
+	"upd2lm7": {
+		"zh-cn": "现在立即校时?",
+		"en": "Synchronize the time right now?"
+	},
+	"evy7vt7": {
+		"zh-cn": "校时下发成功！",
+		"en": "Distribution Time Synchronization Success!"
+	},
+	"qylb2": {
+		"zh-cn": "首页",
+		"en": "Home Page"
+	},
+	"fuabct4": {
+		"zh-cn": "立即校时",
+		"en": "Immediate Time Synchronization"
+	},
+	"5oufhs5": {
+		"zh-cn": "校时白名单",
+		"en": "Time Synchronization Whitelist"
+	},
+	"er0oao5": {
+		"zh-cn": "添加白名单",
+		"en": "Add"
+	},
+	"9fxeoq5": {
+		"zh-cn": "移出白名单",
+		"en": "Remove from the whitelist"
+	},
+	"cqwm984": {
+		"zh-cn": "手动操作",
+		"en": "Manual Operation"
+	},
+	"uwu5137": {
+		"zh-cn": "添加白名单设备",
+		"en": "Add"
+	},
+	"fiwxil7": {
+		"zh-cn": "请输入设备编号",
+		"en": "Please enter the Equipment number"
+	},
+	"tbq9hg6": {
+		"zh-cn": "设备类型名称",
+		"en": "Equipment Type Name"
+	},
+	"ykdrzj6": {
+		"zh-cn": "关闭防汛模式",
+		"en": "Turn off the flood control mode"
+	},
+	"19ypye6": {
+		"zh-cn": "开启防汛模式",
+		"en": "Turn on the flood control mode"
+	},
+	"x68fmk5": {
+		"zh-cn": "防汛白名单",
+		"en": "Flood Control White List"
+	},
+	"d859294": {
+		"zh-cn": "新建标签",
+		"en": "New"
+	},
+	"jw8c8t7": {
+		"zh-cn": "请输入标签名称",
+		"en": "Please enter the label name"
+	},
+	"51ui6o9": {
+		"zh-cn": "您还未添加任何标签",
+		"en": "You haven't added any tags yet"
+	},
+	"idef2": {
+		"zh-cn": "标签",
+		"en": "Tag"
+	},
+	"dmu3574": {
+		"zh-cn": "标签内容",
+		"en": "Tag Content"
+	},
+	"jw8xpo7": {
+		"zh-cn": "请输入标签内容",
+		"en": "Please enter the tag content"
+	},
+	"9wqnwi8": {
+		"zh-cn": "是否删除该标签？",
+		"en": "Should this tag be deleted?"
+	},
+	"2ecyvd5": {
+		"zh-cn": "请选择部门",
+		"en": "Please select a department"
+	},
+	"8pmsq86": {
+		"zh-cn": "左侧选择用户",
+		"en": "Select the user on the left."
+	},
+	"qdrnoh6": {
+		"zh-cn": "设备采集周期",
+		"en": "Equipment Collection Cycle"
+	},
+	"hudzq3": {
+		"zh-cn": "秒/S",
+		"en": "Second/S"
+	},
+	"z4z6p16": {
+		"zh-cn": "设备上报周期",
+		"en": "Equipment Reporting Cycle"
+	},
+	"w0g3796": {
+		"zh-cn": "设备本地时间",
+		"en": "Equipment Local Time"
+	},
+	"j9dmey4": {
+		"zh-cn": "阈值上限",
+		"en": "Upper Limit of Threshold"
+	},
+	"j9dmft4": {
+		"zh-cn": "阈值下限",
+		"en": "Lower Limit of Threshold"
+	},
+	"ffx80h4": {
+		"zh-cn": "监测周期",
+		"en": "Monitor Cycle"
+	},
+	"xcghv66": {
+		"zh-cn": "指令下发成功",
+		"en": "Instruction distribute successfully."
+	},
+	"bw99hb9": {
+		"zh-cn": "监测阈值需全选参数",
+		"en": "The monitor threshold requires all parameters to be selected"
+	},
+	"2iitua8": {
+		"zh-cn": "设置参数不能为空",
+		"en": "The set parameters cannot be empty"
+	},
+	"qjlb149": {
+		"zh-cn": "请选择要设置的参数",
+		"en": "Please select the parameters you want to set"
+	},
+	"j0f1li4": {
+		"zh-cn": "采集周期",
+		"en": "Collection Cycle"
+	},
+	"a97iky4": {
+		"zh-cn": "上报周期",
+		"en": "Reporting cycle"
+	},
+	"i026iv4": {
+		"zh-cn": "设备时间",
+		"en": "Equipment Time"
+	},
+	"ejuiu37": {
+		"zh-cn": "设备ICCID",
+		"en": "Equipment ICCID"
+	},
+	"i04erj4": {
+		"zh-cn": "设备电压",
+		"en": "Equipment Voltage"
+	},
+	"y34y8n6": {
+		"zh-cn": "设备固件版本",
+		"en": "Equipment Firmware Version"
+	},
+	"wti9dk9": {
+		"zh-cn": "请输入分组名称筛选",
+		"en": "Please enter the group name for filtering"
+	},
+	"eqwar45": {
+		"zh-cn": "添加用户组",
+		"en": "Add"
+	},
+	"e1u6d07": {
+		"zh-cn": "左侧选择用户组",
+		"en": "Select the user group on the left"
+	},
+	"2tbws65": {
+		"zh-cn": "调试功能:",
+		"en": "Debugging"
+	},
+	"2ekggl5": {
+		"zh-cn": "请选择服务",
+		"en": "Please select the service"
+	},
+	"fh9tl35": {
+		"zh-cn": "功能名称：",
+		"en": "Function Name"
+	},
+	"xjzq456": {
+		"zh-cn": "标 识 符：",
+		"en": "Identifier"
+	},
+	"fu9j2l4": {
+		"zh-cn": "立即执行",
+		"en": "Immediate Execution"
+	},
+	"gfq6cw4": {
+		"zh-cn": "结果输出",
+		"en": "Result Output"
+	},
+	"5invma6": {
+		"zh-cn": "物探点位编号",
+		"en": "Geophysical Exploration Point Number"
+	},
+	"dn1cbr4": {
+		"zh-cn": "标签类别",
+		"en": "Label Category"
+	},
+	"ftz9h3": {
+		"zh-cn": "标签值",
+		"en": "Label Value"
+	},
+	"ffxksq4": {
+		"zh-cn": "监测因子",
+		"en": "Monitog Factor"
+	},
+	"gml5g24": {
+		"zh-cn": "编辑标签",
+		"en": "Edit"
+	},
+	"xfn4ny7": {
+		"zh-cn": "请选择标签类别",
+		"en": "Please select the label category"
+	},
+	"3i5kuq6": {
+		"zh-cn": "请选择标签值",
+		"en": "Please select the label value"
+	},
+	"evmv2f5": {
+		"zh-cn": "+添加标签",
+		"en": "+ Add"
+	},
+	"g16n6m9": {
+		"zh-cn": "基础通信Topic",
+		"en": "Basic Communication Topic"
+	},
+	"y5wdhxa": {
+		"zh-cn": "物模型通信Topic",
+		"en": "Object Model Communication Topic"
+	},
+	"c1zcxz4": {
+		"zh-cn": "属性数据",
+		"en": "Attribute Data"
+	},
+	"deua4r4": {
+		"zh-cn": "更新成功",
+		"en": "Update successfully"
+	},
+	"i5a4q34": {
+		"zh-cn": "调用下发",
+		"en": "Invocation and Distribution"
+	},
+	"i5lc5r4": {
+		"zh-cn": "调用返回",
+		"en": "Call and Return"
+	},
+	"i5l1064": {
+		"zh-cn": "调用超时",
+		"en": "Call timeout"
+	},
+	"hztq2": {
+		"zh-cn": "暂无",
+		"en": "Not available for now"
+	},
+	"gek6vf5": {
+		"zh-cn": "数据长度：",
+		"en": "Data Length"
+	},
+	"goxk3h5": {
+		"zh-cn": "取值范围：",
+		"en": "Value Range"
+	},
+	"h86w3": {
+		"zh-cn": "1小时",
+		"en": "One Hour"
+	},
+	"1d7rd4": {
+		"zh-cn": "24小时",
+		"en": "24 Hours"
+	},
+	"ixe2": {
+		"zh-cn": "7天",
+		"en": "Seven Days"
+	},
+	"asocrs4": {
+		"zh-cn": "刷新成功",
+		"en": "Refresh successfully"
+	},
+	"64y4edj": {
+		"zh-cn": "设备离线，是否使用设备影子缓存该修改？",
+		"en": "When the Equipment is offline, whether to use the Equipment shadow to cache the modification?"
+	},
+	"sq7uef5": {
+		"zh-cn": "值必须大于",
+		"en": "The value must be greater than"
+	},
+	"bvskz3": {
+		"zh-cn": "且小于",
+		"en": "And less than"
+	},
+	"dcfkxj4": {
+		"zh-cn": "服务名称",
+		"en": "Service Name"
+	},
+	"lfcju3": {
+		"zh-cn": "输入值",
+		"en": "Input Value"
+	},
+	"lfg453": {
+		"zh-cn": "输出值",
+		"en": "Output Value"
+	},
+	"2egs9l5": {
+		"zh-cn": "请选择类型",
+		"en": "Please select the type"
+	},
+	"a8m4y64": {
+		"zh-cn": "事件名称",
+		"en": "Event Name"
+	},
+	"fht6zwa": {
+		"zh-cn": "请输入属性名或标识符",
+		"en": "Please enter the attribute name or identifier"
+	},
+	"oxvu2": {
+		"zh-cn": "返回",
+		"en": "Return"
+	},
+	"e5fv2": {
+		"zh-cn": "修改",
+		"en": "Modify"
+	},
+	"fuk1": {
+		"zh-cn": "值",
+		"en": "Value"
+	},
+	"xcj8zta": {
+		"zh-cn": "请选择要删除的点位！",
+		"en": "Please select the points you want to delete!"
+	},
+	"wthft29": {
+		"zh-cn": "是否批量删除点位？",
+		"en": "Should the points be deleted in batches?"
+	},
+	"cq28ri4": {
+		"zh-cn": "成功转移",
+		"en": "Successful transfer"
+	},
+	"rjwdfwa": {
+		"zh-cn": "请选择要解绑的设备！",
+		"en": "Please select the Equipment you want to unbind!"
+	},
+	"uqvwp19": {
+		"zh-cn": "是否批量解绑设备？",
+		"en": "Is it necessary to unbind the Equipments in batches?"
+	},
+	"k0crfu8": {
+		"zh-cn": "是否解绑该设备？",
+		"en": "Do you want to unbind this Equipment?"
+	},
+	"d851mw4": {
+		"zh-cn": "新建时间",
+		"en": "Creation Time"
+	},
+	"ejwz7t4": {
+		"zh-cn": "点位总数",
+		"en": "Total Number of points"
+	},
+	"pyhq1s8": {
+		"zh-cn": "从标签中删除点位",
+		"en": "Remove the point from the tag"
+	},
+	"3abxokd": {
+		"zh-cn": "请输入点位编号名称、关键字",
+		"en": "Please enter the point number name and keywords"
+	},
+	"h7ue6x7": {
+		"zh-cn": "添加点位进标签",
+		"en": "Add points to the label"
+	},
+	"g5v540d": {
+		"zh-cn": "请输入设备类型名称、关键字",
+		"en": "Please enter the Equipment type name and keywords"
+	},
+	"ek34xw4": {
+		"zh-cn": "激活设备",
+		"en": "Activate the Equipment"
+	},
+	"pymdf98": {
+		"zh-cn": "从标签中删除设备",
+		"en": "Remove the Equipment from the tag"
+	},
+	"f3qbj04": {
+		"zh-cn": "生产厂家",
+		"en": "Manufacturer"
+	},
+	"hyyw4c7": {
+		"zh-cn": "添加设备进标签",
+		"en": "Add the Equipment to the tag"
+	},
+	"x8j5ie7": {
+		"zh-cn": "请选择设备品类",
+		"en": "Please select the Equipment category"
+	},
+	"hxen9p4": {
+		"zh-cn": "角色权限",
+		"en": "Role Permissions"
+	},
+	"i016m54": {
+		"zh-cn": "设备总量",
+		"en": "Total amount of Equipment"
+	},
+	"2dceas8": {
+		"zh-cn": "批量解绑用户设备",
+		"en": "Batch Unbind User Equipments"
+	},
+	"p2bz2": {
+		"zh-cn": "转移",
+		"en": "Transfer"
+	},
+	"vjabi76": {
+		"zh-cn": "用户绑定设备",
+		"en": "User Binding Equipment"
+	},
+	"ilrivs4": {
+		"zh-cn": "转移设备",
+		"en": "Transfer Equipment"
+	},
+	"cscota4": {
+		"zh-cn": "所属部门",
+		"en": "Belonging Department"
+	},
+	"ilnqe64": {
+		"zh-cn": "转移用户",
+		"en": "Transfer Users"
+	},
+	"aofook4": {
+		"zh-cn": "分享成功",
+		"en": "Share success"
+	},
+	"avf4w14": {
+		"zh-cn": "分组名称",
+		"en": "Group Name"
+	},
+	"2i7kh29": {
+		"zh-cn": "批量解绑用户组设备",
+		"en": "Batch Unbind User Group Equipments"
+	},
+	"edt12": {
+		"zh-cn": "分享",
+		"en": "Share"
+	},
+	"kvn3rb7": {
+		"zh-cn": "用户组绑定设备",
+		"en": "User Group Binding Equipments"
+	},
+	"aomt664": {
+		"zh-cn": "分享设备",
+		"en": "Share Equipments"
+	},
+	"o15zow5": {
+		"zh-cn": "分享用户组",
+		"en": "Share user group"
+	},
+	"2ehtd95": {
+		"zh-cn": "请选择用组",
+		"en": "Please select the group"
+	},
+	"pewx2": {
+		"zh-cn": "配置",
+		"en": "Configuration"
+	},
+	"d7uwqn4": {
+		"zh-cn": "数据配置",
+		"en": "Data Configuration"
+	},
+	"f6y6dw4": {
+		"zh-cn": "用户管理",
+		"en": "User Management"
+	},
+	"iv0sna4": {
+		"zh-cn": "配置管理",
+		"en": "Configuration Management"
+	},
+	"hxhx7p4": {
+		"zh-cn": "角色管理",
+		"en": "Role Management"
+	},
+	"4xny706": {
+		"zh-cn": "定时任务补偿",
+		"en": "Timed Task Compensation"
+	},
+	"o9ah2": {
+		"zh-cn": "设备",
+		"en": "Equipment"
+	},
+	"c27ux3": {
+		"zh-cn": "传感器",
+		"en": "Sensor"
+	},
+	"m2y0q3": {
+		"zh-cn": "采集点",
+		"en": "Collection Point"
+	},
+	"by1lfd4": {
+		"zh-cn": "导入工单",
+		"en": "Import work orders"
+	},
+	"c6zpq14": {
+		"zh-cn": "工单导入",
+		"en": "Work order import"
+	},
+	"ti9ecp8": {
+		"zh-cn": "重置默认密码成功",
+		"en": "Reset the default password successfully"
+	},
+	"d76ha54": {
+		"zh-cn": "新增成功",
+		"en": "Add successfully"
+	},
+	"7lr2i56": {
+		"zh-cn": "请输入关键字",
+		"en": "Please enter the keywords"
+	},
+	"e7vp8z4": {
+		"zh-cn": "添加入库",
+		"en": "Add to the warehouse"
+	},
+	"g3c92": {
+		"zh-cn": "导入",
+		"en": "Import"
+	},
+	"anu9ao4": {
+		"zh-cn": "入库单号",
+		"en": "In-warehouse Order Number"
+	},
+	"hwbe2": {
+		"zh-cn": "日期",
+		"en": "Date"
+	},
+	"cr9o204": {
+		"zh-cn": "所在仓库",
+		"en": "Belonging Warehouse"
+	},
+	"48mx8d6": {
+		"zh-cn": "仓库管理人员",
+		"en": "Warehouse Manager"
+	},
+	"gc9wwd4": {
+		"zh-cn": "经办人员",
+		"en": "Handler"
+	},
+	"anv76l4": {
+		"zh-cn": "入库备件",
+		"en": "Spare parts in the warehouse"
+	},
+	"i7rihy4": {
+		"zh-cn": "计量单位",
+		"en": "Unit"
+	},
+	"jcve2": {
+		"zh-cn": "测试",
+		"en": "Test"
+	},
+	"z0idze9": {
+		"zh-cn": "SAP设备功能位置",
+		"en": "The functional location of SAP Equipment"
+	},
+	"qsnkcu6": {
+		"zh-cn": "设备部件id",
+		"en": "Equipment Component ID"
+	},
+	"qs5vc86": {
+		"zh-cn": "设备部件描述",
+		"en": "Equipment Component Description"
+	},
+	"gfgd2": {
+		"zh-cn": "工厂",
+		"en": "Factory"
+	},
+	"f3q8dy4": {
+		"zh-cn": "生产单元",
+		"en": "Production Unit"
+	},
+	"emzp2": {
+		"zh-cn": "区域",
+		"en": "Area"
+	},
+	"ntd0e06": {
+		"zh-cn": "一级部件名称",
+		"en": "First-level Component Name"
+	},
+	"d8b4yb4": {
+		"zh-cn": "新建设备",
+		"en": "New"
+	},
+	"8khhw48": {
+		"zh-cn": "规格型号不能为空",
+		"en": "The specification model cannot be empty"
+	},
+	"rraf1e8": {
+		"zh-cn": "备件名称不能为空",
+		"en": "The name of the spare part cannot be empty"
+	},
+	"yq4xa48": {
+		"zh-cn": "生产厂商不能为空",
+		"en": "Manufacturers cannot be empty"
+	},
+	"jttiye8": {
+		"zh-cn": "备件编码不能为空",
+		"en": "The spare part code cannot be empty"
+	},
+	"ynqn0v8": {
+		"zh-cn": "备件类型不能为空",
+		"en": "The type of spare part cannot be empty"
+	},
+	"wsxu5k8": {
+		"zh-cn": "所在仓库不能为空",
+		"en": "The belonging warehouse cannot be empty"
+	},
+	"ni8bx67": {
+		"zh-cn": "参考价不能为空",
+		"en": "The reference price cannot be empty"
+	},
+	"vcrwwb6": {
+		"zh-cn": "库存不能为空",
+		"en": "Inventory must not be empty"
+	},
+	"ydg2nq8": {
+		"zh-cn": "计量单位不能为空",
+		"en": "The unit cannot be empty"
+	},
+	"tkziw8": {
+		"zh-cn": "备件图片不能为空",
+		"en": "The picture of spare part cannot be empty"
+	},
+	"bkf8vu4": {
+		"zh-cn": "备件编码",
+		"en": "Spare Part Code"
+	},
+	"lynrz17": {
+		"zh-cn": "请输入备件编码",
+		"en": "Please enter the spare part code"
+	},
+	"bk7xqq4": {
+		"zh-cn": "备件名称",
+		"en": "Spare Component Name"
+	},
+	"lyv3457": {
+		"zh-cn": "请输入备件名称",
+		"en": "Please enter the spare component name"
+	},
+	"bkemin4": {
+		"zh-cn": "备件类型",
+		"en": "Spare Parts Type"
+	},
+	"8rzp16": {
+		"zh-cn": "区域不能为空",
+		"en": "The area cannot be empty"
+	},
+	"9jcrbw8": {
+		"zh-cn": "设备名称不能为空",
+		"en": "The name of the Equipment cannot be empty"
+	},
+	"aq87uga": {
+		"zh-cn": "一级部件名称不能为空",
+		"en": "The name of the first-level component cannot be empty"
+	},
+	"2jbi7m5": {
+		"zh-cn": "请输入区域",
+		"en": "Please enter the area"
+	},
+	"lmc0m79": {
+		"zh-cn": "请输入一级部件名称",
+		"en": "Please enter the name of the first-level component"
+	},
+	"puz13ud": {
+		"zh-cn": "SAP设备功能位置不能为空",
+		"en": "The functional positions of SAP Equipment cannot be empty"
+	},
+	"mqaitaa": {
+		"zh-cn": "设备部件id不能为空",
+		"en": "The id of the Equipment component cannot be empty"
+	},
+	"e2u9m0a": {
+		"zh-cn": "设备部件描述不能为空",
+		"en": "The description of Equipment component cannot be empty"
+	},
+	"2bdbub6": {
+		"zh-cn": "工厂不能为空",
+		"en": "The factory cannot be empty"
+	},
+	"29krui8": {
+		"zh-cn": "生产单元不能为空",
+		"en": "The production unit cannot be empty"
+	},
+	"gqkzk1c": {
+		"zh-cn": "请输入SAP设备功能位置",
+		"en": "Please enter the functional location of the SAP Equipment"
+	},
+	"178jdx9": {
+		"zh-cn": "请输入设备部件id",
+		"en": "Please enter the Equipment component id"
+	},
+	"16qudb9": {
+		"zh-cn": "请输入设备部件描述",
+		"en": "Please enter the description of the Equipment components"
+	},
+	"2j9pqy5": {
+		"zh-cn": "请输入工厂",
+		"en": "Please enter the factory"
+	},
+	"ifcsgx7": {
+		"zh-cn": "请输入生产单元",
+		"en": "Please enter the production unit"
+	},
+	"39e3899": {
+		"zh-cn": "将文件拖到此处，或",
+		"en": "Drag the file here, or"
+	},
+	"i5oxe37": {
+		"zh-cn": "是否导出选中的",
+		"en": "Whether to export the selected one"
+	},
+	"fbsht3": {
+		"zh-cn": "数据?",
+		"en": "Data?"
+	},
+	"d8qyz94": {
+		"zh-cn": "是否导出",
+		"en": "Whether to export"
+	},
+	"ctp9qf4": {
+		"zh-cn": "所有数据",
+		"en": "All Data"
+	},
+	"vhexyc6": {
+		"zh-cn": "值班信息管理",
+		"en": "Duty Information Management"
+	},
+	"x6cezg5": {
+		"zh-cn": "传感器id",
+		"en": "Sensor ID"
+	},
+	"x5xit05": {
+		"zh-cn": "传感器名称",
+		"en": "Sensor Name"
+	},
+	"x5qu135": {
+		"zh-cn": "传感器类型",
+		"en": "Sensor Type"
+	},
+	"l7ps2d5": {
+		"zh-cn": "采集点id",
+		"en": "Collection Point ID"
+	},
+	"l8bd0q5": {
+		"zh-cn": "采集点类型",
+		"en": "Collection Point Type"
+	},
+	"j9ma9x4": {
+		"zh-cn": "阈值范围",
+		"en": "Threshold Range"
+	},
+	"dhm7u08": {
+		"zh-cn": "日期时间不能为空",
+		"en": "The date and time cannot be empty"
+	},
+	"qezlbd7": {
+		"zh-cn": "电话不能为空！",
+		"en": "The phone can't be empty!"
+	},
+	"t5rzr19": {
+		"zh-cn": "请填写正确的号码！",
+		"en": "Please fill in the correct number!"
+	},
+	"2b3xjr9": {
+		"zh-cn": "身份证号不能为空！",
+		"en": "The ID number cannot be empty!"
+	},
+	"q8wae3b": {
+		"zh-cn": "请填写正确的身份证号！",
+		"en": "Please fill in the correct ID number!"
+	},
+	"r2t9j5a": {
+		"zh-cn": "请填写正确的邮箱号！",
+		"en": "Please fill in the correct email address!"
+	},
+	"2aaib89": {
+		"zh-cn": "传感器ID不能为空",
+		"en": "The sensor ID cannot be empty"
+	},
+	"u7ryvmu": {
+		"zh-cn": "格式错误：仅支持字母、数字、横线组合，且不能以横线开头/结尾",
+		"en": "Format error: Only combinations of letters, numbers, and hyphens are supported, and it is not allowed to start or end with a hyphen"
+	},
+	"kh1hix5": {
+		"zh-cn": "子部件id",
+		"en": "Sub Component ID"
+	},
+	"m2ev7t9": {
+		"zh-cn": "子部件id不能为空",
+		"en": "The sub-component id cannot be empty"
+	},
+	"4vp9cx8": {
+		"zh-cn": "部件名称不能为空",
+		"en": "The component name cannot be empty"
+	},
+	"oizhe88": {
+		"zh-cn": "请输入子部件id",
+		"en": "Please enter the sub-component id"
+	},
+	"khgdpd5": {
+		"zh-cn": "子部件名称",
+		"en": "Sub-Component Name"
+	},
+	"oikl7s8": {
+		"zh-cn": "请输入子部件名称",
+		"en": "Please enter the name of the sub-component"
+	},
+	"ily13l4": {
+		"zh-cn": "部件名称",
+		"en": "Component Name"
+	},
+	"ex4zra7": {
+		"zh-cn": "请输入部件名称",
+		"en": "Please enter the component name"
+	},
+	"javjf39": {
+		"zh-cn": "子部件名称不能为空",
+		"en": "The name of the sub-component cannot be empty"
+	},
+	"hxbtx09": {
+		"zh-cn": "传感器id不能为空",
+		"en": "The sensor id cannot be empty"
+	},
+	"nfykpw9": {
+		"zh-cn": "传感器名称不能为空",
+		"en": "The name of the sensor cannot be empty"
+	},
+	"gjicqf9": {
+		"zh-cn": "传感器类型不能为空",
+		"en": "The sensor type cannot be empty"
+	},
+	"759bxh8": {
+		"zh-cn": "请输入传感器id",
+		"en": "Please enter the sensor id"
+	},
+	"74ufr18": {
+		"zh-cn": "请输入传感器名称",
+		"en": "Please enter the name of the sensor"
+	},
+	"74nqz48": {
+		"zh-cn": "请输入传感器类型",
+		"en": "Please enter the sensor type"
+	},
+	"us04qm8": {
+		"zh-cn": "数据类型不能为空",
+		"en": "The data type cannot be empty"
+	},
+	"khcti06": {
+		"zh-cn": "单位不能为空",
+		"en": "The unit cannot be empty"
+	},
+	"1t1gr98": {
+		"zh-cn": "阈值范围不能为空",
+		"en": "The threshold range cannot be empty"
+	},
+	"kbbvhl7": {
+		"zh-cn": "请输入数据类型",
+		"en": "Please enter the data type"
+	},
+	"e9gqky7": {
+		"zh-cn": "请输入阈值范围",
+		"en": "Please enter the threshold range"
+	},
+	"hotoku8": {
+		"zh-cn": "数字ID不能为空",
+		"en": "The digital ID cannot be empty"
+	},
+	"eb08snb": {
+		"zh-cn": "格式错误：仅支持正整数",
+		"en": "Format error: Only positive integers are supported"
+	},
+	"9eptn96": {
+		"zh-cn": "id不能为空",
+		"en": "The id cannot be empty"
+	},
+	"8krug59": {
+		"zh-cn": "采集点id不能为空",
+		"en": "The collection point id cannot be empty"
+	},
+	"pw2c7a9": {
+		"zh-cn": "采集点类型不能为空",
+		"en": "The type of collection point cannot be empty"
+	},
+	"nsb6us8": {
+		"zh-cn": "请输入采集点id",
+		"en": "Please enter the collection point id"
+	},
+	"nrplwf8": {
+		"zh-cn": "请输入采集点类型",
+		"en": "Please enter the type of collection point"
+	},
+	"wau2566": {
+		"zh-cn": "获取导入模板",
+		"en": "Get the import template"
+	},
+	"iog72": {
+		"zh-cn": "模版",
+		"en": "Template"
+	},
+	"eptq2": {
+		"zh-cn": "变化",
+		"en": "Change"
+	},
+	"67sjncv": {
+		"zh-cn": "例:A7V0-MEC-MIX-MIXER04-MIXINGAR",
+		"en": "Example :A7V0-MEC-MIX-MIXER04-MIXINGAR"
+	},
+	"c844o28": {
+		"zh-cn": "请选择传感器类型",
+		"en": "Please select the sensor type"
+	},
+	"567lr28": {
+		"zh-cn": "请选择子部件id",
+		"en": "Please select the sub-component id"
+	},
+	"98jmc6j": {
+		"zh-cn": "例：10000000000000525",
+		"en": "Example: 10000000000000525"
+	},
+	"1sa0zac": {
+		"zh-cn": "例：P-E-3-PH-1",
+		"en": "Example: P-E-3-PH-1"
+	},
+	"4exq998": {
+		"zh-cn": "请选择采集点类型",
+		"en": "Please select the type of collection point"
+	},
+	"c7ijpp8": {
+		"zh-cn": "请选择传感器id",
+		"en": "Please select the sensor id"
+	},
+	"b2jh2f4": {
+		"zh-cn": "例：PH",
+		"en": "Example: PH"
+	},
+	"l6kb0o6": {
+		"zh-cn": "确定删除吗?",
+		"en": "Are you sure to delete?"
+	},
+	"by61a44": {
+		"zh-cn": "导出数据",
+		"en": "Export Data"
+	},
+	"by6ut84": {
+		"zh-cn": "导出模板",
+		"en": "Export Template"
+	},
+	"hjkx2": {
+		"zh-cn": "报警",
+		"en": "Alert"
+	},
+	"cddfej4": {
+		"zh-cn": "当前报警",
+		"en": "Current Alert"
+	},
+	"aw147h4": {
+		"zh-cn": "历史报警",
+		"en": "Historical Alert"
+	},
+	"agll7o4": {
+		"zh-cn": "严重报警",
+		"en": "Serious alert"
+	},
+	"adnjwo4": {
+		"zh-cn": "一般报警",
+		"en": "Commen Alert"
+	},
+	"dljhn3": {
+		"zh-cn": "处理中",
+		"en": "In Processing"
+	},
+	"eeckf3": {
+		"zh-cn": "待关闭",
+		"en": "To be Closed"
+	},
+	"2enstg5": {
+		"zh-cn": "请选择区域",
+		"en": "Please select the area"
+	},
+	"x8jabh7": {
+		"zh-cn": "请选择设备名称",
+		"en": "Please select the Equipment name"
+	},
+	"wmk8jc7": {
+		"zh-cn": "请选择部件名称",
+		"en": "Please select the component name"
+	},
+	"55spkm8": {
+		"zh-cn": "请选择子部件名称",
+		"en": "Please select the sub-component name"
+	},
+	"duqm2": {
+		"zh-cn": "人员",
+		"en": "Personnel"
+	},
+	"qubcpm6": {
+		"zh-cn": "当前报警详情",
+		"en": "Current Alert details"
+	},
+	"brbjvi4": {
+		"zh-cn": "处置建议",
+		"en": "Disposal Suggestions"
+	},
+	"cvlfli4": {
+		"zh-cn": "指导手册",
+		"en": "Instruction Manual"
+	},
+	"d0ptjj4": {
+		"zh-cn": "报警信息",
+		"en": "Alert information"
+	},
+	"brl9q96": {
+		"zh-cn": "报警基本信息",
+		"en": "Alert Confirmation"
+	},
+	"clss53": {
+		"zh-cn": "区域:",
+		"en": "Area:"
+	},
+	"a9s0wi5": {
+		"zh-cn": "设备名称:",
+		"en": "Equipment:"
+	},
+	"8neibt5": {
+		"zh-cn": "部件名称:",
+		"en": "Component:"
+	},
+	"48wow76": {
+		"zh-cn": "子部件名称:",
+		"en": "Sub-Component:"
+	},
+	"mn030w5": {
+		"zh-cn": "持续时间:",
+		"en": "Duration:"
+	},
+	"i2iutr5": {
+		"zh-cn": "触发数据:",
+		"en": "Trigger Data:"
+	},
+	"t2c9mt5": {
+		"zh-cn": "阈值要求:",
+		"en": "Threshold:"
+	},
+	"24w43": {
+		"zh-cn": "PH值",
+		"en": "PH"
+	},
+	"bzv1156": {
+		"zh-cn": "报警处置信息",
+		"en": "Alert Handling Information"
+	},
+	"o5m5ntc": {
+		"zh-cn": "更新 Github 模板",
+		"en": "Update the Github template"
+	},
+	"jzvtc8n": {
+		"zh-cn": "王小虎 提交于 2018/4/12 20:46",
+		"en": "Submitted by Wang Xiaohu at 20:46 on April 12, 2018"
+	},
+	"abr460m": {
+		"zh-cn": "王小虎 提交于 2018/4/3 20:46",
+		"en": "Submitted by Wang Xiaohu at 20:46 on April 3, 2018"
+	},
+	"p05ee1m": {
+		"zh-cn": "王小虎 提交于 2018/4/2 20:46",
+		"en": "Submitted by Wang Xiaohu at 20:46 on April 2, 2018"
+	},
+	"iibt8k6": {
+		"zh-cn": "支持使用图标",
+		"en": "Support the use of ICONS"
+	},
+	"doc2kj7": {
+		"zh-cn": "支持自定义颜色",
+		"en": "Supports custom colors"
+	},
+	"domjx77": {
+		"zh-cn": "支持自定义尺寸",
+		"en": "Supports custom sizes"
+	},
+	"50w6ix7": {
+		"zh-cn": "默认样式的节点",
+		"en": "Default style nodes"
+	},
+	"d0zmbw4": {
+		"zh-cn": "报警触发",
+		"en": "Alert trigger"
+	},
+	"glwp2": {
+		"zh-cn": "张三",
+		"en": "Zhang SAN"
+	},
+	"s8lmn5": {
+		"zh-cn": "1.5小时",
+		"en": "1.5 Hours"
+	},
+	"bov8kb4": {
+		"zh-cn": "备注说明",
+		"en": "Notes and Explanations"
+	},
+	"d0qdq34": {
+		"zh-cn": "报警关闭",
+		"en": "Alert Close"
+	},
+	"bxgyk3": {
+		"zh-cn": "人员:",
+		"en": "Personnel"
+	},
+	"kswuy3": {
+		"zh-cn": "角色:",
+		"en": "Role"
+	},
+	"79c3nj5": {
+		"zh-cn": "备注说明:",
+		"en": "Note:"
+	},
+	"jc2k4m20": {
+		"zh-cn": "备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明备注说明",
+		"en": "Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes. Notes"
+	},
+	"wag5p18": {
+		"zh-cn": "失效模式不能为空",
+		"en": "The failure mode cannot be empty"
+	},
+	"xfsjyc8": {
+		"zh-cn": "关闭说明不能为空",
+		"en": "The closing instructions cannot be empty"
+	},
+	"h73m7u5": {
+		"zh-cn": "关闭说明:",
+		"en": "Closing instructions"
+	},
+	"deehc54": {
+		"zh-cn": "失效模式",
+		"en": "Failure Mode"
+	},
+	"awgsms4": {
+		"zh-cn": "关闭说明",
+		"en": "Closing instructions"
+	},
+	"xf4ke2n": {
+		"zh-cn": "只能上传jpg/png文件，且不超过500kb",
+		"en": "Only jpg/png files can be uploaded, and they should not exceed 500kb"
+	},
+	"8brkvb6": {
+		"zh-cn": "图片不能为空",
+		"en": "The picture cannot be empty"
+	},
+	"dphy2": {
+		"zh-cn": "上传",
+		"en": "Upload"
+	},
+	"cd9qk84": {
+		"zh-cn": "当前人员",
+		"en": "Current personnel"
+	},
+	"l9122": {
+		"zh-cn": "确认",
+		"en": "Confirm"
+	},
+	"r4z489b": {
+		"zh-cn": "该系统历史失效模式分布",
+		"en": "The distribution of historical failure modes of this system"
+	},
+	"as7ecr5": {
+		"zh-cn": "失效模式:",
+		"en": "Failure Mode"
+	},
+	"qr05bs5": {
+		"zh-cn": "现象描述:",
+		"en": "Phenomenon description"
+	},
+	"iv77dj7": {
+		"zh-cn": "维修处置详情:",
+		"en": "Details of maintenance and handling:"
+	},
+	"c9vb3z4": {
+		"zh-cn": "巡查上报",
+		"en": "Inspection and reporting"
+	},
+	"gyakuk4": {
+		"zh-cn": "自行处置",
+		"en": "Dispose of it by oneself"
+	},
+	"baj5jr6": {
+		"zh-cn": "微信市民举报",
+		"en": "Wechat citizen report"
+	},
+	"x5b9mc5": {
+		"zh-cn": "微治理上报",
+		"en": "Micro-governance reporting"
+	},
+	"i0ejqd4": {
+		"zh-cn": "视频抓拍",
+		"en": "Video snapshot"
+	},
+	"1pq0sg5": {
+		"zh-cn": "PH水系统",
+		"en": "PH Water System"
+	},
+	"d0xs5e4": {
+		"zh-cn": "报警编号",
+		"en": "No."
+	},
+	"d0qo4k4": {
+		"zh-cn": "报警名称",
+		"en": "Alert Name"
+	},
+	"lzs42": {
+		"zh-cn": "级别",
+		"en": "Level"
+	},
+	"b28ka44": {
+		"zh-cn": "发生时间",
+		"en": "Occurrence Time"
+	},
+	"sqz11yd": {
+		"zh-cn": "该系统最近 5 次报警记录",
+		"en": "Latest 5 Alerts"
+	},
+	"x709oc7": {
+		"zh-cn": "请选择失效模式",
+		"en": "Please select the failure mode"
+	},
+	"br8hfs4": {
+		"zh-cn": "处置人员",
+		"en": "Personnel"
+	},
+	"8qvikc": {
+		"zh-cn": "当前信息无法加载，您可以",
+		"en": "The current information cannot be loaded. You can"
+	},
+	"ekciaw4": {
+		"zh-cn": "点击查看",
+		"en": "Click to view"
+	},
+	"nixkvg6": {
+		"zh-cn": "历史报警详情",
+		"en": "Details of historical Alerts"
+	},
+	"msyg8dq": {
+		"zh-cn": "Extruder 2# - PH 偏差报警 详情页面",
+		"en": "Extruder 2# -PH Deviation Alert Details Page"
+	},
+	"gvyqwit": {
+		"zh-cn": "提示：仅允许导入“xls,xlsx”或“csv”格式文件！",
+		"en": "Note: Only xls,xlsx or csv format files are allowed to be imported!"
+	},
+	"cvlyw44": {
+		"zh-cn": "指导文件",
+		"en": "Guidance Document"
+	},
+	"kvlua06": {
+		"zh-cn": "失效模式名称",
+		"en": "Failure Mode"
+	},
+	"degctk4": {
+		"zh-cn": "故障现象",
+		"en": "Failure Phenomenon"
+	},
+	"gcnc6o4": {
+		"zh-cn": "维修方式",
+		"en": "Maintenance Method"
+	},
+	"k6q2coa": {
+		"zh-cn": "失效模式名称不能为空",
+		"en": "The name of the failure mode cannot be empty"
+	},
+	"ihtb7c8": {
+		"zh-cn": "故障现象不能为空",
+		"en": "The failure phenomenon cannot be empty"
+	},
+	"1zdf9c8": {
+		"zh-cn": "维修方式不能为空",
+		"en": "The maintenance method cannot be empty"
+	},
+	"k4mo1b7": {
+		"zh-cn": "请输入故障现象",
+		"en": "Please enter the failure phenomenon"
+	},
+	"h6foo77": {
+		"zh-cn": "请输入维修方式",
+		"en": "Please enter the maintenance method"
+	},
+	"84cbtq8": {
+		"zh-cn": "文件名称不能为空",
+		"en": "The file name cannot be empty"
+	},
+	"770mf39": {
+		"zh-cn": "请选择失效模式名称",
+		"en": "Please select the name of the failure mode"
+	},
+	"ke3t397": {
+		"zh-cn": "请输入文件名称",
+		"en": "Please enter the file name"
+	},
+	"4ukiid8": {
+		"zh-cn": "上传文件不能为空",
+		"en": "The uploaded file cannot be empty"
+	},
+	"a6fdb94": {
+		"zh-cn": "上传文件",
+		"en": "Upload files"
+	},
+	"1e01h66": {
+		"zh-cn": "开启自动刷新",
+		"en": "Enable automatic refresh"
+	},
+	"xsrik16": {
+		"zh-cn": "关闭自动刷新",
+		"en": "Turn off automatic refresh"
+	},
+	"bvtrtp8": {
+		"zh-cn": "是否开启自动刷新",
+		"en": "Refresh"
+	},
+	"fd3w53": {
+		"zh-cn": "文档1",
+		"en": "Document 1"
+	},
+	"fd3w63": {
+		"zh-cn": "文档2",
+		"en": "Document 2"
+	},
+	"f8ljhy4": {
+		"zh-cn": "电流分析",
+		"en": "Current analysis"
+	},
+	"ybpqvi6": {
+		"zh-cn": "已添加到收藏",
+		"en": "Add to Favorites"
+	},
+	"n7b77h5": {
+		"zh-cn": "已取消收藏",
+		"en": "Remove from Favorites"
+	},
+	"d1149u4": {
+		"zh-cn": "报警配置",
+		"en": "Alert Configuration"
+	},
+	"em4n2": {
+		"zh-cn": "单值",
+		"en": "Single Value"
+	},
+	"1bn7g75": {
+		"zh-cn": "SKU能耗",
+		"en": "Energy consumption of SKU"
+	},
+	"ypb2ac5": {
+		"zh-cn": "三相不平衡",
+		"en": "Three-phase imbalance"
+	},
+	"2c8f4n6": {
+		"zh-cn": "长期数据不变",
+		"en": "Long-term data remains unchanged"
+	},
+	"p2xa2": {
+		"zh-cn": "部件",
+		"en": "Component"
+	},
+	"d0xp514": {
+		"zh-cn": "报警级别",
+		"en": "Alert Level"
+	},
+	"pyk42": {
+		"zh-cn": "阈值",
+		"en": "Threshold"
+	},
+	"c1tk364": {
+		"zh-cn": "对比周期",
+		"en": "Comparison period"
+	},
+	"ad7fpk4": {
+		"zh-cn": "一级报警",
+		"en": "Level one Alert"
+	},
+	"afotvg4": {
+		"zh-cn": "二级报警",
+		"en": "Secondary Alert"
+	},
+	"add6lb4": {
+		"zh-cn": "三级报警",
+		"en": "Level three Alert"
+	},
+	"nxb3my6": {
+		"zh-cn": "输入报警名称",
+		"en": "Enter the Alert Name"
+	},
+	"eausde4": {
+		"zh-cn": "测算方式",
+		"en": "Calculation method"
+	},
+	"fckmy3": {
+		"zh-cn": "日均值",
+		"en": "Daily average value"
+	},
+	"2j06n75": {
+		"zh-cn": "请输入阈值",
+		"en": "Please enter the threshold"
+	},
+	"3jwzll6": {
+		"zh-cn": "请选择子部件",
+		"en": "Please select the sub-component"
+	},
+	"3lxc9a6": {
+		"zh-cn": "请选择传感器",
+		"en": "Please select the sensor"
+	},
+	"m35ve3": {
+		"zh-cn": "采集项",
+		"en": "Collection Items"
+	},
+	"3bwe8t6": {
+		"zh-cn": "请选择采集项",
+		"en": "Please select the collection item"
+	},
+	"j0drpw4": {
+		"zh-cn": "采集值1",
+		"en": "Collected Value 1"
+	},
+	"j0drpx4": {
+		"zh-cn": "采集值2",
+		"en": "Collected Value 2"
+	},
+	"eyqc2": {
+		"zh-cn": "单选",
+		"en": "Single Choice"
+	},
+	"e3k62": {
+		"zh-cn": "上限",
+		"en": "Upper Limit"
+	},
+	"e3l12": {
+		"zh-cn": "下限",
+		"en": "Lower Limit"
+	},
+	"e61qk3": {
+		"zh-cn": "已关闭",
+		"en": "Closed"
+	},
+	"2eol2j5": {
+		"zh-cn": "请选择人员",
+		"en": "Please select the personnel"
+	},
+	"d0muh64": {
+		"zh-cn": "持续时间",
+		"en": "Duration"
+	},
+	"lqf8et7": {
+		"zh-cn": "电压三项不平衡",
+		"en": "Three-phase Voltage Unbalance"
+	},
+	"cs18pr7": {
+		"zh-cn": "电流三项不平衡",
+		"en": "Three-phase Current Unbalance"
+	},
+	"j0i68m4": {
+		"zh-cn": "采集故障",
+		"en": "Collection Failure"
+	},
+	"j0drpy4": {
+		"zh-cn": "采集值3",
+		"en": "Collecte Value 3"
+	},
+	"m2rlp3": {
+		"zh-cn": "采集值",
+		"en": "Collecte Value"
+	},
+	"gsrf3o5": {
+		"zh-cn": "新增采集项",
+		"en": "New collection items"
+	},
+	"e74e054": {
+		"zh-cn": "比较方式",
+		"en": "Comparison Method"
+	},
+	"ermh2": {
+		"zh-cn": "分钟",
+		"en": " Minutes"
+	},
+	"2jbdku5": {
+		"zh-cn": "请输入分钟",
+		"en": "Please enter minute"
+	},
+	"hzyj9v4": {
+		"zh-cn": "设备分析",
+		"en": "Equipment Analysis"
+	},
+	"i7bkuy4": {
+		"zh-cn": "趋势查看",
+		"en": "Trend View"
+	},
+	"eagmnb4": {
+		"zh-cn": "温度分析",
+		"en": "Temperature Analysis"
+	},
+	"ago1494": {
+		"zh-cn": "严重报警",
+		"en": "Serious Alert"
+	},
+	"fuml2": {
+		"zh-cn": "多级",
+		"en": "Multi-level"
+	},
+	"gf0u2": {
+		"zh-cn": "差值",
+		"en": "Difference"
+	},
+	"kkhki74": {
+		"zh-cn": "黄色报警",
+		"en": "Yellow Alert"
+	},
+	"adpzt94": {
+		"zh-cn": "一般报警",
+		"en": "Common Alert"
+	},
+	"9ost8z9": {
+		"zh-cn": "请输入qi'shi",
+		"en": "Please enter start"
+	},
+	"pcl38wf": {
+		"zh-cn": "请输入qi'shi'yuzhi",
+		"en": "Please enter start threshold"
+	},
+	"favf737": {
+		"zh-cn": "请输入起始阈值",
+		"en": "Please enter the start threshold"
+	},
+	"kowprf7": {
+		"zh-cn": "请输入截止阈值",
+		"en": "Please enter the end threshold"
+	},
+	"xsjh3g8": {
+		"zh-cn": "报警名称不能为空",
+		"en": "The alert name cannot be empty"
+	},
+	"291jpx8": {
+		"zh-cn": "报警级别不能为空",
+		"en": "The alert level cannot be empty"
+	},
+	"kiccqb7": {
+		"zh-cn": "请输入报警名称",
+		"en": "Please enter the alert name"
+	},
+	"wtjhh87": {
+		"zh-cn": "请选择报警级别",
+		"en": "Please select the alert level"
+	},
+	"x1bmhz7": {
+		"zh-cn": "请选择是否启用",
+		"en": "Please select whether to enable it"
+	},
+	"wtj58o7": {
+		"zh-cn": "请选择报警类型",
+		"en": "Please select the alert type"
+	},
+	"1frhtqk": {
+		"zh-cn": "针对密炼机各用电能耗数据趋势及异常分析。",
+		"en": "Various power consumption data trend and abnormal analysis of the Internal Mixer."
+	},
+	"8uyodci": {
+		"zh-cn": "Electric - 三相不平衡分析",
+		"en": "Electric-Three-phase Unbalance Analysis"
+	},
+	"yz099y7": {
+		"zh-cn": "三相不平衡分析",
+		"en": "Three-phase Unbalance Analysis"
+	},
+	"fsj9qsi": {
+		"zh-cn": "针对密炼机各用电三相不平衡异常分析。",
+		"en": " Three-phase Unbalance Abnormal Analysis in each phase power consumption of the Internal Mixer."
+	},
+	"527i7vb": {
+		"zh-cn": "电压三xiang不平衡",
+		"en": "Three-phase Voltage Unbalance"
+	},
+	"hialx27": {
+		"zh-cn": "电压三相不平衡",
+		"en": "Three-phase Voltage Unbalance"
+	},
+	"8jwm807": {
+		"zh-cn": "电流三相不平衡",
+		"en": "Three-phase Current Unbalanced"
+	},
+	"a6d3a74": {
+		"zh-cn": "上传图片",
+		"en": "Upload pictures"
+	},
+	"fqu7ij8": {
+		"zh-cn": "比较方式不能为空",
+		"en": "The comparison method cannot be empty"
+	},
+	"tsfid86": {
+		"zh-cn": "阈值不能为空",
+		"en": "The threshold cannot be empty"
+	},
+	"7k54016": {
+		"zh-cn": "请输入平均值",
+		"en": "Please enter the average value."
+	},
+	"2ueecu6": {
+		"zh-cn": "请完善采集值",
+		"en": "Please complete the collecte values"
+	},
+	"i2ced3": {
+		"zh-cn": "的配置",
+		"en": "Configuration"
+	},
+	"o6902": {
+		"zh-cn": "警告",
+		"en": "Warning"
+	},
+	"yycr9ib": {
+		"zh-cn": "这是一条警告的提示消息",
+		"en": "This is a warning message"
+	},
+	"kig6dp7": {
+		"zh-cn": "请输入持续时间",
+		"en": "Please enter the duration"
+	},
+	"ky2lr3": {
+		"zh-cn": "请完善",
+		"en": "Please complete"
+	},
+	"4ycrkdh": {
+		"zh-cn": "提示：仅允许导入csv”格式文件！",
+		"en": "Note: Only csv format files are allowed to be imported!"
+	},
+	"evqdaqg": {
+		"zh-cn": "提示：仅允许导入csv格式文件！",
+		"en": "Note: Only csv format files are allowed to be imported!"
+	},
+	"fan4g3": {
+		"zh-cn": "支持。",
+		"en": "Support."
+	},
+	"e1twte6": {
+		"zh-cn": "支持 .pdf",
+		"en": "Support . pdf"
+	},
+	"uydhg6d": {
+		"zh-cn": "支持 .pdfwenjian",
+		"en": "Support .pdf Wenjian"
+	},
+	"yc48sl8": {
+		"zh-cn": "支持 .pdf 文件",
+		"en": "Support .pdf files"
+	},
+	"sfjrzj9": {
+		"zh-cn": "，支持 .pdf 文件",
+		"en": "Support .pdf files"
+	},
+	"o3mxx37": {
+		"zh-cn": "无效的日期格式",
+		"en": "Invalid Date Format"
+	},
+	"jxpkx3c": {
+		"zh-cn": "计算失败，请检查日期格式",
+		"en": "Calculation fail. Please check the date format"
+	},
+	"cn0ek3": {
+		"zh-cn": "压力值",
+		"en": "Pressure"
+	},
+	"gletb3": {
+		"zh-cn": "温度值",
+		"en": "Temperature"
+	},
+	"hkohy3": {
+		"zh-cn": "电压值",
+		"en": "Voltage"
+	},
+	"hp1xs3": {
+		"zh-cn": "电流值",
+		"en": "Current"
+	},
+	"tnwvfc6": {
+		"zh-cn": "选择日期时间",
+		"en": "Select the date and time"
+	},
+	"en402": {
+		"zh-cn": "全部",
+		"en": "All"
+	},
+	"i2ik2": {
+		"zh-cn": "更新",
+		"en": "Update"
+	},
+	"etbpi3": {
+		"zh-cn": "总锅数",
+		"en": "Total Number of Batch"
+	},
+	"90ci996": {
+		"zh-cn": "平均切换时间",
+		"en": "Average Switching Time"
+	},
+	"nmxe4s7": {
+		"zh-cn": "切换时间最小值",
+		"en": "Minimum Switching Time"
+	},
+	"nmxvxg7": {
+		"zh-cn": "切换时间最大值",
+		"en": "Maximum Switching Time"
+	},
+	"b3u93q6": {
+		"zh-cn": "平均投料时间",
+		"en": "Average Feeding Time"
+	},
+	"b7h5ex6": {
+		"zh-cn": "平均换料时间",
+		"en": "Average Material Change Time"
+	},
+	"mtgckt9": {
+		"zh-cn": "平均主电机空载时间",
+		"en": "Average No-load Time of the Main Motor"
+	},
+	"1upk9qc": {
+		"zh-cn": "平均主电机空载功率最大值",
+		"en": "The Maximum of Average No-load Power of the Main Motor"
+	},
+	"1uq22ec": {
+		"zh-cn": "平均主电机空载功率最小值",
+		"en": "The Minimum of Average No-load Power of the Main Motor"
+	},
+	"avf6115": {
+		"zh-cn": "2倍+均值",
+		"en": "Twice plus the average"
+	},
+	"fs2ih3": {
+		"zh-cn": "柱状图",
+		"en": "Bar Chart"
+	},
+	"pcjw2": {
+		"zh-cn": "锅1",
+		"en": "Batch 1"
+	},
+	"pcjx2": {
+		"zh-cn": "锅2",
+		"en": "Batch 2"
+	},
+	"pcjy2": {
+		"zh-cn": "锅3",
+		"en": "Batch 3"
+	},
+	"pcjz2": {
+		"zh-cn": "锅4",
+		"en": "Batch 4"
+	},
+	"pck02": {
+		"zh-cn": "锅5",
+		"en": "Batch 5"
+	},
+	"pck12": {
+		"zh-cn": "锅6",
+		"en": "Batch 6"
+	},
+	"pck22": {
+		"zh-cn": "锅7",
+		"en": "Batch 7"
+	},
+	"1p75cj6": {
+		"zh-cn": "换锅持续时间",
+		"en": "Batch Change Duration"
+	},
+	"ffu1": {
+		"zh-cn": "个",
+		"en": "a"
+	},
+	"a9qbwt4": {
+		"zh-cn": "上料时间",
+		"en": "Loading Time"
+	},
+	"y21yo6": {
+		"zh-cn": "上料空载时间",
+		"en": "Loading No-load Time"
+	},
+	"xvpnno5": {
+		"zh-cn": "总空载时间",
+		"en": "Total No-load Time"
+	},
+	"ell4p3": {
+		"zh-cn": "总时间",
+		"en": "Total time"
+	},
+	"1iper59": {
+		"zh-cn": "换锅持续时间(s)",
+		"en": "Batch Change Duration (s)"
+	},
+	"he3mrt7": {
+		"zh-cn": "请上传报警图标",
+		"en": "Please upload the alert icon"
+	},
+	"d0r2lm4": {
+		"zh-cn": "报警图标",
+		"en": "Alert Icon"
+	},
+	"d0trb44": {
+		"zh-cn": "报警数量",
+		"en": "No."
+	},
+	"gakfrq4": {
+		"zh-cn": "系统日志",
+		"en": "System Log"
+	},
+	"pck32": {
+		"zh-cn": "锅8",
+		"en": "Batch 8"
+	},
+	"pck42": {
+		"zh-cn": "锅9",
+		"en": "Batch 9"
+	},
+	"ltt5w3": {
+		"zh-cn": "锅10",
+		"en": "Batch 10"
+	},
+	"ltt5x3": {
+		"zh-cn": "锅11",
+		"en": "Batch 11"
+	},
+	"b5r8wn5": {
+		"zh-cn": "单选SKU",
+		"en": "Select SKU"
+	},
+	"cjb3ob4": {
+		"zh-cn": "换SKU",
+		"en": "Change SKU"
+	},
+	"7ej5kt5": {
+		"zh-cn": "选择SKU",
+		"en": "Select SKU"
+	},
+	"obtk7r8": {
+		"zh-cn": "请选择SKU名称",
+		"en": "Please select the SKU name"
+	},
+	"fmyi73": {
+		"zh-cn": "标准差",
+		"en": "Standard Deviation"
+	},
+	"jqviwh7": {
+		"zh-cn": "均值两倍标准差",
+		"en": "Two standard deviations of the mean"
+	},
+	"gpbq2": {
+		"zh-cn": "当天",
+		"en": "On that day"
+	},
+	"i0fw2": {
+		"zh-cn": "本周",
+		"en": "Week"
+	},
+	"46f0ve8": {
+		"zh-cn": "激活状态不能为空",
+		"en": "The activation status cannot be empty"
+	},
+	"awalg84": {
+		"zh-cn": "关闭时间",
+		"en": "Closed Time"
+	},
+	"2enh1i5": {
+		"zh-cn": "请选择名称",
+		"en": "Please select a name"
+	},
+	"2em2h05": {
+		"zh-cn": "请选择展示",
+		"en": "Please select to display"
+	},
+	"vy2k897": {
+		"zh-cn": "请选择展示形式",
+		"en": "Please select the display format"
+	},
+	"d1014w4": {
+		"zh-cn": "报警详情",
+		"en": "Details of the Alert"
+	},
+	"9ygl8h13": {
+		"zh-cn": "针对挤出机 PH Water System  部件的PH 值及差值的异常分析。",
+		"en": "Abnormal analysis of PH values and differences of the PH Water System components of the extruder."
+	},
+	"efqaup5": {
+		"zh-cn": "无有效地址",
+		"en": "No valid address"
+	},
+	"b8bss96": {
+		"zh-cn": "平均排料时间",
+		"en": "Avg. Discharge Time"
+	},
+	"o2ehxq7": {
+		"zh-cn": "切换时间2σ值",
+		"en": "The 2σ Value of the Switching Time"
+	},
+	"jav9q06": {
+		"zh-cn": "排料空载时间",
+		"en": "Discharge no-load time"
+	},
+	"b97w3e8": {
+		"zh-cn": "排料空载平均功率",
+		"en": "Average power of no-load discharge"
+	},
+	"u9oh9u9": {
+		"zh-cn": "固特异账户单点登录",
+		"en": "Goodyear account single sign-on"
+	},
+	"2yygh16": {
+		"zh-cn": "投料空载时间",
+		"en": "No-load time for feeding materials"
+	},
+	"cqfuxv8": {
+		"zh-cn": "投料空载平均功率",
+		"en": "Average power of no-load feeding"
+	},
+	"cv0bxe4": {
+		"zh-cn": "投料时间",
+		"en": "Feeding time"
+	},
+	"g1n2o14": {
+		"zh-cn": "空载时间",
+		"en": "No-load time"
+	},
+	"etxjig9": {
+		"zh-cn": "电机低负载空载时间",
+		"en": "The no-load time of the Motor under low load"
+	},
+	"3ol2gr7": {
+		"zh-cn": "电机低负载时间",
+		"en": "Low-load time of the Motor"
+	},
+	"kdxokr9": {
+		"zh-cn": "点击低负载空载时间",
+		"en": "Click on the low-load no-load time"
+	},
+	"xkpk887": {
+		"zh-cn": "点击低负载时间",
+		"en": "Click on the low load time"
+	},
+	"vyuoqvd": {
+		"zh-cn": "低负载平均功率空载平均功率",
+		"en": "Low-load average power, no-load average power"
+	},
+	"3kxzpk7": {
+		"zh-cn": "低负载平均功率",
+		"en": "Average power under low load"
+	},
+	"36ql36": {
+		"zh-cn": "投料排料时间",
+		"en": "Feeding and discharging time"
+	},
+	"nmjd745": {
+		"zh-cn": "排料料时间",
+		"en": "Material discharge time"
+	},
+	"czhvlx4": {
+		"zh-cn": "排料时间",
+		"en": "Discharge time"
+	},
+	"9rin7u7": {
+		"zh-cn": "换SKU第一锅",
+		"en": "First Batch of Different SKU"
+	},
+	"pysxag6": {
+		"zh-cn": "切换时间最长",
+		"en": "Maximum Switching Time"
+	},
+	"pyt34q6": {
+		"zh-cn": "切换时间最短",
+		"en": "Minimum Switching Time"
+	},
+	"mtcvcn9": {
+		"zh-cn": "平均主电机空载功率",
+		"en": "Average no-load power of the main Motor"
+	},
+	"bupdlua": {
+		"zh-cn": "主电机低负载平均时间",
+		"en": "LL Avg. Time - Main Motor"
+	},
+	"busuu0a": {
+		"zh-cn": "主电机低负载平均功率",
+		"en": "LL Avg. Pwr - Main Motor"
+	},
+	"bh20yc8": {
+		"zh-cn": "投料排料空载时间",
+		"en": "No-load time for material feeding and discharging"
+	},
+	"6p4lj37": {
+		"zh-cn": "SKU能耗分析",
+		"en": "SKU Energy Consumption Analysis"
+	},
+	"dddctd4": {
+		"zh-cn": "最大能耗",
+		"en": "Maximum Energy Consumption"
+	},
+	"ddsoi14": {
+		"zh-cn": "最小能耗",
+		"en": "Minimum Energy Consumption"
+	},
+	"ca9qlq4": {
+		"zh-cn": "平均能耗",
+		"en": "Average Energy Consumption"
+	},
+	"23yj3": {
+		"zh-cn": "2σ值",
+		"en": "2σ Value"
+	},
+	"ebw86p8": {
+		"zh-cn": "锅持续时间(s)",
+		"en": "Batch duration (s)"
+	},
+	"ydxxbzc": {
+		"zh-cn": "SKU每锅持续时间(s)",
+		"en": "Duration of SKU per batch (s)"
+	},
+	"416t118": {
+		"zh-cn": "SKU每锅(s)",
+		"en": "SKU per Batch (s"
+	},
+	"r08meab": {
+		"zh-cn": "SKU每锅能耗(kw)",
+		"en": "Energy consumption per batch of SKU (kw)"
+	},
+	"mn5m2": {
+		"zh-cn": "能耗",
+		"en": "Energy consumption"
+	},
+	"tfp1": {
+		"zh-cn": "锅",
+		"en": "Batch"
+	},
+	"adum6d7": {
+		"zh-cn": "SKU按锅统计",
+		"en": "Skus are counted by batch"
+	},
+	"ae2fx97": {
+		"zh-cn": "SKU按锅分析",
+		"en": "SKU Batch Analysis"
+	},
+	"u4pukq6": {
+		"zh-cn": "SKU按分析",
+		"en": "SKU by analysis"
+	},
+	"cf7qki7": {
+		"zh-cn": "SKU周期分析",
+		"en": "SKU Cycle Analysis"
+	},
+	"ikwsdz4": {
+		"zh-cn": "选择周期",
+		"en": "Select the cycle"
+	},
+	"go81": {
+		"zh-cn": "周",
+		"en": "Week"
+	},
+	"twb1mr8": {
+		"zh-cn": "平均能耗(kw)",
+		"en": "Average energy consumption (kw)"
+	},
+	"mmyoog5": {
+		"zh-cn": "持续时间：",
+		"en": "Duration"
+	},
+	"byvb03": {
+		"zh-cn": "人员：",
+		"en": "Personnel:"
+	},
+	"kub7e3": {
+		"zh-cn": "角色：",
+		"en": "Role:"
+	},
+	"79dhzz5": {
+		"zh-cn": "备注说明：",
+		"en": "Note:"
+	},
+	"frnvx04": {
+		"zh-cn": "确认人员",
+		"en": "Confirm personnel"
+	},
+	"fryec04": {
+		"zh-cn": "确认说明",
+		"en": "Confirmation instructions"
+	},
+	"9baq1cf": {
+		"zh-cn": "请给出该报警关闭的处置情况说明",
+		"en": "Please provide a description of the handling situation for turning off this Alert"
+	},
+	"ix2wiq6": {
+		"zh-cn": "报警通知确认",
+		"en": "Alert Notification Confirmation"
+	},
+	"a6nnrc4": {
+		"zh-cn": "上传附件",
+		"en": "Upload the attachment"
+	},
+	"cj2dc94": {
+		"zh-cn": "恢复人员",
+		"en": "Restore personnel"
+	},
+	"cjcvr94": {
+		"zh-cn": "恢复说明",
+		"en": "Restoration Instructions"
+	},
+	"aw6a7s4": {
+		"zh-cn": "关闭人员",
+		"en": "Shut down personnel"
+	},
+	"jz30cdh": {
+		"zh-cn": "问题根本原因、建议后续工作项等补充",
+		"en": "Supplement the root cause of the problem, suggestions for subsequent work items, etc"
+	},
+	"aw9z234": {
+		"zh-cn": "关闭报警",
+		"en": "Turn off the Alert"
+	},
+	"3f1qg79": {
+		"zh-cn": "平均能耗(Kwh)",
+		"en": "Average energy consumption (Kwh)"
+	},
+	"f5xbvcc": {
+		"zh-cn": "SKU每锅能耗(Kwh)",
+		"en": "SKU Energy Consumption per Batch (Kwh)"
+	},
+	"3slpffk": {
+		"zh-cn": "针对挤出机机头部件的压力趋势及异常分析。",
+		"en": "Pressure trend and abnormal analysis of the extruder head components."
+	},
+	"c86t4i5": {
+		"zh-cn": "发生时间:",
+		"en": "Occurrence Time:"
+	},
+	"d8qq5g4": {
+		"zh-cn": "是否多级",
+		"en": "Whether it is multi-level"
+	},
+	"ovu5848": {
+		"zh-cn": "是否多级不能为空",
+		"en": "Whether multiple levels cannot be empty"
+	},
+	"vzv9tt6": {
+		"zh-cn": "一般报警阈值",
+		"en": "General Alert threshold"
+	},
+	"vfrzhf6": {
+		"zh-cn": "严重报警阈值",
+		"en": "Severe Alert threshold"
+	},
+	"un8v0xa": {
+		"zh-cn": "一般报警阈值不能为空",
+		"en": "The general Alert threshold cannot be empty"
+	},
+	"dx61fa": {
+		"zh-cn": "严重报警阈值不能为空",
+		"en": "The severe Alert threshold cannot be empty"
+	},
+	"crsymt6": {
+		"zh-cn": "报警恢复时长",
+		"en": "Alert recovery duration"
+	},
+	"wnw2de9": {
+		"zh-cn": "请输入报警恢复时长",
+		"en": "Please enter the duration of Alert recovery"
+	},
+	"6vy31ha": {
+		"zh-cn": "报警恢复时长不能为空",
+		"en": "The Alert recovery time cannot be empty"
+	},
+	"dai433": {
+		"zh-cn": "基准线",
+		"en": "Baseline"
+	},
+	"7l3x7a6": {
+		"zh-cn": "请输入基准线",
+		"en": "Please enter the baseline"
+	},
+	"utyon17": {
+		"zh-cn": "基准线不能为空",
+		"en": "The baseline cannot be empty"
+	},
+	"u9jkst8": {
+		"zh-cn": "严重报警持续时间",
+		"en": "The duration of a severe alert"
+	},
+	"e4b31l8": {
+		"zh-cn": "一般报警持续时间",
+		"en": "General Alert Duration"
+	},
+	"d1xy1lc": {
+		"zh-cn": "一般报警持续时间不能为空",
+		"en": "The general alert duration cannot be empty"
+	},
+	"28lbp9c": {
+		"zh-cn": "严重报警持续时间不能为空",
+		"en": "The duration of a severe alert cannot be empty"
+	},
+	"o8z5i96": {
+		"zh-cn": "上一步未完成",
+		"en": "The previous step was not completed"
+	},
+	"sgzylff": {
+		"zh-cn": "上一步未完成,无法切换到下一步",
+		"en": "The previous step is not completed, so it is impossible to switch to the next step"
+	},
+	"p24uv36": {
+		"zh-cn": "CA时序分析",
+		"en": "CA Time-domain Analysis"
+	},
+	"ul2gswj": {
+		"zh-cn": "针对密炼机压缩空气时序趋势及异常分析。",
+		"en": "Analysis of the timing trend and anomalies of compressed air in internal mixers."
+	},
+	"yvd6aug": {
+		"zh-cn": "Screw Motor-电流分析",
+		"en": "Screw Motor- Current Analysis"
+	},
+	"35qupkt": {
+		"zh-cn": "针对挤出机Screw Motor部件的电流趋势及异常分析。",
+		"en": "Current trend and abnormal analysis for the Screw Motor component of the extruder."
+	},
+	"adyesg4": {
+		"zh-cn": "一般阈值",
+		"en": "General threshold"
+	},
+	"jwq7d9": {
+		"zh-cn": "请完善采集值的配置",
+		"en": "Please complete the configuration of the collected values"
+	},
+	"o31kq76": {
+		"zh-cn": "确认信息修改",
+		"en": "Confirm information modification"
+	},
+	"l16ws3": {
+		"zh-cn": "请添加",
+		"en": "Please Add"
+	},
+	"79znt99": {
+		"zh-cn": "请添加确认备注说明",
+		"en": "Please add a confirmation note"
+	},
+	"ah7tx54": {
+		"zh-cn": "信息修改",
+		"en": "Information Modification"
+	},
+	"lq5q43": {
+		"zh-cn": "进行中",
+		"en": "In Progress"
+	},
+	"rnb1": {
+		"zh-cn": "请",
+		"en": "Please"
+	},
+	"hfemn7d": {
+		"zh-cn": "数据正常后，报警将自动恢复",
+		"en": "Once the data returns to normal, the Alert will be automatically restored"
+	},
+	"pwjv2": {
+		"zh-cn": "锅数",
+		"en": "Number of Batch"
+	},
+	"8op9d86": {
+		"zh-cn": "挤出机头系统",
+		"en": "Extruder Head System"
+	},
+	"d0pq494": {
+		"zh-cn": "报警产生",
+		"en": "Alert Generated"
+	},
+	"d0wydz4": {
+		"zh-cn": "报警确认",
+		"en": "Alert Confirmation"
+	},
+	"d0rjm34": {
+		"zh-cn": "报警处置",
+		"en": "Alert Handling"
+	},
+	"d0sl584": {
+		"zh-cn": "报警恢复",
+		"en": "Alert Recovery"
+	},
+	"q8wwuc6": {
+		"zh-cn": "企业账号登录",
+		"en": "Enterprise account login"
+	},
+	"koca2": {
+		"zh-cn": "登录",
+		"en": "Log in"
+	},
+	"opxa4a6": {
+		"zh-cn": "账号密码登录",
+		"en": "Account and password login"
+	},
+	"z2ii0jg": {
+		"zh-cn": "Screw Motor 电流分析",
+		"en": "Screw Motor Current Analysis"
+	},
+	"vlu8epg": {
+		"zh-cn": "Screw Motor 压力分析",
+		"en": "Screw Motor Pressure Analysis"
+	},
+	"gsunic4": {
+		"zh-cn": "能耗分析",
+		"en": "Energy Consumption Analysis"
+	},
+	"i5z22": {
+		"zh-cn": "时间",
+		"en": "Time"
+	},
+	"exxdb3": {
+		"zh-cn": "批次号",
+		"en": "Batch Number"
+	},
+	"1u2oy4": {
+		"zh-cn": "CA系统",
+		"en": "CA System"
+	},
+	"fy8yo17": {
+		"zh-cn": "中上挤出机机头",
+		"en": "Middle Extruder"
+	},
+	"ftpa7g6": {
+		"zh-cn": "上挤出机机头",
+		"en": "Top Extruder"
+	},
+	"fcnnt96": {
+		"zh-cn": "下挤出机机头",
+		"en": "Bottom Extruder"
+	},
+	"gfal287": {
+		"zh-cn": "中下挤出机机头",
+		"en": "Lower Extruder"
+	},
+	"rrvkma5": {
+		"zh-cn": "挤出机机头",
+		"en": "Extruder Head"
+	},
+	"f7x6zt4": {
+		"zh-cn": "电机系统",
+		"en": "Motor system"
+	},
+	"ic05mw5": {
+		"zh-cn": "密炼机系统",
+		"en": "Mixer System"
+	},
+	"kmb8k04": {
+		"zh-cn": "默认系统",
+		"en": "Default System"
+	},
+	"hbwt0qe": {
+		"zh-cn": "用电能耗时域分析",
+		"en": "Electric Energy Consumption Time-domain Analysis"
+	},
+	"il6km77": {
+		"zh-cn": "sku能耗分析",
+		"en": "sku energy consumption analysis"
+	},
+	"ibcqze7": {
+		"zh-cn": "挤出机电流分析",
+		"en": "Current analysis of the extruder"
+	},
+	"mdl3605": {
+		"zh-cn": "报警编号:",
+		"en": "Alert Number:"
+	},
+	"d971g34": {
+		"zh-cn": "日志描述",
+		"en": "Log description"
+	},
+	"d97ftc4": {
+		"zh-cn": "日志时间",
+		"en": "Log time"
+	},
+	"d1w1vi4": {
+		"zh-cn": "操作用户",
+		"en": "Operate the user"
+	},
+	"5s03i0g": {
+		"zh-cn": "日期与星期必须有一个为“不指定”",
+		"en": "Either the date or the day of the week must be \"not specified\"."
+	},
+	"xvs3bg7": {
+		"zh-cn": "起止时间必选！",
+		"en": "The start and end times must be selected!"
+	},
+	"n8qa518": {
+		"zh-cn": "传感器数据时间:",
+		"en": "Sensor Data Time:"
+	},
+	"gak4h14": {
+		"zh-cn": "系统报警",
+		"en": "System Alert"
+	},
+	"tw9xn7a": {
+		"zh-cn": "平均切换时间+2σ值",
+		"en": "Average switching time +2σ Value"
+	},
+	"m60wkzc": {
+		"zh-cn": "只能上传 PDF 文件！",
+		"en": "Only PDF files can be uploaded!"
+	},
+	"hsg6yje": {
+		"zh-cn": "无此应用权限，请联系管理员！",
+		"en": "If you do not have permission for this application, please contact the administrator!"
+	},
+	"6wvw9kb": {
+		"zh-cn": "登录已过期，请重新登录",
+		"en": "Your login has expired. Please log in again"
+	},
+	"w8axw89": {
+		"zh-cn": "请输入正确的手机号",
+		"en": "Please enter the correct mobile phone number"
+	},
+	"2j0utw5": {
+		"zh-cn": "请输入邮箱",
+		"en": "Please enter your email address."
+	},
+	"jv8kcva": {
+		"zh-cn": "请输入有效的邮箱地址",
+		"en": "Please enter a valid email address"
+	},
+	"p7pq2": {
+		"zh-cn": "车间",
+		"en": "Workshop"
+	},
+	"i07xdt4": {
+		"zh-cn": "设备视图",
+		"en": "Equipment View"
+	},
+	"gt41ma4": {
+		"zh-cn": "能耗视图",
+		"en": "Energy Consumption View"
+	},
+	"dyl72": {
+		"zh-cn": "今日",
+		"en": "Today"
+	},
+	"cuo26o4": {
+		"zh-cn": "挤出机头",
+		"en": "Extruder Head"
+	},
+	"8mqqmc5": {
+		"zh-cn": "变速箱油压",
+		"en": "Gearbox Pressure"
+	},
+	"8mqenk5": {
+		"zh-cn": "变速箱油速",
+		"en": "Gearbox Speed"
+	},
+	"f7vrwx4": {
+		"zh-cn": "电机电流",
+		"en": "Motor Current"
+	},
+	"drt8jh5": {
+		"zh-cn": "液压站温度",
+		"en": "Hydraulic Power Unit Temperature"
+	},
+	"cdrr63": {
+		"zh-cn": "冷却线",
+		"en": "Cooling line"
+	},
+	"igg5hp4": {
+		"zh-cn": "辅助设备",
+		"en": "Auxiliary Equipment"
+	},
+	"ca8h13": {
+		"zh-cn": "传送带",
+		"en": "Conveyor Belt"
+	},
+	"uad6p96": {
+		"zh-cn": "当日关键指标",
+		"en": "Key indicators of the day"
+	},
+	"ipinbb4": {
+		"zh-cn": "运行状态",
+		"en": "Equipment Status"
+	},
+	"a9yjc44": {
+		"zh-cn": "产品号码",
+		"en": "Product Number"
+	},
+	"5kd2yta": {
+		"zh-cn": "生产速度(米/分钟)",
+		"en": "Production Speed (M/Min)"
+	},
+	"i44c2": {
+		"zh-cn": "本月",
+		"en": "Month"
+	},
+	"o23eq3": {
+		"zh-cn": "齿轮箱",
+		"en": "Gearbox"
+	},
+	"ghazk3": {
+		"zh-cn": "液压站",
+		"en": "Hydraulic station"
+	},
+	"luo9g3": {
+		"zh-cn": "配电柜",
+		"en": "Distribution cabinet"
+	},
+	"h2cse16": {
+		"zh-cn": "今日报警分布",
+		"en": "Today's Alert Distribution"
+	},
+	"85nfxi6": {
+		"zh-cn": "本周报警分布",
+		"en": "Alert Distribution This Week"
+	},
+	"6d4gqu6": {
+		"zh-cn": "本月报警分布",
+		"en": "The Distribution of Alerts this Month"
+	},
+	"6p1ko87": {
+		"zh-cn": "SKU能耗报警",
+		"en": "SKU Energy Consumption Alert"
+	},
+	"o9ogg6": {
+		"zh-cn": "中文(CN)",
+		"en": "中文(CN)"
+	},
+	"ktw0k97": {
+		"zh-cn": "传感器不能为空",
+		"en": "The sensor cannot be empty"
+	},
+	"mvtma2a": {
+		"zh-cn": "传感器数据触发时间:",
+		"en": "Sensor Data Trigger Time:"
+	},
+	"3a3ydma": {
+		"zh-cn": "传感器数据恢复时间:",
+		"en": "Sensor Data Recovery Time:"
+	},
+	"mjpjvu5": {
+		"zh-cn": "报警名称:",
+		"en": "Alert Name:"
+	},
+	"ixt923": {
+		"zh-cn": "级别:",
+		"en": "Level:"
+	},
+	"h97673": {
+		"zh-cn": "状态:",
+		"en": "Status:"
+	},
+	"htpazl4": {
+		"zh-cn": "解析失败",
+		"en": "Parsing failed"
+	},
+	"diopqh4": {
+		"zh-cn": "未知部件",
+		"en": "Unknown component"
+	},
+	"gn73k65": {
+		"zh-cn": "无报警数据",
+		"en": "No Alert Data"
+	},
+	"bzfe3a4": {
+		"zh-cn": "实时数据",
+		"en": "Real-time Data"
+	},
+	"f9xam3": {
+		"zh-cn": "数值：",
+		"en": "Value"
+	},
+	"fojks3": {
+		"zh-cn": "时间：",
+		"en": "Time"
+	},
+	"27k1ha6": {
+		"zh-cn": "加载中...",
+		"en": "Loading..."
+	},
+	"jkuclt6": {
+		"zh-cn": "数据加载失败",
+		"en": "Data loading failed"
+	},
+	"pkfc2": {
+		"zh-cn": "重试",
+		"en": "Retry"
+	},
+	"d0q6724": {
+		"zh-cn": "报警分布",
+		"en": "Alert Distribution"
+	},
+	"diprg14": {
+		"zh-cn": "未知错误",
+		"en": "Unknown error"
+	},
+	"dihss94": {
+		"zh-cn": "未知时间",
+		"en": "Unknown time"
+	},
+	"tfez91z": {
+		"zh-cn": "针对挤出机Hydraulic station部件的温度趋势及异常分析。",
+		"en": "Analysis of temperature trends and anomalies of the Hydraulic station components of the extruder."
+	},
+	"ennvid10": {
+		"zh-cn": "针对挤出机Electrical Cabinet部件的电压三相不平衡分析。",
+		"en": "Analysis of three-phase voltage imbalance for the Electrical Cabinet components of the extruder."
+	},
+	"de6ofe4": {
+		"zh-cn": "机头压力",
+		"en": "Header Pressure"
+	},
+	"tcp466c": {
+		"zh-cn": "2500HP 主电机电表",
+		"en": "2500HP Main Motor Electricity Meter"
+	},
+	"ret9bv7": {
+		"zh-cn": "其他设备总电表",
+		"en": "Total Electricity Meter for Other Equipment"
+	},
+	"5q38cbp": {
+		"zh-cn": "TSR Twin Screw Drive 电机电表",
+		"en": "TSR Twin Screw Drive Motor electricity Meter"
+	},
+	"snu9rdp": {
+		"zh-cn": "TSR Roller Die Drive 电机电表",
+		"en": "TSR Roller Die Drive Motor Electricity Meter"
+	},
+	"dxu6a3": {
+		"zh-cn": "实时：",
+		"en": "Real-Time"
+	},
+	"2eniky5": {
+		"zh-cn": "请选择周期",
+		"en": "Please select the cycle"
+	},
+	"y20pal5": {
+		"zh-cn": "主电机电表",
+		"en": "Main Motor Electricity Meter"
+	},
+	"oy0ebm8": {
+		"zh-cn": "滚轮模具电机电表",
+		"en": "Roller Mold Motor Electricity Meter"
+	},
+	"2oet099": {
+		"zh-cn": "双螺杆驱动电机电表",
+		"en": "Twin-screw Drive Motor Electricity Meter"
+	},
+	"gnyy2": {
+		"zh-cn": "当前",
+		"en": "Current "
+	},
+	"j9992": {
+		"zh-cn": "温度",
+		"en": "Temperature"
+	},
+	"d0uhe84": {
+		"zh-cn": "报警次数",
+		"en": "Number of Alerts"
+	},
+	"pt3m2": {
+		"zh-cn": "锅号",
+		"en": "Batch No."
+	},
+	"cdiiz84": {
+		"zh-cn": "当前能耗",
+		"en": "Current Energy Consumption"
+	},
+	"gbmvc58": {
+		"zh-cn": "平均能耗",
+		"en": "Average Energy Consumption"
+	},
+	"mdnoh75": {
+		"zh-cn": "报警级别:",
+		"en": "Alert Level"
+	},
+	"d1spvi4": {
+		"zh-cn": "操作成功",
+		"en": "Operation Successful"
+	},
+	"4mbeb85": {
+		"zh-cn": "每15分钟",
+		"en": "Every 15 Minutes"
+	},
+	"g8ouu3": {
+		"zh-cn": "每小时",
+		"en": "Every Hour"
+	},
+	"iwae2": {
+		"zh-cn": "每日",
+		"en": "Every Day"
+	},
+	"isu12": {
+		"zh-cn": "每周",
+		"en": "Every Week"
+	},
+	"iwih2": {
+		"zh-cn": "每月",
+		"en": "Every Month"
+	},
+	"woayod8": {
+		"zh-cn": "电力能耗时域分析",
+		"en": "Time-domain Analysis of Power Energy Consumption"
+	},
+	"hekc2": {
+		"zh-cn": "按日",
+		"en": "By Day"
+	},
+	"hb3z2": {
+		"zh-cn": "按周",
+		"en": "By Week"
+	},
+	"hesf2": {
+		"zh-cn": "按月",
+		"en": "Monthly"
+	},
+	"iv8lnia": {
+		"zh-cn": "主电机电表(Kwh)",
+		"en": "Main Motor Electricity Meter (Kwh)"
+	},
+	"ir8mxcc": {
+		"zh-cn": "其他设备总电表(Kwh)",
+		"en": "Total Electricity Meter for Other Equipment (Kwh)"
+	},
+	"mfyoy5d": {
+		"zh-cn": "滚轮模具电机电表(Kwh)",
+		"en": "Roller mold Motor Electricity Meter (Kwh)"
+	},
+	"3zgtv2e": {
+		"zh-cn": "双螺杆驱动电机电表(Kwh)",
+		"en": "Twin-screw drive Motor Electricity Meter (Kwh)"
+	},
+	"c1357v9": {
+		"zh-cn": "大电机电力消耗分析",
+		"en": "Analysis of Power Consumption of Large Motors"
+	},
+	"guc44r17": {
+		"zh-cn": "我们目前正在经历一个意外的数据延迟。我们的团队正在积极研究解决方案。谢谢您的耐心等待。",
+		"en": "We are currently experiencing an unexpected data delay. Our team is actively working on a resolution. Thank you for your patience."
+	},
+	"cd9j6g4": {
+		"zh-cn": "当前值:",
+		"en": "Current Value"
+	},
+	"cvxuf3": {
+		"zh-cn": "名称:",
+		"en": "Name:"
+	},
+	"f6e76n5": {
+		"zh-cn": "配电箱电压",
+		"en": "Distribution Board Voltage"
+	},
+	"ixcruh4": {
+		"zh-cn": "重置视图",
+		"en": "Reset The View"
+	},
+	"ouib3ea": {
+		"zh-cn": "当日停机时间(分钟)",
+		"en": "Today DownTime(Minutes)"
+	},
+	"x5wlvea": {
+		"zh-cn": "当日运行时间(小时)",
+		"en": "Today Runing Time (Hours)"
+	},
+	"mop32u7": {
+		"zh-cn": "当日小停机次数",
+		"en": "Today Minor Stop Number"
+	},
+	"aywur25": {
+		"zh-cn": "机头压力值",
+		"en": "Header Pressure Value"
+	},
+	"1h1cz4": {
+		"zh-cn": "PH1值",
+		"en": "PH1 Value"
+	},
+	"1h1du4": {
+		"zh-cn": "PH2值",
+		"en": "PH2 Value"
+	},
+	"decjty4": {
+		"zh-cn": "机头电流",
+		"en": "Header Current"
+	},
+	"atut7u5": {
+		"zh-cn": "机头电流值",
+		"en": "Header Current Value"
+	},
+	"rigrj6": {
+		"zh-cn": "液压站温度值",
+		"en": "Temperature Value of the Hydraulic Station"
+	},
+	"j57v14": {
+		"zh-cn": "A相电压",
+		"en": "Phase A voltage"
+	},
+	"j5uuk4": {
+		"zh-cn": "B相电压",
+		"en": "Phase B voltage"
+	},
+	"j6hu34": {
+		"zh-cn": "C相电压",
+		"en": "Phase C voltage"
+	},
+	"cj6okp4": {
+		"zh-cn": "恢复时间",
+		"en": "Recovery Time"
+	},
+	"boc22t4": {
+		"zh-cn": "失效模式",
+		"en": "Failure Mode"
+	},
+	"29i8fs6": {
+		"zh-cn": "失效模式名称",
+		"en": "Failure Mode Name"
+	},
+	"kr0v13b": {
+		"zh-cn": "该系统历史失效模式分布",
+		"en": "The distribution of historical failure modes of this system"
+	},
+	"6stil15": {
+		"zh-cn": "失效模式:",
+		"en": "Failure Mode"
+	},
+	"vgxuf07": {
+		"zh-cn": "请选择失效模式",
+		"en": "Please select the failure mode"
+	},
+	"v7rnq0a": {
+		"zh-cn": "失效模式名称不能为空",
+		"en": "The name of the failure mode cannot be empty"
+	},
+	"d0l2gk6": {
+		"zh-cn": "是否接受通知",
+		"en": "Whether to accept the notice"
+	},
+	"eytcvq6": {
+		"zh-cn": "电力能耗分析",
+		"en": "Analysis of Electric Energy Consumption"
+	},
+	"jzv4rg8": {
+		"zh-cn": "压缩空气能耗分析",
+		"en": "Analysis of Energy Consumption of Compressed Air"
+	},
+	"hqssx54": {
+		"zh-cn": "触发值:",
+		"en": "Trigger Value:"
+	},
+	"bzb8nq4": {
+		"zh-cn": "实时值:",
+		"en": "Real-time Value:"
+	},
+	"ag8qxve": {
+		"zh-cn": "重锤压缩空气流量统计(CF)",
+		"en": "Heavy Hammer Compressed Air Flow Statistics (CF)"
+	},
+	"uitxkra": {
+		"zh-cn": "压缩空气能耗时域分析",
+		"en": "Time-domain Analysis of Energy Consumption of Compressed Air"
+	},
+	"mgswtz6": {
+		"zh-cn": "蒸汽能耗分析",
+		"en": "Analysis of Steam Energy Consumption"
+	},
+	"5b31iq8": {
+		"zh-cn": "蒸汽能耗时域分析",
+		"en": "Time-domain Analysis of Steam Energy Consumption"
+	},
+	"ai9n4te": {
+		"zh-cn": "4号密炼机蒸汽流速(T/Min)",
+		"en": "Steam Flow Rate of No.4 Mixer (T/min)"
+	},
+	"anvan54": {
+		"zh-cn": "冷却系统",
+		"en": "Cooling system"
+	},
+	"vuog5k5": {
+		"zh-cn": "上升传送带",
+		"en": "Ascending conveyor belt"
+	},
+	"upk0al5": {
+		"zh-cn": "下降传送带",
+		"en": "Descending conveyor belt"
+	},
+	"68c7005": {
+		"zh-cn": "吹风传送带",
+		"en": "Air-blowing conveyor belt"
+	},
+	"h8u0fkc": {
+		"zh-cn": "LMAC 2/分流传送带",
+		"en": "LMAC 2/ Split conveyor belt"
+	},
+	"os8h205": {
+		"zh-cn": "冷却传送带",
+		"en": "Cool the conveyor belt"
+	},
+	"8kq13u6": {
+		"zh-cn": "挤出机电控柜",
+		"en": "Extruder electrical control cabinet"
+	},
+	"ow2w7m5": {
+		"zh-cn": "电气控制柜",
+		"en": "Electrical control cabinet"
+	},
+	"ex9yc3": {
+		"zh-cn": "挤出机",
+		"en": "Extruder"
+	},
+	"j5evyl6": {
+		"zh-cn": "顶中部挤出机",
+		"en": "Top middle extruder"
+	},
+	"2jvklo6": {
+		"zh-cn": "底中部挤出机",
+		"en": "Bottom middle extruder"
+	},
+	"jn6vzi4": {
+		"zh-cn": "顶挤出机",
+		"en": "Top extruder"
+	},
+	"xcm4lt5": {
+		"zh-cn": "底部挤出机",
+		"en": "Bottom extruder"
+	},
+	"ezprl66": {
+		"zh-cn": "集中润滑系统",
+		"en": "Centralized lubrication system"
+	},
+	"b7szj44": {
+		"zh-cn": "喂料装置",
+		"en": "Feeding device"
+	},
+	"r1ro0f7": {
+		"zh-cn": "顶中部喂料装置",
+		"en": "Top middle feeding device"
+	},
+	"9px9ps7": {
+		"zh-cn": "底中部喂料装置",
+		"en": "Bottom middle feeding device"
+	},
+	"l73aqa6": {
+		"zh-cn": "顶部喂料装置",
+		"en": "Top feeding device"
+	},
+	"x8hfvx6": {
+		"zh-cn": "底部喂料装置",
+		"en": "Bottom feeding device"
+	},
+	"cxe5ei4": {
+		"zh-cn": "接取装置",
+		"en": "Receiving device"
+	},
+	"pnuarw5": {
+		"zh-cn": "接取传送带",
+		"en": "Connect the conveyor belt"
+	},
+	"e2mxbi5": {
+		"zh-cn": "收缩传送带",
+		"en": "Shrink the conveyor belt"
+	},
+	"j1z9hue": {
+		"zh-cn": "称重/LMAC1/打字传送带",
+		"en": "Weighing /LMAC1/ typing conveyor belt"
+	},
+	"1c17d65": {
+		"zh-cn": "TCU系统",
+		"en": "TCU system"
+	},
+	"92bsym6": {
+		"zh-cn": "挤出机TCU",
+		"en": "Extruder TCU"
+	},
+	"1bybu35": {
+		"zh-cn": "TCU水站",
+		"en": "TCU Water Station"
+	},
+	"7aa9bg8": {
+		"zh-cn": "顶部挤出机TCU",
+		"en": "Top extruder TCU"
+	},
+	"2eo013a": {
+		"zh-cn": "顶中部挤出机 TCU",
+		"en": "Top middle extruder TCU"
+	},
+	"ado0zja": {
+		"zh-cn": "低中部挤出机 TCU",
+		"en": "Low middle extruder TCU"
+	},
+	"wp3o0l8": {
+		"zh-cn": "底部挤出机TCU",
+		"en": "Bottom extruder TCU"
+	},
+	"ebubw67": {
+		"zh-cn": "挤出机头TCU",
+		"en": "Extruder Head TCU"
+	},
+	"ayo4wv4": {
+		"zh-cn": "卷曲系统",
+		"en": "Curling system"
+	},
+	"f6bbbf7": {
+		"zh-cn": "卷曲工位 #1",
+		"en": "Rolling Station #1"
+	},
+	"f6bbbg7": {
+		"zh-cn": "卷曲工位 #2",
+		"en": "Rolling Station #2"
+	},
+	"f6bbbh7": {
+		"zh-cn": "卷曲工位 #3",
+		"en": "Rolling Station #3"
+	},
+	"f6bbbi7": {
+		"zh-cn": "卷曲工位 #4",
+		"en": "Rolling Station #4"
+	},
+	"2sj6ee6": {
+		"zh-cn": "预卷曲传送带",
+		"en": "Pre-curled conveyor belt"
+	},
+	"fheeom5": {
+		"zh-cn": "卷曲传送带",
+		"en": "Roll up the conveyor belt"
+	},
+	"c4w86v6": {
+		"zh-cn": "炭黑及油系统",
+		"en": "Carbon black and oil system"
+	},
+	"lmwkuc7": {
+		"zh-cn": "日罐和螺杆喂料",
+		"en": "Daily tank and screw feeding"
+	},
+	"clipp9": {
+		"zh-cn": "炭黑称重和炭黑释放",
+		"en": "Carbon black weighing and carbon black release"
+	},
+	"evlreg4": {
+		"zh-cn": "炭黑除尘",
+		"en": "Carbon black dust removal"
+	},
+	"e84qfj4": {
+		"zh-cn": "油秤系统",
+		"en": "Oil scale system"
+	},
+	"s8cnmn8": {
+		"zh-cn": "真空炭黑清洁系统",
+		"en": "Vacuum carbon black cleaning system"
+	},
+	"ryrpcz7": {
+		"zh-cn": "胶片冷却及摆片",
+		"en": "Film cooling and film placement"
+	},
+	"zgvf786": {
+		"zh-cn": "大链子传送带",
+		"en": "Big chain conveyor belt"
+	},
+	"xzb9ly7": {
+		"zh-cn": "大链子冷却系统",
+		"en": "Large chain cooling system"
+	},
+	"kwigx16": {
+		"zh-cn": "冷却辅助系统",
+		"en": "Cooling auxiliary system"
+	},
+	"ts7xgq6": {
+		"zh-cn": "自动抓取装置",
+		"en": "Automatic grasping device"
+	},
+	"dvefks5": {
+		"zh-cn": "取样传送带",
+		"en": "Sampling conveyor belt"
+	},
+	"jd3egs5": {
+		"zh-cn": "摆片传送带",
+		"en": "Swing plate conveyor belt"
+	},
+	"s0nq1q5": {
+		"zh-cn": "拍子传送带",
+		"en": "Beat conveyor belt"
+	},
+	"11j979": {
+		"zh-cn": "控制柜及动力控制室",
+		"en": "Control cabinet and power control room"
+	},
+	"cosgl3": {
+		"zh-cn": "变压器",
+		"en": "Transformer"
+	},
+	"dxq3bib": {
+		"zh-cn": "密炼机大电机驱动控制柜",
+		"en": "Large Motor drive control cabinet for internal mixer"
+	},
+	"twevtl9": {
+		"zh-cn": "IO_BAAF 柜",
+		"en": "IO_BAAF cabinet"
+	},
+	"tws0wn9": {
+		"zh-cn": "IO_BAUX 柜",
+		"en": "IO_BAUX cabinet"
+	},
+	"txih0b9": {
+		"zh-cn": "IO_BCAF 柜",
+		"en": "IO_BCAF cabinet"
+	},
+	"8pcfcya": {
+		"zh-cn": "IO_BLACK 柜",
+		"en": "IO_BLACK cabinet"
+	},
+	"u4fjdj9": {
+		"zh-cn": "IO_BOSH 柜",
+		"en": "IO_BOSH cabinet"
+	},
+	"u6wk6x9": {
+		"zh-cn": "IO_BTCU 柜",
+		"en": "IO_BTCU cabinet"
+	},
+	"ne2gzia": {
+		"zh-cn": "IO_CLAUX 柜",
+		"en": "IO_CLAUX cabinet"
+	},
+	"q4s5qk7": {
+		"zh-cn": "IO_DC 柜",
+		"en": "IO_DC cabinet"
+	},
+	"nfr1swe": {
+		"zh-cn": "IO_DRIVE TSR 柜",
+		"en": "IO_DRIVE TSR cabinet"
+	},
+	"9z0545a": {
+		"zh-cn": "IO_LDWN1 柜",
+		"en": "IO_LDWN1 cabinet"
+	},
+	"yute1m9": {
+		"zh-cn": "IO_LOP2 柜",
+		"en": "IO_LOP2 cabinet"
+	},
+	"snea1t8": {
+		"zh-cn": "IO_MIX 柜",
+		"en": "IO_MIX cabinet"
+	},
+	"150970b": {
+		"zh-cn": "IO_MOPLOP 柜",
+		"en": "IO_MOPLOP cabinet"
+	},
+	"zeeej29": {
+		"zh-cn": "IO_MTCU 柜",
+		"en": "IO_MTCU cabinet"
+	},
+	"smaxrf8": {
+		"zh-cn": "IO_OIL 柜",
+		"en": "IO_OIL cabinet"
+	},
+	"slk0ls8": {
+		"zh-cn": "IO_PU2 柜",
+		"en": "IO_PU2 cabinet"
+	},
+	"q4k4jq7": {
+		"zh-cn": "IO_PU 柜",
+		"en": "IO_PU cabinet"
+	},
+	"i851be5": {
+		"zh-cn": "密炼主区域",
+		"en": "The main area of the intensive refining"
+	},
+	"ibwjjp5": {
+		"zh-cn": "密炼机机身",
+		"en": "The body of the internal mixer"
+	},
+	"2zq9m6": {
+		"zh-cn": "密炼机减速机",
+		"en": "Internal mixer reducer"
+	},
+	"21l146": {
+		"zh-cn": "密炼机大电机",
+		"en": "Large Motor for internal mixer"
+	},
+	"hr4qo59": {
+		"zh-cn": "密炼机密封圈润滑站",
+		"en": "Lubrication station for the sealing ring of the internal mixer"
+	},
+	"p3rz57": {
+		"zh-cn": "密炼机液压系统",
+		"en": "Hydraulic system of the internal mixer"
+	},
+	"hmvhm7": {
+		"zh-cn": "密炼机气压控制",
+		"en": "Pressure control of the internal mixer"
+	},
+	"dh7j867": {
+		"zh-cn": "密炼机 TCU",
+		"en": "Internal mixer TCU"
+	},
+	"a9msxg4": {
+		"zh-cn": "上料区域",
+		"en": "Feeding area"
+	},
+	"wl9ew69": {
+		"zh-cn": "上片机传送带 #1",
+		"en": "Conveyor belt #1 of the film feeder"
+	},
+	"i1ezz3": {
+		"zh-cn": "真空吊",
+		"en": "Vacuum hoist"
+	},
+	"cn13f3": {
+		"zh-cn": "切胶机",
+		"en": "Rubber cutting machine"
+	},
+	"hzehjb5": {
+		"zh-cn": "小料复检秤",
+		"en": "Small material re-inspection scale"
+	},
+	"cx9c93": {
+		"zh-cn": "升降梯",
+		"en": "Elevator"
+	},
+	"89720m5": {
+		"zh-cn": "转移传送带",
+		"en": "Transfer conveyor belt"
+	},
+	"rkqytb5": {
+		"zh-cn": "投料传送带",
+		"en": "Feeding conveyor belt"
+	},
+	"wl9ew79": {
+		"zh-cn": "上片机传送带 #2",
+		"en": "Film feeder conveyor Belt #2"
+	},
+	"x7uym08": {
+		"zh-cn": "双螺杆挤出及压片",
+		"en": "Twin-screw extrusion and tabletting"
+	},
+	"f07793": {
+		"zh-cn": "接取带",
+		"en": "Pick-up tape"
+	},
+	"jhy8ej4": {
+		"zh-cn": "隔离剂带",
+		"en": "Release agent tape"
+	},
+	"zg4z8q6": {
+		"zh-cn": "大链子喂料带",
+		"en": "Big chain feeding belt"
+	},
+	"uv79qh6": {
+		"zh-cn": "RTO 系统",
+		"en": "RTO system"
+	},
+	"qdu3847": {
+		"zh-cn": "双螺杆驱动电机",
+		"en": "Twin-screw drive Motor"
+	},
+	"vmbb2u7": {
+		"zh-cn": "压片辊驱动电机",
+		"en": "Tablet press roller drive Motor"
+	},
+	"ox5ehu6": {
+		"zh-cn": "蒸汽消耗分析",
+		"en": "Steam Consumption Analysis"
+	},
+	"4iaw6eh": {
+		"zh-cn": "4号密炼机蒸汽流速(t/hour)",
+		"en": "Steam Flowrate of No.4 Mixer(t/hour)"
+	},
+	"1kefkqd": {
+		"zh-cn": "重锤压缩空气流速(CFM)",
+		"en": "Heavy Hammer Compressed Air Flowrate(CFM)"
+	},
+	"j6owitf": {
+		"zh-cn": "其它设备压缩空气流速(CFM)",
+		"en": "Other Equipment Compressed Air Flowrate(CFM)"
+	},
+	"o9332": {
+		"zh-cn": "警报",
+		"en": "Alert"
+	},
+	"wbvjj3f": {
+		"zh-cn": "当前存在报警,请立即处理!!!",
+		"en": "There is currently an alert. Please handle it immediately!!"
+	},
+	"h62c2": {
+		"zh-cn": "总量",
+		"en": "Total Amount"
+	},
+	"eq2b93": {
+		"zh-cn": "总能耗",
+		"en": "Total Energy Consumption"
+	},
+	"y1yqsm5": {
+		"zh-cn": "主电机能耗",
+		"en": "Main Motor Consump."
+	},
+	"sdiyxp6": {
+		"zh-cn": "其他设备能耗",
+		"en": "Energy Consumption of Other Equipment"
+	},
+	"emr623": {
+		"zh-cn": "总消耗",
+		"en": "Total Consumption"
+	},
+	"qp57wo5": {
+		"zh-cn": "锅平均消耗",
+		"en": "Average Consumption per Batch"
+	},
+	"e32p0cc": {
+		"zh-cn": "锅平均电耗(Kwh/锅)",
+		"en": "Average Power Consumption per Batch (Kwh/Batch)"
+	},
+	"e5bnqgf": {
+		"zh-cn": "锅平均压缩空气消耗(CF/锅)",
+		"en": "Average Compressed Air Consumption per Batch (CF/Batch)"
+	},
+	"qp8j1v5": {
+		"zh-cn": "锅平均能耗",
+		"en": "Average Energy Consumption per Batch"
+	},
+	"vod1dmc": {
+		"zh-cn": "锅平均蒸汽消耗(吨/锅)",
+		"en": "Average Steam Consumption per Batch(t/Batch)"
+	},
+	"gggj106": {
+		"zh-cn": "指导文件类型",
+		"en": "Type of guidance document"
+	},
+	"2rvb639": {
+		"zh-cn": "请选择指导文件类型",
+		"en": "Please select the type of guidance file"
+	},
+	"o6uf6sa": {
+		"zh-cn": "指导文件类型不能为空",
+		"en": "The type of guidance document cannot be empty"
+	},
+	"dud62": {
+		"zh-cn": "产品",
+		"en": "Product"
+	},
+	"28bs54": {
+		"zh-cn": "YY管理",
+		"en": "YY Management"
+	},
+	"deboop4": {
+		"zh-cn": "故障处理",
+		"en": "Fault Handling"
+	},
+	"hjin3l8": {
+		"zh-cn": "压缩空气消耗分析",
+		"en": "Compressed Air Consumption Analysis"
+	},
+	"prcs3k8": {
+		"zh-cn": "总能耗(Kwh)",
+		"en": "Total Energy Consumption (Kwh)"
+	},
+	"uwt8hqa": {
+		"zh-cn": "锅平均能耗(Kwh)",
+		"en": "Average Energy Consumption per Batch (Kwh)"
+	},
+	"2o4vdjf": {
+		"zh-cn": "4号密炼机蒸汽流速(吨/小时)",
+		"en": "Steam Flowrate of No.4 Mixer(t/hour)"
+	},
+	"hxmj657": {
+		"zh-cn": "锅平均蒸汽消耗",
+		"en": "Average Steam Consumption per Batch"
+	},
+	"l3jg5ga": {
+		"zh-cn": "锅平均蒸汽消耗(吨)",
+		"en": "Average Steam Consumption per Batch(t)"
+	},
+	"gmg1": {
+		"zh-cn": "吨",
+		"en": "t"
+	},
+	"ylexoo7": {
+		"zh-cn": "总消耗(CF)",
+		"en": "Total Consumption (CF)"
+	},
+	"m6bv2ob": {
+		"zh-cn": "锅平均消耗(CF/锅)",
+		"en": "Average Batch consumption (CF/Batch)"
+	},
+	"pm9j2": {
+		"zh-cn": "重锤",
+		"en": "Heavy hammer"
+	},
+	"3jc21u8": {
+		"zh-cn": "重锤压缩空气消耗",
+		"en": "Heavy Hammer Compressed Air Consumption"
+	},
+	"isc5e8a": {
+		"zh-cn": "其他设备压缩空气消耗",
+		"en": "Other Equipment Compressed Air Consumption"
+	},
+	"a3a2l48": {
+		"zh-cn": "总电耗(Kwh)",
+		"en": "Total Power Consumption (Kwh)"
+	},
+	"l0tr6lg": {
+		"zh-cn": "其它设备压缩空气消耗统计(CF)",
+		"en": "Statistics on Compressed Sir Consumption of Other Equipment (CF)"
+	},
+	"p2oofye": {
+		"zh-cn": "重锤压缩空气消耗统计(CF)",
+		"en": "Heavy Hammer Compressed Air Consumption Statistics (CF)"
+	},
+	"j0eocm4": {
+		"zh-cn": "重锤消耗",
+		"en": "Heavy Hammer Consumption"
+	},
+	"sdma2w6": {
+		"zh-cn": "其他设备消耗",
+		"en": "Consumption of Other Equipment"
+	},
+	"yzfvboc": {
+		"zh-cn": "4号密炼机蒸汽消耗(吨)",
+		"en": "Steam Consumption of No.4 Mixer (t)"
+	},
+	"h71wd04": {
+		"zh-cn": "蒸汽消耗",
+		"en": "Steam Consump."
+	},
+	"efepu4": {
+		"zh-cn": " 导出 ",
+		"en": "Export"
+	},
+	"fbmewn4": {
+		"zh-cn": "电能消耗",
+		"en": "Electric Consump. "
+	},
+	"fct2xl6": {
+		"zh-cn": "压缩空气消耗",
+		"en": "Compressed Air Consump."
+	},
+	"g3hg2q6": {
+		"zh-cn": "冷却水PH1",
+		"en": "Cooling water PH1"
+	},
+	"vp5428": {
+		"zh-cn": "SKU 能耗报警",
+		"en": "SKU Energy Consumption Alert"
+	},
+	"g3hg2r6": {
+		"zh-cn": "冷却水PH2",
+		"en": "Cooling Water PH2"
+	},
+	"gvl33": {
+		"zh-cn": "小时",
+		"en": "Hour"
+	},
+	"r4ec2p9": {
+		"zh-cn": "当日预计累计能耗：",
+		"en": "Estimated cumulative energy consumption for the day:"
+	},
+	"khgudx9": {
+		"zh-cn": "当日实际累计能耗：",
+		"en": "Actual cumulative energy consumption on the day"
+	},
+	"4uhrln7": {
+		"zh-cn": "当前（Kwh）",
+		"en": "Current (Kwh)"
+	},
+	"bs01qka": {
+		"zh-cn": "三十日平均（Kwh）",
+		"en": "30D Avg. (Kwh)"
+	},
+	"xuaesh5": {
+		"zh-cn": "今日已生产",
+		"en": "Today’s Production"
+	},
+	"lefi2": {
+		"zh-cn": "种类",
+		"en": "Types"
+	},
+	"lebs5w6": {
+		"zh-cn": "高于七日平均",
+		"en": "Higher than the seven-day average"
+	},
+	"eg464q6": {
+		"zh-cn": "低于七日平均",
+		"en": "Lower than the seven-day average"
+	},
+	"i8e7wp5": {
+		"zh-cn": " 触发值:",
+		"en": "Trigger Value"
+	},
+	"cgwnna5": {
+		"zh-cn": " 实时值:",
+		"en": "Real-time Value"
+	},
+	"gt4nv24": {
+		"zh-cn": "能耗趋势",
+		"en": "Energy Consumption Trend"
+	},
+	"mabjt3": {
+		"zh-cn": "锅平均",
+		"en": "Average Batch"
+	},
+	"1lq93": {
+		"zh-cn": "15日",
+		"en": "15 Days"
+	},
+	"ab0ylg4": {
+		"zh-cn": "人员： ",
+		"en": "Personnel"
+	},
+	"qpi52": {
+		"zh-cn": "预计",
+		"en": "Forecast"
+	},
+	"gep32": {
+		"zh-cn": "实际",
+		"en": "Actual"
+	},
+	"c20rxg4": {
+		"zh-cn": "对比结果",
+		"en": "Comparison results"
+	},
+	"qrp22": {
+		"zh-cn": "高于",
+		"en": "Higher than"
+	},
+	"dx4w2": {
+		"zh-cn": "低于",
+		"en": "Lower Than"
+	},
+	"dnismpa": {
+		"zh-cn": "获取能耗数据失败: ",
+		"en": "Failed to obtain energy consumption data"
+	},
+	"crxdksa": {
+		"zh-cn": "获取能耗数据出错: ",
+		"en": "Error in obtaining energy consumption data:"
+	},
+	"l6ve2": {
+		"zh-cn": "硬胶",
+		"en": "Hard Rubber"
+	},
+	"p3s72": {
+		"zh-cn": "软胶",
+		"en": "Soft Rubber"
+	},
+	"tchcoh9": {
+		"zh-cn": "获取能耗数据失败:",
+		"en": "Failed to obtain energy consumption data"
+	},
+	"tdi1jw9": {
+		"zh-cn": "获取能耗数据出错:",
+		"en": "Error in obtaining energy consumption data:"
+	},
+	"fkr32": {
+		"zh-cn": "备件",
+		"en": "Spare Parts"
+	},
+	"huqjcbb": {
+		"zh-cn": "Mixer 4 总电表",
+		"en": "Mixer 4 Main Electricity Meter"
+	},
+	"jv265de": {
+		"zh-cn": "MIX4 总表电压三相不平衡",
+		"en": "The three-phase voltage of the MIX4 main meter is unbalanced"
+	},
+	"zh5sl4f": {
+		"zh-cn": "MIX4 主电机电流三相不平衡",
+		"en": "The three-phase current of the Mixer4# 2500HP Motor is unbalanced"
+	},
+	"tuluosz": {
+		"zh-cn": "MIX4 TSR Roller Die Drive 电机电流三相不平衡",
+		"en": "The three-phase current of the MIX4 TSR Roller Die Drive Motor is unbalanced"
+	},
+	"i0mpxmz": {
+		"zh-cn": "MIX4 TSR Twin Screw Drive 电机电流三相不平衡",
+		"en": "The three-phase current of the MIX4 TSR Twin Screw Drive Motor is unbalanced"
+	},
+	"e5rax3z": {
+		"zh-cn": "MIXER PNEUMATIC CONTROLS Other 压缩空气",
+		"en": "MIXER PNEUMATIC CONTROLS Other compressed air"
+	},
+	"xm8x3bx": {
+		"zh-cn": "MIXER PNEUMATIC CONTROLS RAM 压缩空气",
+		"en": "MIXER PNEUMATIC CONTROLS RAM compressed air"
+	},
+	"qwy29ka": {
+		"zh-cn": "Mixer 4 蒸汽",
+		"en": "Mixer 4 Steam"
+	},
+	"ujr9exg": {
+		"zh-cn": "EXT3 液压站温度 超阈值报警",
+		"en": "Alert for temperature exceeding the threshold of the EXT3 hydraulic station"
+	},
+	"e3cdfm9": {
+		"zh-cn": "配电箱 E42电压",
+		"en": "Voltage of distribution box E42"
+	},
+	"6ifc7ok": {
+		"zh-cn": "EXT3 配电箱 E42 电压三相不平衡",
+		"en": "The voltage of the EXT3 distribution box E42 is unbalanced in three phases"
+	},
+	"e3ce6b9": {
+		"zh-cn": "配电箱 E43电压",
+		"en": "Voltage of distribution box E43"
+	},
+	"tmgov2l": {
+		"zh-cn": "EXT3 配电箱 E43 C相电压采集故障",
+		"en": "Voltage acquisition fault of phase E43 C in the EXT3 distribution box"
+	},
+	"hckrake": {
+		"zh-cn": "MIX4 T1 温湿度传感器",
+		"en": "MIX4 T1 temperature and humidity sensor"
+	},
+	"wkvl9zl": {
+		"zh-cn": "MIX4 Temp-FL1 温度超阈值报警",
+		"en": "MIX4 Temp-FL1 temperature exceeds threshold Alert"
+	},
+	"bh1prne": {
+		"zh-cn": "MIX4 T2 温湿度传感器",
+		"en": "MIX4 T2 temperature and humidity sensor"
+	},
+	"2orkhkl": {
+		"zh-cn": "MIX4 Temp-FL2 温度超阈值报警",
+		"en": "MIX4 Temp-FL2 temperature exceeds threshold Alert"
+	},
+	"uqfv5ae": {
+		"zh-cn": "MIX4 T3 温湿度传感器",
+		"en": "MIX4 T3 Temperature and humidity sensor"
+	},
+	"xodhq0m": {
+		"zh-cn": "MIX4 Temp-FL3 温度采集故障报警",
+		"en": "MIX4 Temp-FL3 Temperature acquisition Fault Alert"
+	},
+	"ijghtso": {
+		"zh-cn": "MIX4 Stock Laydown 温度传感器",
+		"en": "MIX4 Stock Laydown Temperature sensor"
+	},
+	"9af0kfp": {
+		"zh-cn": "MIX4 Temp Laydown 温度超阈值报警",
+		"en": "MIX4 Temp Laydown temperature exceeds threshold Alert"
+	},
+	"8290tp": {
+		"zh-cn": "MIX4 Stock Takeaway 温度传感器",
+		"en": "MIX4 Stock Takeaway Temperature sensor"
+	},
+	"g649p2q": {
+		"zh-cn": "MIX4 Temp Takeaway 温度超阈值报警",
+		"en": "MIX4 Temp Takeaway temperature exceeds threshold Alert"
+	},
+	"rkx6hkl": {
+		"zh-cn": "EXT3 APPROCH 传送带速度传感器",
+		"en": "EXT3 APPROCH Conveyor Belt speed sensor"
+	},
+	"d8adzil": {
+		"zh-cn": "EXT3 COOLING 传送带速度传感器",
+		"en": "EXT3 COOLING conveyor belt speed sensor"
+	},
+	"m3n0yzl": {
+		"zh-cn": "EXT3 DECLINE 传送带速度传感器",
+		"en": "EXT3 DECLINE conveyor Belt speed sensor"
+	},
+	"iwnx10m": {
+		"zh-cn": "EXT3 DIVERTER 传送带速度传感器",
+		"en": "EXT3 DIVERTER Conveyor Belt speed sensor"
+	},
+	"vuyo2sj": {
+		"zh-cn": "EXT3 LMAC2 传送带速度传感器",
+		"en": "EXT3 LMAC2 Conveyor Belt speed sensor"
+	},
+	"l1rfvpm": {
+		"zh-cn": "EXT3 OVERHEAD 传送带速度传感器",
+		"en": "EXT3 OVERHEAD conveyor belt speed sensor"
+	},
+	"qjif2": {
+		"zh-cn": "预测",
+		"en": "Prediction"
+	},
+	"c10dc3": {
+		"zh-cn": "主电机",
+		"en": "Mixer4# 2500HP Motor"
+	},
+	"am3qy14": {
+		"zh-cn": "其他设备",
+		"en": "Other Equipment"
+	},
+	"oxz4h16": {
+		"zh-cn": "DD日 HH",
+		"en": "DD Day HH"
+	},
+	"44476yb": {
+		"zh-cn": "电能消耗趋势(Kwh)",
+		"en": "Electric Consump. Trend (Kwh)"
+	},
+	"i08jml4": {
+		"zh-cn": "设备趋势",
+		"en": "Equipment trends"
+	},
+	"ffwlfl9": {
+		"zh-cn": "蒸汽消耗趋势(吨)",
+		"en": "Steam Consump. Trend(t)"
+	},
+	"2gmjt3c": {
+		"zh-cn": "压缩空气消耗趋势(CF)",
+		"en": "CA Consump. Trend(CF)                                                           "
+	},
+	"jbbb2": {
+		"zh-cn": "湿度",
+		"en": "Humidity"
+	},
+	"j5cxv4": {
+		"zh-cn": "A相电流",
+		"en": "Phase A current"
+	},
+	"j5zxe4": {
+		"zh-cn": "B相电流",
+		"en": "Phase B current"
+	},
+	"j6mwx4": {
+		"zh-cn": "C相电流",
+		"en": "Phase C current"
+	},
+	"b2k28o4": {
+		"zh-cn": "压缩空气",
+		"en": "Compressed air"
+	},
+	"fct1gq6": {
+		"zh-cn": "压缩空气流速",
+		"en": "Flow Rate of Compressed Air"
+	},
+	"eiq22": {
+		"zh-cn": "分析",
+		"en": "Analysis"
+	},
+	"uvk5vw6": {
+		"zh-cn": "RTEM分析",
+		"en": "RTEM Analysis"
+	},
+	"uv99p16": {
+		"zh-cn": "RTEM配置",
+		"en": "RTEM Configuration"
+	},
+	"262ym4": {
+		"zh-cn": "PM配置",
+		"en": "PM Configuration"
+	},
+	"ymr0a17": {
+		"zh-cn": "能耗预估值配置",
+		"en": "Energy consumption Estimation and Allocation"
+	},
+	"1yu0r4": {
+		"zh-cn": "PM时间",
+		"en": "PM Time"
+	},
+	"2ekjhr5": {
+		"zh-cn": "请选择日期",
+		"en": "Please select the date"
+	},
+	"xh46u47": {
+		"zh-cn": "请输入PM时间",
+		"en": "Please enter the PM time"
+	},
+	"74f52d9": {
+		"zh-cn": "请输入PM时间（）",
+		"en": "Please enter the PM time ("
+	},
+	"736e059": {
+		"zh-cn": "请输入PM时间()",
+		"en": "Please enter the PM time ("
+	},
+	"6rbipub": {
+		"zh-cn": "请输入PM时间(小时)",
+		"en": "Please enter the PM time (in hours)"
+	},
+	"n64l2": {
+		"zh-cn": "蒸汽",
+		"en": "Steam"
+	},
+	"ke122": {
+		"zh-cn": "电力",
+		"en": "Electricity"
+	},
+	"aghf564": {
+		"zh-cn": "保存成功",
+		"en": "Saved successfully"
+	},
+	"osqhx9a": {
+		"zh-cn": "能耗预估值与系数设置",
+		"en": "Energy consumption estimation and coefficient setting"
+	},
+	"lmhc2": {
+		"zh-cn": "类别",
+		"en": "Category"
+	},
+	"whtg675": {
+		"zh-cn": "预估消耗值",
+		"en": "Estimated consumption value"
+	},
+	"7boayh6": {
+		"zh-cn": "请输入预估值",
+		"en": "Please enter the estimated value"
+	},
+	"ecpgh04": {
+		"zh-cn": "消耗系数",
+		"en": "Consumption Coefficient"
+	},
+	"5bf6r05": {
+		"zh-cn": "最近15天",
+		"en": "15 Days"
+	},
+	"5bf5dx5": {
+		"zh-cn": "最近30天",
+		"en": "30 Days"
+	},
+	"lcutcda": {
+		"zh-cn": "锅平均消耗(Kwh)",
+		"en": "Average Consumption per Batch (Kwh)"
+	},
+	"3w73cq9": {
+		"zh-cn": "锅平均消耗(CF)",
+		"en": "Average Batch Consumption (CF)"
+	},
+	"dkrhb74": {
+		"zh-cn": "最近7天",
+		"en": "7 Days"
+	},
+	"mhl3hrb": {
+		"zh-cn": "文件未上传或无预览地址",
+		"en": "The file has not been uploaded or there is no preview address"
+	},
+	"19z3me5": {
+		"zh-cn": "PDF预览",
+		"en": "PDF Preview"
+	},
+	"jrip4a7": {
+		"zh-cn": "PDF预览失败",
+		"en": "PDF preview failed"
+	},
+	"dcrppu4": {
+		"zh-cn": "暂无内容",
+		"en": "There is no content for now."
+	},
+	"apofcef": {
+		"zh-cn": "上顶栓压缩空气消耗统计(CF)",
+		"en": "Ram Compressed Air Consumption Statistics(CF)"
+	},
+	"eunc6ie": {
+		"zh-cn": "上顶栓压缩空气流速(CFM)",
+		"en": "Ram Compressed Air Flow Rate(CFM)"
+	},
+	"kea2ggg": {
+		"zh-cn": "其他设备压缩空气消耗统计(CF)",
+		"en": "Other Equipment Compressed Air Consumption Statistics(CF)"
+	},
+	"lhwmxkf": {
+		"zh-cn": "其他设备压缩空气流速(CFM)",
+		"en": "Other Equipment Compressed Air Flow Rate(CFM)"
+	},
+	"evsremf": {
+		"zh-cn": "TSR压片辊电机电表(Kwh)",
+		"en": "TSR Roller Die Electricity Meter (Kwh)"
+	},
+	"6llvmme": {
+		"zh-cn": "TSR螺杆电机电表(Kwh)",
+		"en": "TSR Screw Extrude Motor Meter (Kwh)"
+	},
+	"wy3x5a9": {
+		"zh-cn": "上顶栓压缩空气消耗",
+		"en": "Ram Compressed Air Consumption"
+	},
+	"ucsthm5": {
+		"zh-cn": "上顶栓消耗",
+		"en": "Ram Consumption"
+	},
+	"g5k7w79": {
+		"zh-cn": "当前预计累计能耗：",
+		"en": "Current estimated cumulative energy consumption"
+	},
+	"79onmb9": {
+		"zh-cn": "当前实际累计能耗：",
+		"en": "Current actual cumulative energy consumption"
+	},
+	"c602v3": {
+		"zh-cn": "上顶栓",
+		"en": "Ram"
+	},
+	"6pvtklb": {
+		"zh-cn": "只能选择同一天的时间段",
+		"en": "Only time periods of the same day can be selected"
+	},
+	"1ykd34": {
+		"zh-cn": "PM日期",
+		"en": "PM Date"
+	},
+	"qp502": {
+		"zh-cn": "预览",
+		"en": "Preview"
+	},
+	"d49px9b": {
+		"zh-cn": "文件未上传或无下载地址",
+		"en": "The file has not been uploaded or there is no download link"
+	},
+	"xqum8a7": {
+		"zh-cn": "锅能耗高于均值",
+		"en": "＞ Avg."
+	},
+	"o7utw47": {
+		"zh-cn": "锅能耗低于均值",
+		"en": "＜ Avg."
+	},
+	"v819pd5": {
+		"zh-cn": "锅能耗统计",
+		"en": "Batch Consump."
+	},
+	"c6myqp4": {
+		"zh-cn": "实际能耗",
+		"en": "Actual Consump."
+	},
+	"c6jnli4": {
+		"zh-cn": "实际消耗",
+		"en": "Actual Consump."
+	},
+	"jtlgd34": {
+		"zh-cn": "预计能耗",
+		"en": "Forecast Consump."
+	},
+	"jti57w4": {
+		"zh-cn": "预计消耗",
+		"en": "Forecast Consump."
+	},
+	"jc0f2": {
+		"zh-cn": "消耗",
+		"en": "Consumption"
+	},
+	"m9etrn5": {
+		"zh-cn": "电能总能耗",
+		"en": "Total energy consumption of electric energy"
+	},
+	"f4x5c04": {
+		"zh-cn": "电力能耗",
+		"en": "Electricity consumption"
+	},
+	"l3qhe99": {
+		"zh-cn": "能耗高于三十日平均",
+		"en": "Consump.> 30D Avg."
+	},
+	"ngyah39": {
+		"zh-cn": "能耗低于三十日平均",
+		"en": "Consump.＜ 30D Avg."
+	},
+	"kg4x2": {
+		"zh-cn": "现象",
+		"en": "Phenomenon"
+	},
+	"x9599rs": {
+		"zh-cn": "只允许上传 pdf, jpg, png, gif 文件！",
+		"en": "Only pdf, jpg, png and gif files are allowed to be uploaded!"
+	},
+	"dmx4nn4": {
+		"zh-cn": "本锅能耗",
+		"en": "Energy consumption of this batch"
+	},
+	"pjnkru7": {
+		"zh-cn": "30日平均能耗",
+		"en": "Average energy consumption over 30 days"
+	},
+	"eu9hd3": {
+		"zh-cn": "所属域",
+		"en": "Domain"
+	},
+	"3j5amu6": {
+		"zh-cn": "请选择所属域",
+		"en": "Please select your domain"
+	},
+	"2q7y7j7": {
+		"zh-cn": "所属域不能为空",
+		"en": "The domain it belongs cannot be empty"
+	},
+	"rx5q399": {
+		"zh-cn": "sku每锅能耗数据",
+		"en": "Energy consumption data per batch of sku"
+	},
+	"ad4amk9": {
+		"zh-cn": "sku周期能耗数据",
+		"en": "sku cycle energy consumption data"
+	},
+	"ad10k89": {
+		"zh-cn": "sku周期能耗分析",
+		"en": "sku cycle energy consumption analysis"
+	},
+	"ci95lp7": {
+		"zh-cn": "导出锅平均统计",
+		"en": "Export"
+	},
+	"fvhs557": {
+		"zh-cn": "锅平均电力能耗",
+		"en": "Average power consumption per Batch"
+	},
+	"96cyq7": {
+		"zh-cn": "部门关键字搜索",
+		"en": "Departmental keyword search"
+	},
+	"bfid8t7": {
+		"zh-cn": "用户关键字搜索",
+		"en": "User keyword search"
+	},
+	"f6r81s4": {
+		"zh-cn": "用户列表",
+		"en": "User list"
+	},
+	"gb4qu89": {
+		"zh-cn": "锅平均压缩空气消耗",
+		"en": "Average compressed air consumption per Batch"
+	},
+	"brjr7y4": {
+		"zh-cn": "处置过程",
+		"en": "Disposal Process"
+	},
+	"4rmh806": {
+		"zh-cn": "增加处置过程",
+		"en": "Increase the disposal process"
+	},
+	"m4ue2": {
+		"zh-cn": "缩小",
+		"en": "Zoom in"
+	},
+	"hpk92": {
+		"zh-cn": "放大",
+		"en": "Zoom out"
+	},
+	"bu8lp44": {
+		"zh-cn": "外部查看",
+		"en": "External View"
+	},
+	"u1lazd8": {
+		"zh-cn": "电流三项不平衡度",
+		"en": "Three-phase Current Unbalance"
+	},
+	"yh49o18": {
+		"zh-cn": "电压三项不平衡度",
+		"en": "Three-phase Voltage Unbalance"
+	},
+	"boqc0x4": {
+		"zh-cn": "声源配置",
+		"en": "Sound source configuration"
+	},
+	"dwj3kn7": {
+		"zh-cn": "请输入音源名称",
+		"en": "Please enter the name of the audio source"
+	},
+	"am2k2u7": {
+		"zh-cn": "请上传音频文件",
+		"en": "Please upload the audio file"
+	},
+	"ejw0ga4": {
+		"zh-cn": "激活成功",
+		"en": "Activation Successful"
+	},
+	"jmjxa84": {
+		"zh-cn": "音源名称",
+		"en": "Audio source name"
+	},
+	"jmmnt84": {
+		"zh-cn": "音源文件",
+		"en": "Audio source file"
+	},
+	"ekbv2r4": {
+		"zh-cn": "点击播放",
+		"en": "Click to play"
+	},
+	"752jxar": {
+		"zh-cn": "只能上传mp3,wav,ogg文件，且不超过500kb",
+		"en": "Only mp3,wav and ogg files can be uploaded, and they should not exceed 500kb"
+	},
+	"xc6fnp5": {
+		"zh-cn": "一般报警(",
+		"en": "Common Alert("
+	},
+	"usvb6p5": {
+		"zh-cn": "严重报警(",
+		"en": "Serious Alert("
+	},
+	"oo279h5": {
+		"zh-cn": "冷却水系统",
+		"en": "Cooling Water System"
+	},
+	"lus6h3": {
+		"zh-cn": "配电箱",
+		"en": "Distribution Box"
+	},
+	"d1tfy94": {
+		"zh-cn": "操作日志",
+		"en": "Operation log"
+	},
+	"d9dk1j4": {
+		"zh-cn": "日志记录",
+		"en": "Log recording"
+	},
+	"p8k1qx7": {
+		"zh-cn": "用户活跃度分析",
+		"en": "User activity analysis"
+	},
+	"d0q82z4": {
+		"zh-cn": "报警分析",
+		"en": "Alert Analysis"
+	},
+	"ayg80z4": {
+		"zh-cn": "功能区域",
+		"en": "Functional area"
+	},
+	"fhld025": {
+		"zh-cn": "功能区域1",
+		"en": "Functional Area 1"
+	},
+	"a9s0wr5": {
+		"zh-cn": "设备名称1",
+		"en": "Device Name 1"
+	},
+	"dw2n2": {
+		"zh-cn": "今天",
+		"en": "Today"
+	},
+	"hv5t2": {
+		"zh-cn": "昨天",
+		"en": "Yesterday"
+	},
+	"ih47fq4": {
+		"zh-cn": "过去7天",
+		"en": "7 Days"
+	},
+	"4hb8k85": {
+		"zh-cn": "过去30天",
+		"en": "30 Days"
+	},
+	"aw5wsb4": {
+		"zh-cn": "关键指标",
+		"en": "Key Indicators"
+	},
+	"v40l8j9": {
+		"zh-cn": "活跃用户TOP10",
+		"en": "TOP10 Active Users"
+	},
+	"deensm4": {
+		"zh-cn": "明细导出",
+		"en": "Export"
+	},
+	"pk6pbu6": {
+		"zh-cn": "登录用户分布",
+		"en": "Logged-in User Distribution"
+	},
+	"edb1874": {
+		"zh-cn": "活跃用户",
+		"en": "Active Users"
+	},
+	"fcgjs94": {
+		"zh-cn": "登录次数",
+		"en": "Number of Logins"
+	},
+	"fai4jy4": {
+		"zh-cn": "登出次数",
+		"en": "Logout Times"
+	},
+	"hrbm03": {
+		"zh-cn": "登出率",
+		"en": "Logout Rate"
+	},
+	"las2": {
+		"zh-cn": "1日",
+		"en": "On the 1st"
+	},
+	"le82": {
+		"zh-cn": "5日",
+		"en": "The 5th"
+	},
+	"1lly3": {
+		"zh-cn": "10日",
+		"en": "On the 10th"
+	},
+	"1mcn3": {
+		"zh-cn": "20日",
+		"en": "The 20th"
+	},
+	"1mgy3": {
+		"zh-cn": "25日",
+		"en": "The 25th"
+	},
+	"1n3c3": {
+		"zh-cn": "30日",
+		"en": "The 30th"
+	},
+	"avvdfn4": {
+		"zh-cn": "卷取系统",
+		"en": "Winding system"
+	},
+	"efg7b3": {
+		"zh-cn": "待处理",
+		"en": "To be processed"
+	},
+	"yts5736": {
+		"zh-cn": "设备停机分析",
+		"en": "Equipment Shutdown Analysis"
+	},
+	"v7vyff5": {
+		"zh-cn": "总运行时间",
+		"en": "Total Running Time"
+	},
+	"l0qcir6": {
+		"zh-cn": "小停机总次数",
+		"en": "Minor Stop Times"
+	},
+	"l5t1": {
+		"zh-cn": "次",
+		"en": " Times"
+	},
+	"az89ew6": {
+		"zh-cn": "报警分布分析",
+		"en": "Analysis of Alert Distribution"
+	},
+	"ifu20v6": {
+		"zh-cn": "报警趋势分析",
+		"en": "Analysis of Alert Trends"
+	},
+	"d0smnq4": {
+		"zh-cn": "报警总数",
+		"en": "Total Number of Alerts"
+	},
+	"d7xo0z4": {
+		"zh-cn": "日均报警",
+		"en": "Daily Average Alert"
+	},
+	"vg10qq6": {
+		"zh-cn": "严重报警总数",
+		"en": "Total Number of Serious Alerts"
+	},
+	"vzm8ki6": {
+		"zh-cn": "一般报警总数",
+		"en": "Total Number of Common Alerts"
+	},
+	"bzvfkl6": {
+		"zh-cn": "报警处置分析",
+		"en": "Alert Handling Analysis"
+	},
+	"9c8ivt6": {
+		"zh-cn": "平均响应时间",
+		"en": "Average Response Time"
+	},
+	"as0lr16": {
+		"zh-cn": "平均恢复时间",
+		"en": "Average Recovery Time"
+	},
+	"954imk6": {
+		"zh-cn": "平均关闭时间",
+		"en": "Average Closure Time"
+	},
+	"bzyb5y6": {
+		"zh-cn": "报警处置排名",
+		"en": "Ranking of Alert Handling"
+	},
+	"g7x7wo9": {
+		"zh-cn": "{b}: {c}次",
+		"en": "{b}: {c} times"
+	},
+	"d108fp4": {
+		"zh-cn": "报警趋势",
+		"en": "Alert Trend"
+	},
+	"2hxqhy8": {
+		"zh-cn": "{value}次",
+		"en": "{value} times"
+	},
+	"6zzbym6": {
+		"zh-cn": "运行时间趋势",
+		"en": "Running Time Trend"
+	},
+	"aztjf47": {
+		"zh-cn": "小停机次数趋势",
+		"en": "Trend of Minor Stop"
+	},
+	"lq4y33": {
+		"zh-cn": "运行率",
+		"en": "Operating Rate"
+	},
+	"akite54": {
+		"zh-cn": "停机次数",
+		"en": "Number of Minor Stop"
+	},
+	"tamnvm9": {
+		"zh-cn": "SKU能耗报警分析",
+		"en": "Analysis of SKU Energy Consumption Alert"
+	},
+	"tapjgz9": {
+		"zh-cn": "SKU能耗报警排名",
+		"en": "Ranking of SKU Energy Consumption Alert"
+	},
+	"io38z3": {
+		"zh-cn": "管理员",
+		"en": "Administrator"
+	},
+	"gswd9x4": {
+		"zh-cn": "能耗对比",
+		"en": "Energy consumption comparison"
+	},
+	"jv0m4r4": {
+		"zh-cn": "高于均值",
+		"en": "Higher than the average"
+	},
+	"ac0tsl4": {
+		"zh-cn": "低于均值",
+		"en": "Below the average"
+	},
+	"xgn9ni9": {
+		"zh-cn": "访问频次按模块统计",
+		"en": "The Visit Frequency is Statistically Analyzed by Module"
+	},
+	"i1y72": {
+		"zh-cn": "数量",
+		"en": "Quantity"
+	},
+	"i05oi64": {
+		"zh-cn": "设备管理",
+		"en": "Equipment Management"
+	},
+	"b7qsip4": {
+		"zh-cn": "报警管理",
+		"en": "Alert Management"
+	},
+	"d09qzd4": {
+		"zh-cn": "报表中心",
+		"en": "Report Center"
+	},
+	"gar1ro4": {
+		"zh-cn": "系统设置",
+		"en": "System Settings"
+	},
+	"d95mia4": {
+		"zh-cn": "日志审计",
+		"en": "Log audit"
+	},
+	"rrzh6q5": {
+		"zh-cn": "挤出机主页",
+		"en": "Extruder Homepage"
+	},
+	"ibscf25": {
+		"zh-cn": "密炼机主页",
+		"en": "Mixer Homepage"
+	},
+	"garzt14": {
+		"zh-cn": "系统配置",
+		"en": "System configuration"
+	},
+	"84qstpc": {
+		"zh-cn": "近30日登录次数按域分布",
+		"en": "The Number of Logins in The Past 30 Days is Distributed by Domain"
+	},
+	"ck2gwk4": {
+		"zh-cn": "总报警数",
+		"en": "Total Number"
+	},
+	"fubngj4": {
+		"zh-cn": "立即激活",
+		"en": "Activate Immediately"
+	},
+	"bk83224": {
+		"zh-cn": "声光报警",
+		"en": "Sound And Light Alert"
+	},
+	"abtig56": {
+		"zh-cn": "三相不平衡率",
+		"en": "Three-phase Unbalance Rate"
+	},
+	"dznt03": {
+		"zh-cn": "密炼机",
+		"en": "Internal mixer"
+	},
+	"cqo6sw4": {
+		"zh-cn": "总运行率",
+		"en": "Total Running Rate"
+	},
+	"h4ue2": {
+		"zh-cn": "总计",
+		"en": "In total"
+	},
+	"esmpj3": {
+		"zh-cn": "总运行",
+		"en": "Overall Operation"
+	},
+	"t8bh096": {
+		"zh-cn": "活跃用户统计",
+		"en": "Statistics of Active Users"
+	},
+	"b0k56x8": {
+		"zh-cn": "模块访问频次统计",
+		"en": "Statistics of module access frequency"
+	},
+	"rrmnr15": {
+		"zh-cn": "挤出机首页",
+		"en": "Home Page of Extruder"
+	},
+	"ic55ur5": {
+		"zh-cn": "密炼机首页",
+		"en": "Home page of the internal mixer"
+	},
+	"d7k0js4": {
+		"zh-cn": "数据分析",
+		"en": "Data analysis"
+	},
+	"d9axdu4": {
+		"zh-cn": "日志类型",
+		"en": "Log type"
+	},
+	"eruod14": {
+		"zh-cn": "灯路灯处",
+		"en": "At the place of the street lamp"
+	},
+	"fcidg94": {
+		"zh-cn": "登录登出",
+		"en": "Log in"
+	},
+	"ux87f46": {
+		"zh-cn": "手动取消报警",
+		"en": "Manually cancel the Alert"
+	},
+	"b40v0e4": {
+		"zh-cn": "商品名称",
+		"en": "Product name"
+	},
+	"cs44ip4": {
+		"zh-cn": "所属店铺",
+		"en": "The affiliated store"
+	},
+	"b1ostc5": {
+		"zh-cn": "商品 ID",
+		"en": "Product ID"
+	},
+	"xhahp45": {
+		"zh-cn": "店铺 ID",
+		"en": "Shop ID"
+	},
+	"b40j3k4": {
+		"zh-cn": "商品分类",
+		"en": "Commodity classification"
+	},
+	"cjqqab4": {
+		"zh-cn": "店铺地址",
+		"en": "Shop address"
+	},
+	"b43nuk4": {
+		"zh-cn": "商品描述",
+		"en": "Product description"
+	},
+	"fci8jt4": {
+		"zh-cn": "登录用户",
+		"en": "Logged-in user"
+	},
+	"kv6xb46": {
+		"zh-cn": "故障模式ID",
+		"en": "Failure mode ID"
+	},
+	"kvon466": {
+		"zh-cn": "故障模式描述",
+		"en": "Description of fault mode"
+	},
+	"cqqcd3": {
+		"zh-cn": "原数据",
+		"en": "Original data"
+	},
+	"fdzu63": {
+		"zh-cn": "新数据",
+		"en": "New data"
+	},
+	"x1wpq17": {
+		"zh-cn": "请选择日志类型",
+		"en": "Please select the log type"
+	},
+	"l7pr9x5": {
+		"zh-cn": "采集点ID",
+		"en": "Collection point ID"
+	},
+	"x6cfrw5": {
+		"zh-cn": "传感器ID",
+		"en": "Sensor ID"
+	},
+	"hcqo5b7": {
+		"zh-cn": "SAP功能位置",
+		"en": "SAP Functional location"
+	},
+	"e2kim3": {
+		"zh-cn": "子部件",
+		"en": "Sub-component"
+	},
+	"kh1gqh5": {
+		"zh-cn": "子部件ID",
+		"en": "Sub-component ID"
+	},
+	"qs8o6e6": {
+		"zh-cn": "设备部件名称",
+		"en": "Name of Equipment component"
+	},
+	"d5586j6": {
+		"zh-cn": "报警控制ID",
+		"en": "Alert control ID"
+	},
+	"j31gn16": {
+		"zh-cn": "报警配置ID",
+		"en": "Alert configuration ID"
+	},
+	"crsyq26": {
+		"zh-cn": "报警恢复时间",
+		"en": "Alert recovery time"
+	},
+	"d0br5o4": {
+		"zh-cn": "报警ID",
+		"en": "Alert ID"
+	},
+	"y0jhpe6": {
+		"zh-cn": "用户模糊搜索",
+		"en": "User fuzzy search"
+	},
+	"brdqvd4": {
+		"zh-cn": "处置步骤",
+		"en": "Disposal Steps"
+	},
+	"4a1isb9": {
+		"zh-cn": "异常能耗(Kwh)",
+		"en": "Abnormal Energy Consumption (Kwh)"
+	},
+	"xyjmw17": {
+		"zh-cn": "阈值(Kwh)",
+		"en": "Threshold (Kwh)"
+	},
+	"8ohx876": {
+		"zh-cn": "挤出机小停机",
+		"en": "Minor Stop of the Extruder"
+	},
+	"vbrinz8": {
+		"zh-cn": "挤出机小停机明细",
+		"en": "Extruder Details of Minor Stop"
+	},
+	"fd159h5": {
+		"zh-cn": "小停机明细",
+		"en": "Details of Minor Stop"
+	},
+	"ra4hwb9": {
+		"zh-cn": "SKU异常能耗明细",
+		"en": "Abnormal energy consumption details of SKU"
+	},
+	"2j5p2e5": {
+		"zh-cn": "请输入现象",
+		"en": "Please enter the phenomenon"
+	},
+	"luqys27": {
+		"zh-cn": "请输入失效模式",
+		"en": "Please enter the failure mode"
+	},
+	"29x5eo6": {
+		"zh-cn": "失效模式ID",
+		"en": "Failure Mode ID"
+	},
+	"g1mr9u4": {
+		"zh-cn": "策略名称",
+		"en": "Strategy name"
+	},
+	"g1tg1r4": {
+		"zh-cn": "策略类型",
+		"en": "Strategy type"
+	},
+	"g1w5nt4": {
+		"zh-cn": "策略说明",
+		"en": "Strategy description"
+	},
+	"ed80nc4": {
+		"zh-cn": "测试接口",
+		"en": "Test interface"
+	},
+	"h2tziud": {
+		"zh-cn": "测试接口(wu'yong)",
+		"en": "Test Interface (wu'yong"
+	},
+	"nzbfk8": {
+		"zh-cn": "测试接口(勿用)",
+		"en": "Test interface (not to be used"
+	},
+	"g1w4a64": {
+		"zh-cn": "策略详情",
+		"en": "Details of the Strategy"
+	},
+	"ix39x76": {
+		"zh-cn": "报警通知策略",
+		"en": "Alert Notification Strategy"
+	},
+	"hx53vm5": {
+		"zh-cn": "子策略名称",
+		"en": "Sub-strategy Name"
+	},
+	"gbmklc6": {
+		"zh-cn": "报警等级要求",
+		"en": "Alert Level"
+	},
+	"dhlg674": {
+		"zh-cn": "时间要求",
+		"en": "Time Requirement"
+	},
+	"lceg2": {
+		"zh-cn": "立即",
+		"en": "Immediately"
+	},
+	"hxj0oh4": {
+		"zh-cn": "角色范围",
+		"en": "Role Scope"
+	},
+	"lmfj2": {
+		"zh-cn": "策略",
+		"en": "Strategy"
+	},
+	"r2vv1j8": {
+		"zh-cn": "请输入子策略名称",
+		"en": "Please enter the name of the sub-policy"
+	},
+	"d0xdb34": {
+		"zh-cn": "报警等级",
+		"en": "Alert Level"
+	},
+	"wtj5na7": {
+		"zh-cn": "请选择报警等级",
+		"en": "Please select the alert level"
+	},
+	"k1hkoo7": {
+		"zh-cn": "请输入时间要求",
+		"en": "Please enter the time requirement"
+	},
+	"hhg9l17": {
+		"zh-cn": "请输入策略名称",
+		"en": "Please enter the strategy name"
+	},
+	"z6otl67": {
+		"zh-cn": "请选择策略类型",
+		"en": "Please select the strategy type"
+	},
+	"hh6v727": {
+		"zh-cn": "请输入策略说明",
+		"en": "Please enter the strategy description"
+	},
+	"u20z9na": {
+		"zh-cn": "报警通知策略不能为空",
+		"en": "The alert notification strategy cannot be empty"
+	},
+	"xaz8yg7": {
+		"zh-cn": "请选择角色范围",
+		"en": "Please select the role scope"
+	},
+	"ccu4gm4": {
+		"zh-cn": "强制关闭",
+		"en": "Forced Closure"
+	},
+	"u5e8198": {
+		"zh-cn": "强制关闭报警确认",
+		"en": "Forcibly close the alert confirmation"
+	},
+	"mmm8837": {
+		"zh-cn": "请输入关闭说明",
+		"en": "Please enter the closing instructions"
+	},
+	"fxwv2rd": {
+		"zh-cn": "强制关闭请务必填写详细说明",
+		"en": "Please be sure to fill in the detailed instructions for forced closure"
+	},
+	"n2dnl95": {
+		"zh-cn": "已关闭报警",
+		"en": "The alert has been close"
+	},
+	"arku0i4": {
+		"zh-cn": "切换班组",
+		"en": "Switch Team"
+	},
+	"mxoijo5": {
+		"zh-cn": "已切换班组",
+		"en": "The team has been switched"
+	},
+	"idq4t97": {
+		"zh-cn": "请输入班组名称",
+		"en": "Please enter the team name"
+	},
+	"3gdwhb6": {
+		"zh-cn": "请选择班组长",
+		"en": "Please select a team leader"
+	},
+	"f5cw1m4": {
+		"zh-cn": "班组名称",
+		"en": "Team Name"
+	},
+	"hlnmw3": {
+		"zh-cn": "班组长",
+		"en": "Team Leader"
+	},
+	"gao8uh4": {
+		"zh-cn": "系统管理",
+		"en": "System Management"
+	},
+	"ix72el6": {
+		"zh-cn": "报警通知配置",
+		"en": "Alert Notification Configuration"
+	},
+	"d75jmh4": {
+		"zh-cn": "数据ID",
+		"en": "Data ID"
+	},
+	"decufn4": {
+		"zh-cn": "故障快照",
+		"en": "Failure Snapshot"
+	},
+	"t66txb6": {
+		"zh-cn": "新增故障快照",
+		"en": "New Failure Snapshot Added"
+	},
+	"dek8gm4": {
+		"zh-cn": "故障详情",
+		"en": "Details of the Fault"
+	},
+	"ieri6b4": {
+		"zh-cn": "质量快照",
+		"en": "Quality Snapshot"
+	},
+	"ayjcn34": {
+		"zh-cn": "功能描述",
+		"en": "Function Description"
+	},
+	"ckqlak4": {
+		"zh-cn": "快照类型",
+		"en": "Snapshot Type"
+	},
+	"ckjwin4": {
+		"zh-cn": "快照名称",
+		"en": "Snapshot Name"
+	},
+	"cktbt4a": {
+		"zh-cn": "设备故障快照详情页面",
+		"en": "Equipment failure snapshot details page"
+	},
+	"yjm4kb5": {
+		"zh-cn": "快照名称：",
+		"en": "Snapshot Name："
+	},
+	"ypdglq5": {
+		"zh-cn": "快照类型：",
+		"en": "Snapshot Type："
+	},
+	"lpj3b75": {
+		"zh-cn": "创建时间：",
+		"en": "Creation Time："
+	},
+	"kxeep3": {
+		"zh-cn": "设备：",
+		"en": "Equipment："
+	},
+	"yrm6s55": {
+		"zh-cn": "快照设备：",
+		"en": "Snapshot device："
+	},
+	"wd5ouu7": {
+		"zh-cn": "请选择快照名称",
+		"en": "Please select the snapshot name"
+	},
+	"wdcdmr7": {
+		"zh-cn": "请选择快照类型",
+		"en": "Please select the snapshot type"
+	},
+	"sqnljd6": {
+		"zh-cn": "选择开始时间",
+		"en": "Select the start time"
+	},
+	"lu7sak7": {
+		"zh-cn": "请输入备注说明",
+		"en": "Please enter the remarks"
+	},
+	"wt59626": {
+		"zh-cn": "选择结束时间",
+		"en": "Select the end time"
+	},
+	"1ro4u4b": {
+		"zh-cn": "确认要删除这条记录吗？",
+		"en": "Are you sure you want to delete this record?"
+	},
+	"6c51cg7": {
+		"zh-cn": "新增快照采集项",
+		"en": "A new snapshot collection item has been added"
+	},
+	"c7xfw58": {
+		"zh-cn": "请选择传感器名称",
+		"en": "Please select the sensor name"
+	},
+	"4f4f168": {
+		"zh-cn": "请选择采集点名称",
+		"en": "Please select the name of the collection point"
+	},
+	"ar3t5p4": {
+		"zh-cn": "创建人员",
+		"en": "Creator"
+	},
+	"ckmqje4": {
+		"zh-cn": "快照数据",
+		"en": "Snapshot data"
+	},
+	"37su9e6": {
+		"zh-cn": "编辑故障快照",
+		"en": "Edit Failure snapshot"
+	},
+	"kyj4c87": {
+		"zh-cn": "请输入快照名称",
+		"en": "Please enter the snapshot name"
+	},
+	"w5mcg07": {
+		"zh-cn": "请选择开始时间",
+		"en": "Please select the start time"
+	},
+	"yt01wf7": {
+		"zh-cn": "请选择结束时间",
+		"en": "Please select the end time"
+	},
+	"3qh6waa": {
+		"zh-cn": "请至少添加一个采集项",
+		"en": "Please add at least one collection item"
+	},
+	"hgdgdvh": {
+		"zh-cn": "特殊处理dataPointType",
+		"en": "Special handling of dataPointType"
+	},
+	"wqx64cd": {
+		"zh-cn": "请先选择开始时间和结束时间",
+		"en": "Please select the start time and end time first"
+	},
+	"lcvyv78": {
+		"zh-cn": "请先选择设备名称",
+		"en": "Please select the device name first"
+	},
+	"r7n2445": {
+		"zh-cn": "传送带速度",
+		"en": "Conveyor belt speed"
+	},
+	"2yfghg5": {
+		"zh-cn": "齿轮箱油压",
+		"en": "Gearbox Oil pressure"
+	},
+	"2yfvpc5": {
+		"zh-cn": "齿轮箱流速",
+		"en": "Gearbox Flowrate"
+	},
+	"hvwbuu9": {
+		"zh-cn": "传送带速度-PLC",
+		"en": "Conveyor Belt Speed(PLC)"
+	},
+	"kewn2": {
+		"zh-cn": "班组",
+		"en": "Team"
+	},
+	"dlqym54": {
+		"zh-cn": "查看班组",
+		"en": "View the Team"
+	},
+	"fjpiz35": {
+		"zh-cn": "是否班组长",
+		"en": "Is a Team Leader?"
+	},
+	"bi3tuc5": {
+		"zh-cn": "设为班组长",
+		"en": "Set Team Leader"
+	},
+	"i5nn5r4": {
+		"zh-cn": "设置成功",
+		"en": "Set Successfully"
+	},
+	"9uxqgv8": {
+		"zh-cn": "是否删除该用户：",
+		"en": "Whether to delete this user:"
+	},
+	"m7inix8": {
+		"zh-cn": "时间要求(分钟)",
+		"en": "Time Requirement(Minutes)"
+	},
+	"ymbyqo5": {
+		"zh-cn": "父策略ID",
+		"en": "Parent Policy ID"
+	},
+	"f3sy7k4": {
+		"zh-cn": "生产批次",
+		"en": "Production Batch"
+	},
+	"zppi57": {
+		"zh-cn": "停机时间(秒)",
+		"en": "Downtime (seconds)"
+	},
+	"i00yat4": {
+		"zh-cn": "设备快照",
+		"en": "Equipment Snapshot"
+	},
+	"y6p74xf": {
+		"zh-cn": "选择的时间范围不能超过一小时！",
+		"en": "The selected time range cannot exceed one hour!"
+	},
+	"wxxpj47": {
+		"zh-cn": "请选择起止时间",
+		"en": "Please select the start and end times"
+	},
+	"eu0irl5": {
+		"zh-cn": "无报警数据",
+		"en": "No Alert Data"
+	},
+	"c7qqm3": {
+		"zh-cn": "使用率",
+		"en": "Utilization Rate"
+	},
+	"nm5iu8": {
+		"zh-cn": "报警部件分布分析",
+		"en": "Analysis of Alert Component Distribution"
+	},
+	"i9qqr1a": {
+		"zh-cn": "报警故障模式分布分析",
+		"en": "Analysis of Alert Fault Mode Distribution"
+	},
+	"ayqed46": {
+		"zh-cn": "平均总计时间",
+		"en": "Average Total Time"
+	},
+	"x8ilch6": {
+		"zh-cn": "MTTR分析",
+		"en": "MTTR Analysis"
+	},
+	"x8f23n6": {
+		"zh-cn": "MTTR明细",
+		"en": "MTTR Details"
+	},
+	"nafkvlc": {
+		"zh-cn": "MTTR平均时间(小时)",
+		"en": "MTTR Average Time (hours)"
+	},
+	"gjlg2": {
+		"zh-cn": "平均",
+		"en": "Average"
+	},
+	"suunwda": {
+		"zh-cn": "MTTR时间(小时)",
+		"en": "MTTR Time (hours)"
+	},
+	"czduybe": {
+		"zh-cn": "开启停机维护，将停用报警策略",
+		"en": "When the maintenance is enabled, the alert policy will be disabled"
+	},
+	"akm68e4": {
+		"zh-cn": "停机维护",
+		"en": "Maintenance"
+	},
+	"8wx0tw9": {
+		"zh-cn": "Grafana地址",
+		"en": "Grafana Address"
+	},
+	"ie21ma4": {
+		"zh-cn": "路由地址",
+		"en": "Routing Address"
+	},
+	"ypq6ds5": {
+		"zh-cn": "中文地址：",
+		"en": "Chinese Address"
+	},
+	"rxmvmc5": {
+		"zh-cn": "英文地址：",
+		"en": "English Address"
+	},
+	"et522": {
+		"zh-cn": "卡片",
+		"en": "Card"
+	},
+	"azxyqv4": {
+		"zh-cn": "卡片编号",
+		"en": "Card Number"
+	},
+	"mj52407": {
+		"zh-cn": "请输入卡片编号",
+		"en": "Please enter the card number"
+	},
+	"azquq14": {
+		"zh-cn": "卡片名称",
+		"en": "Card Name"
+	},
+	"mjc64u7": {
+		"zh-cn": "请输入卡片名称",
+		"en": "Please enter the name of the card"
+	},
+	"aztnk74": {
+		"zh-cn": "卡片描述",
+		"en": "Card Description"
+	},
+	"mj9dao7": {
+		"zh-cn": "请输入卡片描述",
+		"en": "Please enter the card description"
+	},
+	"r1t8e36": {
+		"zh-cn": "内置路由地址",
+		"en": "Built-in Routing Address"
+	},
+	"aak15t4": {
+		"zh-cn": "中文链接",
+		"en": "Chinese Link"
+	},
+	"n8tklp7": {
+		"zh-cn": "请输入中文地址",
+		"en": "Please enter the Chinese address"
+	},
+	"gy57z14": {
+		"zh-cn": "英文链接",
+		"en": "English Link"
+	},
+	"gl8dsh7": {
+		"zh-cn": "请输入英文地址",
+		"en": "Please enter the English address"
+	},
+	"f50z8l7": {
+		"zh-cn": "请输入路由地址",
+		"en": "Please enter the routing address"
+	},
+	"uscn287": {
+		"zh-cn": "请选择卡片名称",
+		"en": "Please select the card name"
+	},
+	"dfos4b6": {
+		"zh-cn": "报警收敛规则",
+		"en": "Alert Convergence Rule"
+	},
+	"d6tjdo4": {
+		"zh-cn": "收敛周期",
+		"en": "Convergence Period"
+	},
+	"1vw4l29": {
+		"zh-cn": "请完善报警收敛规则",
+		"en": "Please improve the alert convergence rule"
+	},
+	"w097h69": {
+		"zh-cn": "请输入报警收敛周期",
+		"en": "Please enter the alert convergence period"
+	},
+	"w05co29": {
+		"zh-cn": "请输入报警收敛次数",
+		"en": "Please enter the number of alert conversions"
+	},
+	"l8f4e35": {
+		"zh-cn": "采集点配置",
+		"en": "Collection Point Configuration"
+	},
+	"dfftj16": {
+		"zh-cn": "报警收敛周期",
+		"en": "Alert Convergence Period"
+	},
+	"dfjoc56": {
+		"zh-cn": "报警收敛次数",
+		"en": "Alert Convergence Count"
+	},
+	"dc6djc4": {
+		"zh-cn": "无班组长",
+		"en": "No Team Leader"
+	},
+	"hbo92": {
+		"zh-cn": "振动",
+		"en": "Vibration"
+	},
+	"xc51ar5": {
+		"zh-cn": "一般报警：",
+		"en": "General Alert"
+	},
+	"21db3o7": {
+		"zh-cn": "; 严重报警:",
+		"en": "; Serious Alert"
+	},
+	"uqhpms7": {
+		"zh-cn": "切换全屏失败:",
+		"en": "Failed to switch to full screen"
+	},
+	"31mqp17": {
+		"zh-cn": "退出全屏失败:",
+		"en": "Failed to exit full screen"
+	},
+	"cuy5x64": {
+		"zh-cn": "振动报警",
+		"en": "Vibration Alert"
+	},
+	"a8w7v04": {
+		"zh-cn": "不平衡率",
+		"en": "Unbalance Rate"
+	},
+	"p17r2": {
+		"zh-cn": "速度",
+		"en": "Speed"
+	},
+	"d0tvbz4": {
+		"zh-cn": "报警时间",
+		"en": "Alert Time"
+	},
+	"s74uia7": {
+		"zh-cn": "传感器触发时间",
+		"en": "Sensor Trigger Time"
+	},
+	"klv1ik8": {
+		"zh-cn": "卡片名称(英文)",
+		"en": "Card Name (English"
+	},
+	"dgjwfi8": {
+		"zh-cn": "卡片描述(英文)",
+		"en": "Card Description (English)"
+	},
+	"6km06zb": {
+		"zh-cn": "请输入卡片描述(英文)",
+		"en": "Please enter the card description (English)"
+	},
+	"kp4w3b": {
+		"zh-cn": "请输入卡片名称(英文)",
+		"en": "Please enter the card name (English)"
+	},
+	"afslji6": {
+		"zh-cn": "名称(英文)",
+		"en": "Name (English)"
+	},
+	"hl3qmk6": {
+		"zh-cn": "描述(英文)",
+		"en": "Description (English)"
+	},
+	"gsxx2": {
+		"zh-cn": "弃用",
+		"en": "Discard"
+	},
+	"2y0few6": {
+		"zh-cn": "停机维护，将",
+		"en": " Maintenance Mode will "
+	},
+	"1h65eia": {
+		"zh-cn": "报警策略，是否继续？",
+		"en": " All Alert, Continue?"
+	},
+	"d1rnon5": {
+		"zh-cn": "原班组名称",
+		"en": "Original TeamName"
+	},
+	"cgmhnxb": {
+		"zh-cn": "今日设备预计生产时间：",
+		"en": "Today Equipment Estimated Production Time:"
+	},
+	"ja862": {
+		"zh-cn": "油速",
+		"en": "Oil Flowrate"
+	},
+	"mvv0mia": {
+		"zh-cn": "传感器数据触发时间：",
+		"en": "Sensor Data Trigger Time:"
+	},
+	"uwowq17": {
+		"zh-cn": "系统报警时间：",
+		"en": "System Alert Time:"
+	},
+	"u8p10w7": {
+		"zh-cn": "报警恢复时间：",
+		"en": "Alert Recovery Time:"
+	},
+	"cqvx484": {
+		"zh-cn": "手动恢复",
+		"en": "Manual Restoration"
+	},
+	"otw0ap8": {
+		"zh-cn": "手动恢复报警确认",
+		"en": "Manually restore the alert confirmation"
+	},
+	"kzq53m7": {
+		"zh-cn": "请输入恢复说明",
+		"en": "Please enter the recovery instructions"
+	},
+	"vxt5pxa": {
+		"zh-cn": "设备停机维护中!!!",
+		"en": "The equipment is under maintenance!!!"
+	},
+	"ccsr486": {
+		"zh-cn": "快照详情页面",
+		"en": "Snapshot Details Page"
+	},
+	"ii8qih7": {
+		"zh-cn": "新增自定义快照",
+		"en": "Added Custom Snapshots"
+	},
+	"4rkdcq7": {
+		"zh-cn": "编辑自定义快照",
+		"en": "Edit Custom Snapshots"
+	},
+	"mmo92t5": {
+		"zh-cn": "自定义快照",
+		"en": "Custom Snapshot"
+	},
+	"stlooba": {
+		"zh-cn": "MTTR时间(分钟)",
+		"en": "MTTR Time (minutes)"
+	},
+	"n96lnjc": {
+		"zh-cn": "MTTR平均时间(分钟)",
+		"en": "MTTR Average Time (minutes)"
+	},
+	"lgfmf4": {
+		"zh-cn": " 设备 ",
+		"en": "Equipment"
+	},
+	"f6ajko7": {
+		"zh-cn": " 快照详情页面",
+		"en": "Snapshot Details Page"
+	},
+	"tescyk8": {
+		"zh-cn": "切换全屏失败: ",
+		"en": "Failed to switch to full screen"
+	},
+	"ndgxln8": {
+		"zh-cn": "退出全屏失败: ",
+		"en": "Failed to exit full screen"
+	},
+	"f5zr2": {
+		"zh-cn": "天 ",
+		"en": "day"
+	},
+	"dyrll3": {
+		"zh-cn": "小时 ",
+		"en": "Hour"
+	},
+	"r7q4yf5": {
+		"zh-cn": "传送带系统",
+		"en": "Conveyor Belt System"
+	},
+	"ki3p2": {
+		"zh-cn": "电机",
+		"en": "Motor"
+	},
+	"h71y5v4": {
+		"zh-cn": "蒸汽流量",
+		"en": "Steam Flowrate"
+	}
+}

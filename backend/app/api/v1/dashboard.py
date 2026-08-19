@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
@@ -9,6 +10,15 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.dashboard import MachineDashboardWidget
+from app.models.equipment_sensor import (
+    EquipmentAlarmRule,
+    EquipmentSensorDataPoint,
+)
+from app.models.machine_structure import (
+    MachineEquipment,
+    MachineFunctionLocation,
+    MachineStructureAssignment,
+)
 from app.models.master_data import HighPerformanceTeam, Machine
 from app.models.simulator import AlarmEvent, KpiAlarmThreshold, KpiDataPoint, KpiDefinition
 from app.models.user import User
@@ -18,11 +28,21 @@ from app.schemas.dashboard import (
     MachineDashboardWidgetOrderUpdate,
     MachineDashboardWidgetOut,
     MachineDashboardWidgetUpdate,
+    MachineAlarmSummaryOut,
+    MachineFunctionLocationAlarmSummaryOut,
+    MachineFunctionLocationDashboardOut,
+    FunctionLocationEquipmentStatusOut,
+    FunctionLocationSensorAlarmOut,
+    FunctionLocationSensorStatusOut,
+    FunctionLocationStatusOut,
     Oee2HptCardsOut,
     Oee2HptSummaryOut,
     Oee2BarPoint,
     Oee2ProductionV2Out,
     Oee2ProductionV2Series,
+    WidgetPeriodBarsOut,
+    HptMachinePeriodBarsCardOut,
+    HptMachinePeriodBarsOut,
     HptKpiHighlightsOut,
     KpiHighlight,
     Oee2MachineCard,
@@ -40,6 +60,308 @@ def _require_machine(db: Session, machine_id: int) -> Machine:
     if machine is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Machine not found")
     return machine
+
+
+@router.get(
+    "/machines/alarm-summaries",
+    response_model=list[MachineAlarmSummaryOut],
+)
+def get_machine_alarm_summaries(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> list[MachineAlarmSummaryOut]:
+    rows = db.execute(
+        select(
+            MachineStructureAssignment.machine_id,
+            MachineFunctionLocation.id,
+            MachineEquipment.id,
+            AlarmEvent.severity,
+            AlarmEvent.status,
+            func.count(AlarmEvent.id),
+        )
+        .join(
+            EquipmentAlarmRule,
+            AlarmEvent.equipment_alarm_rule_id == EquipmentAlarmRule.id,
+        )
+        .join(
+            MachineEquipment,
+            EquipmentAlarmRule.machine_equipment_id == MachineEquipment.id,
+        )
+        .join(
+            MachineFunctionLocation,
+            MachineEquipment.function_location_id == MachineFunctionLocation.id,
+        )
+        .join(
+            MachineStructureAssignment,
+            MachineFunctionLocation.assignment_id
+            == MachineStructureAssignment.id,
+        )
+        .where(AlarmEvent.status != "closed")
+        .group_by(
+            MachineStructureAssignment.machine_id,
+            MachineFunctionLocation.id,
+            MachineEquipment.id,
+            AlarmEvent.severity,
+            AlarmEvent.status,
+        )
+    ).all()
+    summaries: dict[int, MachineAlarmSummaryOut] = {}
+    location_summaries: dict[
+        tuple[int, int], MachineFunctionLocationAlarmSummaryOut
+    ] = {}
+    live_equipment_severities: dict[tuple[int, int, int], set[str]] = {}
+    for (
+        machine_id,
+        function_location_id,
+        equipment_id,
+        severity,
+        workflow_status,
+        count,
+    ) in rows:
+        summary = summaries.setdefault(
+            machine_id,
+            MachineAlarmSummaryOut(machine_id=machine_id),
+        )
+        location_summary = location_summaries.setdefault(
+            (machine_id, function_location_id),
+            MachineFunctionLocationAlarmSummaryOut(
+                function_location_id=function_location_id
+            ),
+        )
+        if workflow_status in {"open", "acknowledged"}:
+            live_equipment_severities.setdefault(
+                (machine_id, function_location_id, equipment_id), set()
+            ).add(severity)
+            if severity == "critical":
+                summary.critical_count += count
+                location_summary.critical_count += count
+            elif severity == "warning":
+                summary.warning_count += count
+                location_summary.warning_count += count
+        if workflow_status == "open":
+            summary.open_count += count
+            location_summary.open_count += count
+        elif workflow_status == "acknowledged":
+            summary.in_progress_count += count
+            location_summary.in_progress_count += count
+        elif workflow_status == "to_be_closed":
+            summary.to_be_closed_count += count
+            location_summary.to_be_closed_count += count
+    for (
+        machine_id,
+        function_location_id,
+        _equipment_id,
+    ), severities in live_equipment_severities.items():
+        location_summary = location_summaries[(machine_id, function_location_id)]
+        if "critical" in severities:
+            location_summary.red_equipment_count += 1
+        elif "warning" in severities:
+            location_summary.yellow_equipment_count += 1
+    for (machine_id, _function_location_id), location_summary in sorted(
+        location_summaries.items()
+    ):
+        summaries[machine_id].function_locations.append(location_summary)
+    return sorted(summaries.values(), key=lambda item: item.machine_id)
+
+
+@router.get(
+    "/machines/{machine_id}/function-locations",
+    response_model=MachineFunctionLocationDashboardOut,
+)
+def get_machine_function_location_dashboard(
+    machine_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> MachineFunctionLocationDashboardOut:
+    machine = db.scalar(
+        select(Machine)
+        .where(Machine.id == machine_id)
+        .options(
+            selectinload(Machine.structure_assignment)
+            .selectinload(MachineStructureAssignment.function_locations)
+            .selectinload(MachineFunctionLocation.equipments)
+            .selectinload(MachineEquipment.sensors)
+        )
+    )
+    if machine is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Machine not found"
+        )
+    locations = (
+        machine.structure_assignment.function_locations
+        if machine.structure_assignment is not None
+        else []
+    )
+    equipments = [
+        equipment for location in locations for equipment in location.equipments
+    ]
+    sensors = [sensor for equipment in equipments for sensor in equipment.sensors]
+    equipment_ids = [equipment.id for equipment in equipments]
+    sensor_ids = [sensor.id for sensor in sensors]
+
+    latest_points = {}
+    if sensor_ids:
+        points = db.scalars(
+            select(EquipmentSensorDataPoint)
+            .where(EquipmentSensorDataPoint.equipment_sensor_id.in_(sensor_ids))
+            .order_by(
+                EquipmentSensorDataPoint.equipment_sensor_id,
+                EquipmentSensorDataPoint.timestamp.desc(),
+            )
+            .distinct(EquipmentSensorDataPoint.equipment_sensor_id)
+        ).all()
+        latest_points = {point.equipment_sensor_id: point for point in points}
+
+    rules = (
+        db.scalars(
+            select(EquipmentAlarmRule).where(
+                EquipmentAlarmRule.machine_equipment_id.in_(equipment_ids)
+            )
+        ).all()
+        if equipment_ids
+        else []
+    )
+    rules_by_id = {rule.id: rule for rule in rules}
+    active_alarms = (
+        db.scalars(
+            select(AlarmEvent)
+            .where(
+                AlarmEvent.equipment_alarm_rule_id.in_(list(rules_by_id)),
+                AlarmEvent.status != "closed",
+            )
+            .order_by(AlarmEvent.triggered_at.desc())
+        ).all()
+        if rules_by_id
+        else []
+    )
+    alarms_by_equipment: dict[int, list[AlarmEvent]] = {}
+    alarms_by_sensor: dict[int, list[AlarmEvent]] = {}
+    for alarm in active_alarms:
+        rule = rules_by_id.get(alarm.equipment_alarm_rule_id or -1)
+        if rule is None:
+            continue
+        alarms_by_equipment.setdefault(rule.machine_equipment_id, []).append(alarm)
+        for sensor_id in {rule.primary_sensor_id, rule.secondary_sensor_id}:
+            if sensor_id is not None:
+                alarms_by_sensor.setdefault(sensor_id, []).append(alarm)
+
+    location_rows: list[FunctionLocationStatusOut] = []
+    for location in locations:
+        equipment_rows: list[FunctionLocationEquipmentStatusOut] = []
+        for equipment in location.equipments:
+            equipment_alarms = alarms_by_equipment.get(equipment.id, [])
+            live_equipment_alarms = [
+                alarm
+                for alarm in equipment_alarms
+                if alarm.status in {"open", "acknowledged"}
+            ]
+            sensor_rows: list[FunctionLocationSensorStatusOut] = []
+            alarming_names: list[str] = []
+            for sensor in equipment.sensors:
+                sensor_alarms = alarms_by_sensor.get(sensor.id, [])
+                live_sensor_alarms = [
+                    alarm
+                    for alarm in sensor_alarms
+                    if alarm.status in {"open", "acknowledged"}
+                ]
+                selected_alarm = max(
+                    live_sensor_alarms or sensor_alarms,
+                    key=lambda event: (
+                        event.severity == "critical",
+                        event.triggered_at,
+                    ),
+                    default=None,
+                )
+                if live_sensor_alarms:
+                    alarming_names.append(sensor.name)
+                latest = latest_points.get(sensor.id)
+                sensor_rows.append(
+                    FunctionLocationSensorStatusOut(
+                        id=sensor.id,
+                        sensor_id=sensor.sensor_id,
+                        name=sensor.name,
+                        unit=sensor.unit,
+                        latest_value=latest.value if latest is not None else None,
+                        latest_timestamp=(
+                            latest.timestamp if latest is not None else None
+                        ),
+                        alarm_count=len(live_sensor_alarms),
+                        alarm_severity=(
+                            selected_alarm.severity
+                            if selected_alarm is not None
+                            and selected_alarm.status
+                            in {"open", "acknowledged"}
+                            else None
+                        ),
+                        alarm_workflow_status=(
+                            selected_alarm.status
+                            if selected_alarm is not None
+                            else None
+                        ),
+                        alarms=[
+                            FunctionLocationSensorAlarmOut(
+                                id=alarm.id,
+                                rule_name=rules_by_id[
+                                    alarm.equipment_alarm_rule_id
+                                ].name,
+                                severity=alarm.severity,
+                                workflow_status=alarm.status,
+                                kind=alarm.kind,
+                                value=(
+                                    alarm.last_value
+                                    if alarm.last_value is not None
+                                    else alarm.value
+                                ),
+                                threshold_value=alarm.threshold_value,
+                                triggered_at=alarm.triggered_at,
+                            )
+                            for alarm in sensor_alarms
+                            if alarm.equipment_alarm_rule_id in rules_by_id
+                        ],
+                    )
+                )
+            equipment_rows.append(
+                FunctionLocationEquipmentStatusOut(
+                    id=equipment.id,
+                    name=equipment.name,
+                    sensor_count=len(equipment.sensors),
+                    alarm_count=len(live_equipment_alarms),
+                    critical_count=sum(
+                        alarm.severity == "critical"
+                        for alarm in live_equipment_alarms
+                    ),
+                    warning_count=sum(
+                        alarm.severity == "warning"
+                        for alarm in live_equipment_alarms
+                    ),
+                    open_count=sum(
+                        alarm.status == "open" for alarm in equipment_alarms
+                    ),
+                    in_progress_count=sum(
+                        alarm.status == "acknowledged"
+                        for alarm in equipment_alarms
+                    ),
+                    to_be_closed_count=sum(
+                        alarm.status == "to_be_closed"
+                        for alarm in equipment_alarms
+                    ),
+                    alarming_sensor_names=alarming_names,
+                    sensors=sensor_rows,
+                )
+            )
+        location_rows.append(
+            FunctionLocationStatusOut(
+                id=location.id,
+                name=location.name,
+                display_order=location.display_order,
+                equipments=equipment_rows,
+            )
+        )
+    return MachineFunctionLocationDashboardOut(
+        machine_id=machine.id,
+        machine_code=machine.machine_id,
+        function_locations=location_rows,
+    )
 
 
 def _require_widget(db: Session, widget_id: int) -> MachineDashboardWidget:
@@ -275,24 +597,192 @@ def get_machine_widget_data(
     return build_widget_data(db, widget, range_start=range_start, range_end=range_end, max_points=max_points)
 
 
+@router.get("/widgets/{widget_id}/period-bars", response_model=WidgetPeriodBarsOut)
+def get_widget_period_bars(
+    widget_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> WidgetPeriodBarsOut:
+    """Single-KPI year / month / week / day bars (Plant OEE2 v2 style) for a widget."""
+    widget = _require_widget(db, widget_id)
+    kpi = widget.kpi_definition
+    if kpi is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Widget KPI not found")
+
+    built = _build_period_bar_series(db, kpi, kind_hint=_classify_oee2_kind(kpi.name) or "kpi")
+
+    return WidgetPeriodBarsOut(
+        widget_id=widget.id,
+        kpi_definition_id=kpi.id,
+        kpi_name=kpi.name,
+        year=built["year"],
+        unit=kpi.unit or "",
+        ytd_avg=built["series"].ytd_avg,
+        months=built["series"].months,
+        weeks=built["series"].weeks,
+        last5=built["series"].last5,
+    )
+
+
+def _build_period_bar_series(db: Session, kpi: KpiDefinition, kind_hint: str, label_hint: str | None = None) -> dict:
+    now = datetime.now(timezone.utc)
+    year = now.year
+    today = now.date()
+    jan1 = datetime(year, 1, 1, tzinfo=timezone.utc)
+    first_of_month = date(today.year, today.month, 1)
+    first_monday = first_of_month + timedelta(days=(7 - first_of_month.weekday()) % 7)
+    month_abbr = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+    rows = db.execute(
+        select(KpiDataPoint.timestamp, KpiDataPoint.value)
+        .where(KpiDataPoint.kpi_definition_id == kpi.id, KpiDataPoint.timestamp >= jan1)
+        .order_by(KpiDataPoint.timestamp.asc())
+    ).all()
+    by_date: dict[date, float] = {}
+    for ts, val in rows:
+        if kpi.zero_handling == "exclude_zero" and val == 0:
+            continue
+        by_date[ts.astimezone(timezone.utc).date()] = float(val)
+
+    th = db.scalar(select(KpiAlarmThreshold).where(KpiAlarmThreshold.kpi_definition_id == kpi.id))
+
+    def _avg(vals: list[float]) -> float | None:
+        return round(sum(vals) / len(vals), 2) if vals else None
+
+    months = [
+        Oee2BarPoint(label=month_abbr[m - 1], value=_avg([v for d, v in by_date.items() if d.month == m]))
+        for m in range(1, today.month + 1)
+    ]
+    weeks: list[Oee2BarPoint] = []
+    ws = first_monday
+    widx = 1
+    while ws <= today:
+        we = ws + timedelta(days=6)
+        weeks.append(
+            Oee2BarPoint(label=f"W{widx}", value=_avg([v for d, v in by_date.items() if ws <= d <= min(we, today)]))
+        )
+        ws = we + timedelta(days=1)
+        widx += 1
+    last5_dates = sorted(by_date.keys())[-5:]
+    last5 = [
+        Oee2BarPoint(label=f"{d.month}/{d.day}", value=by_date[d], status=_oee2_status(th, by_date[d]))
+        for d in last5_dates
+    ]
+    latest_date = last5_dates[-1].isoformat() if last5_dates else None
+    return {
+        "year": year,
+        "latest_date": latest_date,
+        "series": Oee2ProductionV2Series(
+            kind=kind_hint,
+            label=label_hint or (kind_hint.upper() if kind_hint != "minor_stop" else "Minor Stop"),
+            unit=kpi.unit or "",
+            ytd_avg=_avg(list(by_date.values())),
+            months=months,
+            weeks=weeks,
+            last5=last5,
+        ),
+    }
+
+
+@router.get("/hpt/{hpt_id}/machine-period-bars", response_model=HptMachinePeriodBarsOut)
+def get_hpt_machine_period_bars(
+    hpt_id: int,
+    kpi_kind: str = Query("oee2", pattern="^(oee2|ar|pr|qr|output|bd|minor_stop)$"),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> HptMachinePeriodBarsOut:
+    hpt = db.get(HighPerformanceTeam, hpt_id)
+    if hpt is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="HPT not found")
+
+    machines = db.scalars(
+        select(Machine).where(Machine.hpt_id == hpt_id).order_by(Machine.display_order, Machine.machine_id)
+    ).all()
+    machine_ids = [m.id for m in machines]
+    if not machine_ids:
+        return HptMachinePeriodBarsOut(hpt_id=hpt_id, year=datetime.now(timezone.utc).year, kpi_kind=kpi_kind, machines=[])
+
+    kpis = db.scalars(
+        select(KpiDefinition).where(
+            KpiDefinition.machine_id.in_(machine_ids),
+            KpiDefinition.owner_kind == "machine",
+            KpiDefinition.source_type == "manual",
+            KpiDefinition.computation_kind == "input",
+        )
+    ).all()
+    by_machine: dict[int, dict[str, KpiDefinition]] = {mid: {} for mid in machine_ids}
+    all_kpi_ids: list[int] = []
+    for k in kpis:
+        kind = _classify_oee2_kind(k.name)
+        if kind is None or k.machine_id is None:
+            continue
+        by_machine[k.machine_id].setdefault(kind, k)
+        all_kpi_ids.append(k.id)
+
+    alarm_counts = _open_alarm_counts(db, all_kpi_ids)
+    labels = {
+        "oee2": "OEE2",
+        "ar": "AR",
+        "pr": "PR",
+        "qr": "QR",
+        "output": "Output",
+        "bd": "B/D",
+        "minor_stop": "Minor Stop",
+    }
+    year = datetime.now(timezone.utc).year
+    cards: list[HptMachinePeriodBarsCardOut] = []
+    for m in machines:
+        km = by_machine.get(m.id, {})
+        target = km.get(kpi_kind)
+        built = _build_period_bar_series(db, target, kind_hint=kpi_kind, label_hint=labels[kpi_kind]) if target else None
+        cards.append(
+            HptMachinePeriodBarsCardOut(
+                machine_id=m.id,
+                machine_code=m.machine_id,
+                name=m.name,
+                latest_date=built["latest_date"] if built else None,
+                open_alarms=sum(alarm_counts.get(k.id, 0) for k in km.values()),
+                series=built["series"] if built else None,
+            )
+        )
+        if built is not None:
+            year = built["year"]
+    return HptMachinePeriodBarsOut(hpt_id=hpt_id, year=year, kpi_kind=kpi_kind, machines=cards)
+
+
 # ---- MIXING HPT OEE2 machine cards (real OEE2 Database data) ----
 
-# Classify a machine's manual data points into the five OEE2 metrics by name prefix.
-_OEE2_KINDS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("ar", ("AR-Mixer", "AR-Mixer#")),
-    ("pr", ("PR-Mixer",)),
-    ("qr", ("QR-Mixer",)),
-    ("oee2", ("OEE2 Mixer",)),
-    ("output", ("Output Mixer",)),
-    ("bd", ("Breakdown", "B/D")),
-    ("minor_stop", ("Minor Stop",)),
-)
-
-
 def _classify_oee2_kind(name: str) -> str | None:
-    for kind, prefixes in _OEE2_KINDS:
-        if any(name.startswith(p) for p in prefixes):
-            return kind
+    """Classify machine OEE2-family KPI names into canonical kinds.
+
+    Historically this relied on a narrow startswith() list (e.g. "Output Mixer").
+    Real projects often use variants like "Mixing Output", "Output", "B/D", etc.
+    We therefore classify by normalized keywords/aliases to avoid missing metrics.
+    """
+    raw = name.strip()
+    if not raw:
+        return None
+
+    lower = raw.lower()
+    compact = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", lower)
+
+    # More specific kinds first.
+    if "minorstop" in compact or "小停" in raw:
+        return "minor_stop"
+    if "breakdown" in compact or "bd" in compact or "停机" in raw:
+        return "bd"
+    if "output" in compact or "产量" in raw:
+        return "output"
+    if "oee2" in compact:
+        return "oee2"
+
+    if re.search(r"(^|[^a-z])ar([^a-z]|$)", lower) or "availabilityrate" in compact or "可利用率" in raw:
+        return "ar"
+    if re.search(r"(^|[^a-z])pr([^a-z]|$)", lower) or "performancerate" in compact or "表现率" in raw:
+        return "pr"
+    if re.search(r"(^|[^a-z])qr([^a-z]|$)", lower) or "qualityrate" in compact or "质量率" in raw:
+        return "qr"
+
     return None
 
 

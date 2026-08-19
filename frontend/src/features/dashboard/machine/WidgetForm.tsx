@@ -110,39 +110,49 @@ function FormFields({
           }}
         >
           <option value="today_summary">Today Summary</option>
+          <option value="last_value">Last Value</option>
           <option value="trend_chart">Trend Chart</option>
+          <option value="period_bars">Year / Month / Week / Day Bars</option>
         </select>
       </div>
 
       <div className="flex flex-col gap-1">
         <Label className="text-xs">Size</Label>
-        <select
-          className="h-9 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-          value={form.size_key}
-          onChange={(e) => setForm((f) => ({ ...f, size_key: e.target.value }))}
-        >
-          {sizeOptions.map((o) => (
-            <option key={o.key} value={o.key}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        {form.display_mode === "period_bars" ? (
+          <div className="flex h-9 items-center rounded-md border border-input bg-slate-50 px-2 text-sm text-muted-foreground">
+            3 × 8 (fixed)
+          </div>
+        ) : (
+          <select
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+            value={form.size_key}
+            onChange={(e) => setForm((f) => ({ ...f, size_key: e.target.value }))}
+          >
+            {sizeOptions.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
-      <div className="flex flex-col gap-1">
-        <Label className="text-xs">Date Offset</Label>
-        <select
-          className="h-9 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-          value={String(form.date_offset)}
-          onChange={(e) => setForm((f) => ({ ...f, date_offset: Number(e.target.value) }))}
-        >
-          {DATE_OFFSET_OPTIONS.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {form.display_mode !== "period_bars" && form.display_mode !== "last_value" ? (
+        <div className="flex flex-col gap-1">
+          <Label className="text-xs">Date Offset</Label>
+          <select
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+            value={String(form.date_offset)}
+            onChange={(e) => setForm((f) => ({ ...f, date_offset: Number(e.target.value) }))}
+          >
+            {DATE_OFFSET_OPTIONS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
 
       {form.display_mode === "trend_chart" ? (
         <>

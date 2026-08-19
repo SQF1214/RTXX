@@ -1,0 +1,48 @@
+package com.goodyear.xiot.device.srv.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.goodyear.xiot.device.srv.entity.ExtruderStatus;
+import com.goodyear.xiot.device.srv.mapper.ExtruderStatusMapper;
+import com.goodyear.xiot.device.srv.service.impl.ExtrudersServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class ExtrudersServiceImplTest {
+
+    @Mock
+    private ExtruderStatusMapper extruderStatusMapper;
+
+    @InjectMocks
+    private ExtrudersServiceImpl extrudersService;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+    }
+
+    @Test
+    void testServiceInstantiation() {
+        // Given
+        ExtrudersServiceImpl service = new ExtrudersServiceImpl();
+
+        // Then
+        assertNotNull(service);
+        assertTrue(service instanceof ServiceImpl);
+    }
+
+    @Test
+    void testServiceExtendsCorrectClasses() {
+        // Given & When
+        ExtrudersServiceImpl service = new ExtrudersServiceImpl();
+
+        // Then
+        assertTrue(service instanceof ServiceImpl);
+        assertTrue(service instanceof ExtrudersServiceImpl);
+    }
+}

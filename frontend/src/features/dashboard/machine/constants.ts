@@ -6,7 +6,7 @@ export const GRID_GAP_PX = 8;
 // Both edit and view modes share the same rules so previews match the saved view.
 export const GRID_ROW_MIN_PX = 56;
 
-export type DisplayMode = "today_summary" | "trend_chart";
+export type DisplayMode = "today_summary" | "last_value" | "trend_chart" | "period_bars";
 export type ChartType = "line" | "bar";
 export type YAxisMode = "auto" | "zero" | "tight";
 
@@ -31,6 +31,10 @@ export const TREND_SIZES: SizeOption[] = [
   { key: "3x12", rowSpan: 3, columnSpan: 12, label: "3 × 12 (wide)" },
 ];
 
+export const PERIOD_BARS_SIZES: SizeOption[] = [
+  { key: "3x8", rowSpan: 3, columnSpan: 8, label: "3 × 8 (fixed)" },
+];
+
 export const DATE_OFFSET_OPTIONS: Array<{ label: string; value: number }> = [
   { label: "Today", value: 0 },
   { label: "Yesterday", value: -1 },
@@ -45,7 +49,9 @@ export const Y_AXIS_MODE_OPTIONS: Array<{ label: string; value: YAxisMode; hint:
 ];
 
 export function sizeOptionsFor(mode: DisplayMode): SizeOption[] {
-  return mode === "today_summary" ? SUMMARY_SIZES : TREND_SIZES;
+  if (mode === "today_summary" || mode === "last_value") return SUMMARY_SIZES;
+  if (mode === "period_bars") return PERIOD_BARS_SIZES;
+  return TREND_SIZES;
 }
 
 export function findSizeKey(rowSpan: number, columnSpan: number, mode: DisplayMode): string {

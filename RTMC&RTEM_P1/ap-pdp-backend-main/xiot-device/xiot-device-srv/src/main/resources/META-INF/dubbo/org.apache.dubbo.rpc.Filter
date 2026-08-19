@@ -1,0 +1,2 @@
+//dubbo获取身份信息
+headerFilter=com.goodyear.xiot.device.srv.inspector.DubboHeaderFilter

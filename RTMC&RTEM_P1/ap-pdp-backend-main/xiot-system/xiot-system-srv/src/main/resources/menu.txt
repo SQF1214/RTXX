@@ -1,0 +1,294 @@
+[
+  {
+    path: '/map',
+    name: 'map',
+    component: Layout,
+    redirect: '/map/index',
+    children: [
+      {
+        path: '/map/index',
+        name: 'mapIndex',
+        component: () => import('@/views/map/index'),
+        meta: { title: '首页', icon: 'map' }
+      }
+    ]
+  },
+  {
+    path: '/device-access',
+    name: 'deviceAccess',
+    component: Layout,
+    redirect: '/device-access/list',
+    children: [
+      {
+        path: '/device-access/list',
+        name: 'accessComponents',
+        component: () => import('@/views/deviceAccess/index'),
+        meta: { title: '设备接入', icon: 'deviceAccess' }
+      },
+      {
+        path: '/device-access/import-components',
+        name: 'importComponents',
+        component: () => import('@/views/deviceAccess/importComponents'),
+        meta: { title: '导入组件', activeMenu: '/device-access/list' },
+        hidden: true
+      },
+      {
+        path: '/device-access/add-execution',
+        name: 'addExecution',
+        component: () => import('@/views/deviceAccess/addExecution'),
+        meta: { title: '新增执行', activeMenu: '/device-access/list' },
+        hidden: true
+      }
+    ]
+  },
+  {
+    path: '/device-manage',
+    name: 'deviceManage',
+    component: Layout,
+    meta: { title: '设备管理', icon: 'deviceManage' },
+    redirect: '/device-manage/product',
+    children: [
+      {
+        path: '/device-manage/product',
+        name: 'productList',
+        component: () => import('@/views/deviceManage/product/index'),
+        meta: { title: '产品品类' }
+      },
+      {
+        path: '/device-manage/create-product',
+        name: 'createProduct',
+        component: () => import('@/views/deviceManage/product/createProduct'),
+        meta: { title: '创建产品', activeMenu: '/device-manage/product' },
+        hidden: true
+      },
+      {
+        path: '/device-manage/edit-product',
+        name: 'editProduct',
+        component: () => import('@/views/deviceManage/product/createProduct'),
+        meta: { title: '编辑产品', activeMenu: '/device-manage/product' },
+        hidden: true
+      },
+      {
+        path: '/device-manage/product/:id',
+        name: 'productDetail',
+        component: () => import('@/views/deviceManage/product/productDetail'),
+        meta: { title: '产品详情', activeMenu: '/device-manage/product' },
+        hidden: true
+      },
+      {
+        path: '/device-manage/device',
+        name: 'deviceList',
+        component: () => import('@/views/deviceManage/device/deviceList'),
+        meta: { title: '设备列表' }
+      },
+      {
+        path: '/device-manage/add-device',
+        name: 'addDevice',
+        component: () => import('@/views/deviceManage/device/addDevice'),
+        meta: { title: '设备添加', activeMenu: '/device-manage/device' },
+        hidden: true
+      },
+      {
+        path: '/device-manage/device/:id',
+        name: 'deviceDetail',
+        component: () => import('@/views/deviceManage/device/deviceDetail'),
+        meta: { title: '设备详情', activeMenu: '/device-manage/device' },
+        hidden: true
+      },
+      {
+        path: '/device-manage/device-permission',
+        name: 'devicePermission',
+        component: () => import('@/views/deviceManage/devicePermission/index'),
+        meta: { title: '设备权限' }
+      },
+      {
+        path: '/device-manage/device-group/:id',
+        name: 'deviceGroupDetail',
+        component: () => import('@/views/deviceManage/deviceGroupDetail'),
+        meta: { title: '分组详情', activeMenu: '/device-manage/device-group' },
+        hidden: true
+      },
+      {
+        path: '/device-manage/device-label',
+        name: 'deviceLabel',
+        component: () => import('@/views/deviceManage/deviceLabel'),
+        meta: { title: '设备标签' }
+      },
+      {
+        path: '/device-manage/device-simulation',
+        name: 'deviceSimulation',
+        component: () => import('@/views/deviceManage/deviceSimulation'),
+        meta: { title: '设备模拟' }
+      }
+    ]
+  },
+  {
+    path: '/alarm',
+    name: 'alarm',
+    component: Layout,
+    redirect: '/alarm/list',
+    children: [
+      {
+        path: '/alarm/list',
+        name: 'alarmList',
+        component: () => import('@/views/alarm/alarmList'),
+        meta: { title: '告警管理', icon: 'alarm' }
+      },
+      {
+        path: '/alarm/detail',
+        name: 'alarmDetail',
+        component: () => import('@/views/alarm/alarmDetail'),
+        meta: { title: '告警详情', activeMenu: '/alarm/list' },
+        hidden: true
+      },
+      {
+        path: '/alarm/create-alarm',
+        name: 'createAlarm',
+        component: () => import('@/views/alarm/createAlarm'),
+        meta: { title: '新增告警', activeMenu: '/alarm/list' },
+        hidden: true
+      }
+    ]
+  },
+  {
+    path: '/analysis',
+    name: 'analysis',
+    component: Layout,
+    redirect: '/analysis/statistics',
+    meta: { title: '数据分析', icon: 'analysis' },
+    children: [
+      {
+        path: '/analysis/statistics',
+        name: 'dataStatistics',
+        component: () => import('@/views/statistics/dataStatistics'),
+        meta: { title: '数据统计' }
+      },
+      {
+        path: '/analysis/dashboard',
+        name: 'dashboard',
+        component: () => import('@/views/statistics/dashboard'),
+        meta: { title: '仪表盘' }
+      },
+      {
+        path: '/analysis/data',
+        name: 'dataView',
+        component: () => import('@/views/statistics/analysis/dataView'),
+        meta: { title: '数据查看' }
+      },
+      {
+        path: '/analysis/chart',
+        name: 'chartView',
+        component: () => import('@/views/statistics/analysis/chartView'),
+        meta: { title: '图表查看' }
+      },
+      {
+        path: '/analysis/chart/:id',
+        name: 'chartDetail',
+        component: () => import('@/views/statistics/analysis/chartDetail'),
+        meta: { title: '图表详情', activeMenu: '/analysis/chart' },
+        hidden: true
+      }
+    ]
+  },
+  {
+    path: '/notice',
+    name: 'notice',
+    component: Layout,
+    redirect: '/notice/list',
+    children: [
+      {
+        path: '/notice/list',
+        name: 'noticeList',
+        component: () => import('@/views/notice/noticeList'),
+        meta: { title: '通知管理', icon: 'noticeManage' }
+      },
+      {
+        path: '/notice/create-config',
+        name: 'createConfig',
+        component: () => import('@/views/notice/createConfig'),
+        meta: { title: '创建配置', activeMenu: '/notice/list' },
+        hidden: true
+      },
+      {
+        path: '/notice/edit-config',
+        name: 'editConfig',
+        component: () => import('@/views/notice/createConfig'),
+        meta: { title: '编辑配置', activeMenu: '/notice/list' },
+        hidden: true
+      },
+      {
+        path: '/notice/config/:id',
+        name: 'configDetail',
+        component: () => import('@/views/notice/createConfig'),
+        meta: { title: '配置详情', activeMenu: '/notice/list' },
+        hidden: true
+      },
+      {
+        path: '/notice/create-template',
+        name: 'createTemplate',
+        component: () => import('@/views/notice/createTemplate'),
+        meta: { title: '创建模板', activeMenu: '/notice/list' },
+        hidden: true
+      },
+      {
+        path: '/notice/edit-template',
+        name: 'editTemplate',
+        component: () => import('@/views/notice/createTemplate'),
+        meta: { title: '编辑模板', activeMenu: '/notice/list' },
+        hidden: true
+      },
+      {
+        path: '/notice/template/:id',
+        name: 'templateDetail',
+        component: () => import('@/views/notice/createTemplate'),
+        meta: { title: '模板详情', activeMenu: '/notice/list' },
+        hidden: true
+      }
+    ]
+  },
+  {
+    path: '/system',
+    name: 'system',
+    component: Layout,
+    redirect: '/system/department',
+    meta: { title: '系统配置', icon: 'system' },
+    children: [
+      {
+        path: '/system/department',
+        name: 'department',
+        component: () => import('@/views/system/department'),
+        meta: { title: '部门管理' }
+      },
+      {
+        path: '/system/user',
+        name: 'user',
+        component: () => import('@/views/system/user'),
+        meta: { title: '用户管理' }
+      },
+      {
+        path: '/system/user-group',
+        name: 'userGroup',
+        component: () => import('@/views/system/userGroup'),
+        meta: { title: '用户组管理' }
+      },
+      {
+        path: '/system/role',
+        name: 'role',
+        component: () => import('@/views/system/role'),
+        meta: { title: '角色管理' }
+      },
+      {
+        path: '/system/dictionary',
+        name: 'dictionary',
+        component: () => import('@/views/system/dictionary'),
+        meta: { title: '字典管理' }
+      },
+      {
+        path: '/system/log',
+        name: 'log',
+        component: () => import('@/views/system/log'),
+        meta: { title: '日志管理' }
+      }
+    ]
+  }
+]

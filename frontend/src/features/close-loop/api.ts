@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api";
 
-export type AlarmStatus = "open" | "acknowledged" | "closed";
+export type AlarmStatus = "open" | "acknowledged" | "to_be_closed" | "closed";
 export type AlarmKind = "low" | "high";
 export type AlarmSeverity = "warning" | "critical";
 export type AlarmOwnerKind = "plant" | "mu" | "hpt" | "machine";
@@ -9,7 +9,9 @@ export type AlarmAction = "ack_close" | "investigation" | "why_why";
 
 export interface AlarmEvent {
   id: number;
-  kpi_definition_id: number;
+  kpi_definition_id: number | null;
+  equipment_alarm_rule_id: number | null;
+  source_type: "kpi" | "equipment_sensor";
   kpi_name: string;
   unit: string;
   kind: AlarmKind;
@@ -19,7 +21,12 @@ export interface AlarmEvent {
   status: AlarmStatus;
   triggered_at: string;
   kpi_date: string | null;
-  trigger_kind: "single" | "escalation";
+  trigger_kind:
+    | "single"
+    | "escalation"
+    | "consecutive_points"
+    | "continuous_duration"
+    | "exceedances_in_window";
   escalation_count: number | null;
   escalation_window: number | null;
   yellow_value: number | null;
@@ -27,6 +34,19 @@ export interface AlarmEvent {
   acknowledged_at: string | null;
   closed_at: string | null;
   resolution_type: AlarmResolutionType | null;
+  closure_cause: string | null;
+  handling_person_id: number | null;
+  handling_person_name: string | null;
+  handling_person_code: string | null;
+  checklist_data: Record<string, boolean>;
+  checklist_items: Array<{
+    key: string;
+    label: string;
+    is_required: boolean;
+  }>;
+  checklist_template_names: string[];
+  handling_description: string | null;
+  root_cause: string | null;
   required_action: AlarmAction | null;
   breach_count: number;
   last_value: number | null;
@@ -38,6 +58,10 @@ export interface AlarmEvent {
   hpt_name: string | null;
   machine_code: string | null;
   machine_name: string | null;
+  function_location_name: string | null;
+  equipment_name: string | null;
+  primary_sensor_name: string | null;
+  secondary_sensor_name: string | null;
   whywhy_report_id: number | null;
   whywhy_report_status: string | null;
   whywhy_report_title: string | null;
@@ -106,6 +130,67 @@ export function acknowledgeAlarm(id: number): Promise<AlarmEvent> {
 
 export function quickCloseAlarm(id: number): Promise<AlarmEvent> {
   return apiFetch<AlarmEvent>(`/close-loop/alarms/${id}/close`, { method: "POST" });
+}
+
+export function closeAlarmWithCause(id: number, cause: string): Promise<AlarmEvent> {
+  return apiFetch<AlarmEvent>(`/close-loop/alarms/${id}/close-with-cause`, {
+    method: "POST",
+    body: { cause },
+  });
+}
+
+export interface AlarmHandlingUpdate {
+  handling_person_id: number | null;
+  checklist_data: Record<string, boolean>;
+  description: string | null;
+  root_cause: string | null;
+}
+
+export interface AlarmHandlingPerson {
+  id: number;
+  worker_code: string;
+  name: string;
+  team_code: string;
+}
+
+export function listAlarmHandlingPeople(
+  id: number,
+): Promise<AlarmHandlingPerson[]> {
+  return apiFetch<AlarmHandlingPerson[]>(
+    `/close-loop/alarms/${id}/handling-people`,
+  );
+}
+
+export function updateAlarmHandling(
+  id: number,
+  payload: AlarmHandlingUpdate,
+): Promise<AlarmEvent> {
+  return apiFetch<AlarmEvent>(`/close-loop/alarms/${id}/handling`, {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export interface AlarmChartSeries {
+  name: string;
+  unit: string;
+  expected_interval_seconds: number;
+  points: Array<{ timestamp: string; value: number }>;
+}
+
+export interface AlarmDetailChart {
+  start: string;
+  end: string;
+  source_type: "kpi" | "equipment_sensor";
+  series: AlarmChartSeries[];
+  warn_low: number | null;
+  warn_high: number | null;
+  crit_low: number | null;
+  crit_high: number | null;
+}
+
+export function getAlarmChart(id: number): Promise<AlarmDetailChart> {
+  return apiFetch<AlarmDetailChart>(`/close-loop/alarms/${id}/chart`);
 }
 
 export function deleteAlarm(id: number): Promise<void> {

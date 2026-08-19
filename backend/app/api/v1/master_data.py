@@ -9,6 +9,11 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
+from app.models.machine_structure import (
+    MachineEquipment,
+    MachineFunctionLocation,
+    MachineStructureAssignment,
+)
 from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
 from app.models.user import User
 from app.schemas.master_data import (
@@ -76,6 +81,10 @@ def list_plants(
         selectinload(Plant.manufacturing_units)
         .selectinload(ManufacturingUnit.hpts)
         .selectinload(HighPerformanceTeam.machines)
+        .selectinload(Machine.structure_assignment)
+        .selectinload(MachineStructureAssignment.function_locations)
+        .selectinload(MachineFunctionLocation.equipments)
+        .selectinload(MachineEquipment.sensors)
     )
     count_stmt = select(func.count()).select_from(Plant)
     if search:

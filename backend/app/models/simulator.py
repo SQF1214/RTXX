@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -36,6 +36,10 @@ class KpiDefinition(Base):
         CheckConstraint(
             "value_type IN ('decimal','integer')",
             name="ck_kpi_definitions_value_type",
+        ),
+        CheckConstraint(
+            "zero_handling IN ('include_zero','exclude_zero')",
+            name="ck_kpi_definitions_zero_handling",
         ),
         CheckConstraint(
             "source_type IN ('automatic','manual','computed')",
@@ -106,6 +110,11 @@ class KpiDefinition(Base):
     min_value: Mapped[float] = mapped_column(Float, nullable=False)
     max_value: Mapped[float] = mapped_column(Float, nullable=False)
     value_type: Mapped[str] = mapped_column(String(16), nullable=False, default="decimal", server_default="decimal")
+    # How zero values are treated in KPI aggregations/charts:
+    # include_zero = 0 is a valid measurement; exclude_zero = 0 means "no production".
+    zero_handling: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="exclude_zero", server_default="exclude_zero"
+    )
     # Desired direction for this KPI: True = higher is better (e.g. OEE, output);
     # False = lower is better (e.g. downtime, losses). Used to judge whether a
     # countermeasure's before/after effect is positive or negative.
@@ -224,16 +233,32 @@ class AlarmEvent(Base):
     __table_args__ = (
         CheckConstraint("kind IN ('low','high')", name="ck_alarm_events_kind"),
         CheckConstraint("severity IN ('warning','critical')", name="ck_alarm_events_severity"),
-        CheckConstraint("status IN ('open','acknowledged','closed')", name="ck_alarm_events_status"),
+        CheckConstraint(
+            "status IN ('open','acknowledged','to_be_closed','closed')",
+            name="ck_alarm_events_status",
+        ),
         CheckConstraint(
             "resolution_type IS NULL OR resolution_type IN ('quick_close','investigation','why_why','whywhy_report')",
             name="ck_alarm_events_resolution_type",
         ),
+        CheckConstraint(
+            "(kpi_definition_id IS NOT NULL) <> (equipment_alarm_rule_id IS NOT NULL)",
+            name="ck_alarm_events_exact_source",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    kpi_definition_id: Mapped[int] = mapped_column(
-        ForeignKey("kpi_definitions.id", ondelete="CASCADE"), index=True, nullable=False
+    kpi_definition_id: Mapped[int | None] = mapped_column(
+        ForeignKey("kpi_definitions.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    equipment_alarm_rule_id: Mapped[int | None] = mapped_column(
+        ForeignKey("equipment_alarm_rules.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    assigned_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    handling_person_id: Mapped[int | None] = mapped_column(
+        ForeignKey("shift_workers.id", ondelete="SET NULL"), index=True, nullable=True
     )
     kind: Mapped[str] = mapped_column(String(8), nullable=False)
     # Which band was breached: warning (yellow) or critical (red).
@@ -244,6 +269,12 @@ class AlarmEvent(Base):
     value: Mapped[float] = mapped_column(Float, nullable=False)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="open", server_default="open")
     resolution_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    closure_cause: Mapped[str | None] = mapped_column(String(2000), nullable=True)
+    checklist_data: Mapped[dict[str, bool]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default="{}"
+    )
+    handling_description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    root_cause: Mapped[str | None] = mapped_column(String(2000), nullable=True)
     # Required resolution action derived from the KPI's handling policy at the time
     # the alarm was raised/updated: ack_close / investigation / why_why (or null when
     # the KPI has no policy — the UI then shows the generic Resolve menu).
@@ -266,7 +297,7 @@ class AlarmEvent(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
-    kpi_definition: Mapped[KpiDefinition] = relationship()
+    kpi_definition: Mapped[KpiDefinition | None] = relationship()
     investigation: Mapped[AlarmInvestigation | None] = relationship(
         back_populates="alarm_event", cascade="all, delete-orphan", uselist=False
     )

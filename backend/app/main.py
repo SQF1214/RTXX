@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1 import api_router
 from app.core.config import settings
 from app.services.simulator import task_manager
+from app.services.equipment_sensor import equipment_sensor_task_manager
 
 logging.basicConfig(
     level=logging.INFO,
@@ -20,7 +21,9 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await task_manager.resume_all()
+    await equipment_sensor_task_manager.resume_all()
     yield
+    await equipment_sensor_task_manager.stop_all()
     await task_manager.stop_all()
 
 

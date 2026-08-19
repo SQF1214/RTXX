@@ -1,10 +1,15 @@
 import { CSSProperties, FormEvent, ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Circle, Database, Factory, Hash, Layers3, Plus, Power, Save, Search, Trash2, Users } from "lucide-react";
+import { ChevronDown, ChevronRight, Circle, Cog, Database, Factory, Hash, Layers3, MapPin, Pencil, Plus, Power, Save, Search, Trash2, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import {
+  MachineStructureEditor,
+  StructureTemplateManager,
+} from "@/features/master-data/MachineStructureManager";
+import { EquipmentSensorPanel } from "@/features/master-data/EquipmentSensorPanel";
 import {
   createHpt,
   createMachine,
@@ -20,21 +25,49 @@ import {
   ManufacturingUnitItem,
   NamedMasterDataPayload,
   PlantItem,
+  StructureEquipment,
+  StructureFunctionLocation,
   updateHpt,
   updateMachine,
   updateManufacturingUnit,
   updatePlant,
 } from "@/features/master-data/api";
 
-type SelectionKind = "plant" | "mu" | "hpt" | "machine";
+type SelectionKind =
+  | "plant"
+  | "mu"
+  | "hpt"
+  | "machine"
+  | "function_location"
+  | "equipment";
 
 type Selection = { kind: SelectionKind; id: number } | null;
 
-type SelectedEntity =
+type EditableSelectedEntity =
   | { kind: "plant"; item: PlantItem }
   | { kind: "mu"; item: ManufacturingUnitItem; parent: PlantItem }
   | { kind: "hpt"; item: HptItem; parent: ManufacturingUnitItem; plant: PlantItem }
   | { kind: "machine"; item: MachineItem; parent: HptItem; plant: PlantItem; mu: ManufacturingUnitItem };
+
+type SelectedEntity =
+  | EditableSelectedEntity
+  | {
+      kind: "function_location";
+      item: StructureFunctionLocation;
+      parent: MachineItem;
+      hpt: HptItem;
+      plant: PlantItem;
+      mu: ManufacturingUnitItem;
+    }
+  | {
+      kind: "equipment";
+      item: StructureEquipment;
+      parent: StructureFunctionLocation;
+      machine: MachineItem;
+      hpt: HptItem;
+      plant: PlantItem;
+      mu: ManufacturingUnitItem;
+    };
 
 interface NamedDraft {
   code: string;
@@ -68,6 +101,8 @@ const levelLabels: Record<SelectionKind, string> = {
   mu: "Manufacturing Unit",
   hpt: "HPT",
   machine: "Machine ID",
+  function_location: "Function Location",
+  equipment: "Equipment",
 };
 
 function namedPayload(draft: NamedDraft): NamedMasterDataPayload {
@@ -91,6 +126,34 @@ function findSelected(plants: PlantItem[], selection: Selection): SelectedEntity
             if (selection.kind === "machine" && machine.id === selection.id) {
               return { kind: "machine", item: machine, parent: hpt, plant, mu };
             }
+            for (const location of machine.structure_assignment?.function_locations ?? []) {
+              if (
+                selection.kind === "function_location" &&
+                location.id === selection.id
+              ) {
+                return {
+                  kind: "function_location",
+                  item: location,
+                  parent: machine,
+                  hpt,
+                  plant,
+                  mu,
+                };
+              }
+              for (const equipment of location.equipments) {
+                if (selection.kind === "equipment" && equipment.id === selection.id) {
+                  return {
+                    kind: "equipment",
+                    item: equipment,
+                    parent: location,
+                    machine,
+                    hpt,
+                    plant,
+                    mu,
+                  };
+                }
+              }
+            }
         }
       }
     }
@@ -103,12 +166,31 @@ function buildBreadcrumb(selected: SelectedEntity | null) {
   if (selected.kind === "plant") return [selected.item.name];
   if (selected.kind === "mu") return [selected.parent.name, selected.item.name];
   if (selected.kind === "hpt") return [selected.plant.name, selected.parent.name, selected.item.name];
-  return [selected.plant.name, selected.mu.name, selected.parent.name, selected.item.machine_id];
+  if (selected.kind === "machine") {
+    return [selected.plant.name, selected.mu.name, selected.parent.name, selected.item.machine_id];
+  }
+  if (selected.kind === "function_location") {
+    return [
+      selected.plant.name,
+      selected.mu.name,
+      selected.hpt.name,
+      selected.parent.machine_id,
+      selected.item.name,
+    ];
+  }
+  return [
+    selected.plant.name,
+    selected.mu.name,
+    selected.hpt.name,
+    selected.machine.machine_id,
+    selected.parent.name,
+    selected.item.name,
+  ];
 }
 
 function selectionFromEntity(entity: SelectedEntity | null): Selection {
   if (!entity) return null;
-  return { kind: entity.kind, id: entity.item.id };
+  return { kind: entity.kind, id: entity.item.id! };
 }
 
 function selectedDisplayName(entity: SelectedEntity) {
@@ -116,19 +198,101 @@ function selectedDisplayName(entity: SelectedEntity) {
   return entity.item.name;
 }
 
+function textMatches(term: string, ...values: Array<string | null | undefined>) {
+  return values.some((value) => value?.toLocaleLowerCase().includes(term));
+}
+
+function plantContainsSearchMatch(plant: PlantItem, term: string) {
+  if (!term || textMatches(term, plant.code, plant.name)) return true;
+  return plant.manufacturing_units.some((mu) => {
+    if (textMatches(term, mu.code, mu.name)) return true;
+    return mu.hpts.some((hpt) => {
+      if (textMatches(term, hpt.code, hpt.name)) return true;
+      return hpt.machines.some((machine) => {
+        if (
+          textMatches(
+            term,
+            machine.machine_id,
+            machine.name,
+            machine.serial_number,
+          )
+        ) {
+          return true;
+        }
+        return (machine.structure_assignment?.function_locations ?? []).some(
+          (location) =>
+            textMatches(term, location.name) ||
+            location.equipments.some((equipment) =>
+              textMatches(term, equipment.name),
+            ),
+        );
+      });
+    });
+  });
+}
+
+function equipmentSensorCount(equipment: StructureEquipment) {
+  return equipment.sensor_count ?? 0;
+}
+
+function locationSensorCount(location: StructureFunctionLocation) {
+  return location.equipments.reduce(
+    (sum, equipment) => sum + equipmentSensorCount(equipment),
+    0,
+  );
+}
+
+function machineSensorCount(machine: MachineItem) {
+  return (machine.structure_assignment?.function_locations ?? []).reduce(
+    (sum, location) => sum + locationSensorCount(location),
+    0,
+  );
+}
+
+function hptSensorCount(hpt: HptItem) {
+  return hpt.machines.reduce(
+    (sum, machine) => sum + machineSensorCount(machine),
+    0,
+  );
+}
+
+function muSensorCount(mu: ManufacturingUnitItem) {
+  return mu.hpts.reduce((sum, hpt) => sum + hptSensorCount(hpt), 0);
+}
+
+function plantSensorCount(plant: PlantItem) {
+  return plant.manufacturing_units.reduce(
+    (sum, mu) => sum + muSensorCount(mu),
+    0,
+  );
+}
+
+function sensorCountLabel(count: number) {
+  return `${count} Sensor${count === 1 ? "" : "s"}`;
+}
+
 export function MasterDataPage() {
   const [search, setSearch] = useState("");
   const [selection, setSelection] = useState<Selection>(null);
   const [error, setError] = useState<string | null>(null);
   const [treePanelWidth, setTreePanelWidth] = useState(380);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: ["master-data", search], queryFn: () => fetchMasterData(search) });
+  const query = useQuery({ queryKey: ["master-data"], queryFn: () => fetchMasterData("") });
   const plants = query.data?.items ?? [];
+  const searchTerm = search.trim().toLocaleLowerCase();
+  const visiblePlants = useMemo(
+    () => plants.filter((plant) => plantContainsSearchMatch(plant, searchTerm)),
+    [plants, searchTerm],
+  );
   const selected = useMemo(() => findSelected(plants, selection), [plants, selection]);
 
   useEffect(() => {
     if (!selection && plants.length > 0) setSelection({ kind: "plant", id: plants[0].id });
   }, [plants, selection]);
+  useEffect(() => {
+    setDetailsOpen(false);
+  }, [selection?.kind, selection?.id]);
 
   function refresh() {
     return queryClient.invalidateQueries({ queryKey: ["master-data"] });
@@ -187,7 +351,7 @@ export function MasterDataPage() {
   });
 
   const saveStatus = useMutation({
-    mutationFn: async ({ entity, isActive }: { entity: SelectedEntity; isActive: boolean }) => {
+    mutationFn: async ({ entity, isActive }: { entity: EditableSelectedEntity; isActive: boolean }) => {
       if (entity.kind === "plant") return updatePlant(entity.item.id, { is_active: isActive });
       if (entity.kind === "mu") return updateManufacturingUnit(entity.item.id, { is_active: isActive });
       if (entity.kind === "hpt") return updateHpt(entity.item.id, { is_active: isActive });
@@ -201,7 +365,7 @@ export function MasterDataPage() {
   });
 
   const saveDetails = useMutation({
-    mutationFn: async ({ entity, draft }: { entity: SelectedEntity; draft: NamedDraft | MachineDraft }) => {
+    mutationFn: async ({ entity, draft }: { entity: EditableSelectedEntity; draft: NamedDraft | MachineDraft }) => {
       if (entity.kind === "machine") {
         const machineDraft = draft as MachineDraft;
         return updateMachine(entity.item.id, {
@@ -225,7 +389,7 @@ export function MasterDataPage() {
   });
 
   const deleteEntity = useMutation({
-    mutationFn: async (entity: SelectedEntity) => {
+    mutationFn: async (entity: EditableSelectedEntity) => {
       if (entity.kind === "plant") return deletePlant(entity.item.id);
       if (entity.kind === "mu") return deleteManufacturingUnit(entity.item.id);
       if (entity.kind === "hpt") return deleteHpt(entity.item.id);
@@ -242,8 +406,16 @@ export function MasterDataPage() {
   const busy = addPlant.isPending || addMu.isPending || addHpt.isPending || addMachine.isPending;
   const detailBusy = saveStatus.isPending || saveDetails.isPending || deleteEntity.isPending;
   const breadcrumb = buildBreadcrumb(selected);
+  const editableSelected =
+    selected &&
+    selected.kind !== "function_location" &&
+    selected.kind !== "equipment"
+      ? selected
+      : null;
   const gridStyle = {
-    "--master-data-columns": `${treePanelWidth}px 8px minmax(0,1fr) 320px`,
+    "--master-data-columns": detailsOpen
+      ? `${treePanelWidth}px 8px minmax(0,1fr) 320px`
+      : `${treePanelWidth}px 8px minmax(0,1fr)`,
   } as CSSProperties;
 
   function startTreeResize(event: React.PointerEvent<HTMLDivElement>) {
@@ -293,7 +465,7 @@ export function MasterDataPage() {
         <aside className="min-h-0 overflow-auto border-r bg-background p-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search plant" className="pl-9" />
+            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search hierarchy" className="pl-9" />
           </div>
 
           <div className="mt-3 space-y-2">
@@ -306,11 +478,19 @@ export function MasterDataPage() {
               onSubmit={(draft) => addPlant.mutate(namedPayload(draft))}
             />
             {query.isLoading ? <div className="rounded-md border bg-card p-3 text-sm text-muted-foreground">Loading...</div> : null}
-            {plants.length === 0 && !query.isLoading ? (
-              <div className="rounded-md border border-dashed bg-card p-4 text-sm text-muted-foreground">No plant master data.</div>
+            {visiblePlants.length === 0 && !query.isLoading ? (
+              <div className="rounded-md border border-dashed bg-card p-4 text-sm text-muted-foreground">
+                {searchTerm ? "No hierarchy records match this search." : "No plant master data."}
+              </div>
             ) : null}
-            {plants.map((plant) => (
-              <PlantTree key={plant.id} plant={plant} selected={selectionFromEntity(selected)} onSelect={setSelection} />
+            {visiblePlants.map((plant) => (
+              <PlantTree
+                key={plant.id}
+                plant={plant}
+                searchTerm={searchTerm}
+                selected={selectionFromEntity(selected)}
+                onSelect={setSelection}
+              />
             ))}
           </div>
         </aside>
@@ -345,15 +525,27 @@ export function MasterDataPage() {
               </div>
               <h2 className="mt-1 truncate text-lg font-semibold">{selected ? levelLabels[selected.kind] : "Master Data"}</h2>
             </div>
-            {selected ? (
-              <CreateChildAction
-                selected={selected}
-                busy={busy}
-                onCreateMu={(plantId, draft) => addMu.mutate({ plantId, payload: namedPayload(draft) })}
-                onCreateHpt={(manufacturingUnitId, draft) => addHpt.mutate({ manufacturingUnitId, payload: namedPayload(draft) })}
-                onCreateMachine={(hptId, draft) => addMachine.mutate({ hptId, payload: draft })}
-              />
-            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              {selected ? (
+                <CreateChildAction
+                  selected={selected}
+                  busy={busy}
+                  onCreateMu={(plantId, draft) => addMu.mutate({ plantId, payload: namedPayload(draft) })}
+                  onCreateHpt={(manufacturingUnitId, draft) => addHpt.mutate({ manufacturingUnitId, payload: namedPayload(draft) })}
+                  onCreateMachine={(hptId, draft) => addMachine.mutate({ hptId, payload: draft })}
+                />
+              ) : null}
+              {editableSelected ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setDetailsOpen(true)}
+                >
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Edit {levelLabels[editableSelected.kind]}
+                </Button>
+              ) : null}
+            </div>
           </div>
 
           {selected ? (
@@ -363,20 +555,32 @@ export function MasterDataPage() {
           )}
         </section>
 
-        <aside className="min-h-0 overflow-auto border-l bg-background p-4">
-          <DetailsPanel
-            selected={selected}
-            busy={detailBusy}
-            onSave={(entity, draft) => saveDetails.mutate({ entity, draft })}
-            onToggleActive={(entity) => saveStatus.mutate({ entity, isActive: !entity.item.is_active })}
-            onDelete={(entity) => {
-              const label = selectedDisplayName(entity);
-              if (confirm(`Delete ${levelLabels[entity.kind]} "${label}" and all child records?`)) {
-                deleteEntity.mutate(entity);
-              }
-            }}
-          />
-        </aside>
+        {detailsOpen && editableSelected ? (
+          <aside className="min-h-0 overflow-auto border-l bg-background p-4">
+            <div className="mb-3 flex justify-end">
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label="Close edit panel"
+                onClick={() => setDetailsOpen(false)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <DetailsPanel
+              selected={editableSelected}
+              busy={detailBusy}
+              onSave={(entity, draft) => saveDetails.mutate({ entity, draft })}
+              onToggleActive={(entity) => saveStatus.mutate({ entity, isActive: !entity.item.is_active })}
+              onDelete={(entity) => {
+                const label = selectedDisplayName(entity);
+                if (confirm(`Delete ${levelLabels[entity.kind]} "${label}" and all child records?`)) {
+                  deleteEntity.mutate(entity);
+                }
+              }}
+            />
+          </aside>
+        ) : null}
       </main>
     </div>
   );
@@ -500,12 +704,31 @@ function MachineCreateForm({ disabled, onSubmit }: { disabled: boolean; onSubmit
   );
 }
 
-function PlantTree({ plant, selected, onSelect }: { plant: PlantItem; selected: Selection; onSelect: (selection: Selection) => void }) {
+function PlantTree({
+  plant,
+  searchTerm,
+  selected,
+  onSelect,
+}: {
+  plant: PlantItem;
+  searchTerm: string;
+  selected: Selection;
+  onSelect: (selection: Selection) => void;
+}) {
   const [collapsedNodes, setCollapsedNodes] = useState<Record<string, boolean>>({});
 
+  function expandedFrom(
+    state: Record<string, boolean>,
+    key: string,
+  ) {
+    if (state[key] === undefined) {
+      return searchTerm ? true : !key.startsWith("machine:");
+    }
+    return !state[key];
+  }
+
   function isExpanded(key: string) {
-    if (collapsedNodes[key] === undefined) return !key.startsWith("machine:");
-    return !collapsedNodes[key];
+    return expandedFrom(collapsedNodes, key);
   }
 
   function toggleNode(key: string) {
@@ -515,27 +738,121 @@ function PlantTree({ plant, selected, onSelect }: { plant: PlantItem; selected: 
     });
   }
 
+  function toggleSubtree(keys: string[]) {
+    setCollapsedNodes((current) => {
+      const allExpanded = keys.every((key) => expandedFrom(current, key));
+      const next = { ...current };
+      for (const key of keys) {
+        next[key] = allExpanded;
+      }
+      return next;
+    });
+  }
+
+  function locationSubtreeKeys(location: StructureFunctionLocation) {
+    return [`function-location:${location.id}`];
+  }
+
+  function machineSubtreeKeys(machine: MachineItem) {
+    return [
+      `machine:${machine.id}`,
+      ...(machine.structure_assignment?.function_locations ?? []).flatMap(
+        locationSubtreeKeys,
+      ),
+    ];
+  }
+
+  function hptSubtreeKeys(hpt: HptItem) {
+    return [
+      `hpt:${hpt.id}`,
+      ...hpt.machines.flatMap(machineSubtreeKeys),
+    ];
+  }
+
+  function muSubtreeKeys(mu: ManufacturingUnitItem) {
+    return [
+      `mu:${mu.id}`,
+      ...mu.hpts.flatMap(hptSubtreeKeys),
+    ];
+  }
+
+  function plantSubtreeKeys() {
+    return [
+      plantKey,
+      ...plant.manufacturing_units.flatMap(muSubtreeKeys),
+    ];
+  }
+
   const plantKey = `plant:${plant.id}`;
+
+  function renderEquipment(equipment: StructureEquipment) {
+    return (
+      <TreeButton
+        key={equipment.id}
+        icon={<Cog className="h-4 w-4" />}
+        label={equipment.name}
+        meta={sensorCountLabel(equipmentSensorCount(equipment))}
+        active={selected?.kind === "equipment" && selected.id === equipment.id}
+        inactive={false}
+        onClick={() => onSelect({ kind: "equipment", id: equipment.id! })}
+      />
+    );
+  }
+
+  function renderFunctionLocation(location: StructureFunctionLocation) {
+    const locationKey = `function-location:${location.id}`;
+    return (
+      <div key={location.id}>
+        <TreeButton
+          icon={<MapPin className="h-4 w-4" />}
+          label={location.name}
+          meta={sensorCountLabel(locationSensorCount(location))}
+          active={
+            selected?.kind === "function_location" && selected.id === location.id
+          }
+          inactive={false}
+          expanded={isExpanded(locationKey)}
+          onToggle={() => toggleNode(locationKey)}
+          onDoubleClick={() => toggleSubtree(locationSubtreeKeys(location))}
+          onClick={() =>
+            onSelect({ kind: "function_location", id: location.id! })
+          }
+        />
+        {isExpanded(locationKey) ? (
+          <div className="ml-4 mt-1 space-y-1 border-l pl-2">
+            {location.equipments.map(renderEquipment)}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   function renderMachine(machine: MachineItem) {
     const machineKey = `machine:${machine.id}`;
+    const locations = machine.structure_assignment?.function_locations ?? [];
 
     return (
       <div key={machine.id}>
         <TreeButton
           icon={<Hash className="h-4 w-4" />}
           label={machine.machine_id}
-          meta={machine.name ?? "Machine"}
+          meta={sensorCountLabel(machineSensorCount(machine))}
           active={selected?.kind === "machine" && selected.id === machine.id}
           inactive={!machine.is_active}
           expanded={isExpanded(machineKey)}
           onToggle={() => toggleNode(machineKey)}
+          onDoubleClick={() => toggleSubtree(machineSubtreeKeys(machine))}
           onClick={() => onSelect({ kind: "machine", id: machine.id })}
         />
         {isExpanded(machineKey) ? (
-          <div className="ml-9 mt-1 rounded-sm bg-slate-50 px-2 py-1 text-[11px] text-muted-foreground">
-            <div className="truncate">Serial: {machine.serial_number ?? "No serial"}</div>
-            <div>{machine.is_active ? "Active" : "Inactive"}</div>
+          <div className="ml-4 mt-1 space-y-1 border-l pl-2">
+            {locations.length > 0 ? (
+              locations.map(renderFunctionLocation)
+            ) : (
+              <div className="px-2 py-1 text-[11px] text-muted-foreground">
+                No structure assigned
+              </div>
+            )}
           </div>
         ) : null}
       </div>
@@ -550,11 +867,12 @@ function PlantTree({ plant, selected, onSelect }: { plant: PlantItem; selected: 
         <TreeButton
           icon={<Users className="h-4 w-4" />}
           label={hpt.name}
-          meta={hpt.code}
+          meta={sensorCountLabel(hptSensorCount(hpt))}
           active={selected?.kind === "hpt" && selected.id === hpt.id}
           inactive={!hpt.is_active}
           expanded={isExpanded(hptKey)}
           onToggle={() => toggleNode(hptKey)}
+          onDoubleClick={() => toggleSubtree(hptSubtreeKeys(hpt))}
           onClick={() => onSelect({ kind: "hpt", id: hpt.id })}
         />
         {isExpanded(hptKey) ? <div className="ml-4 mt-1 space-y-1 border-l pl-2">{hpt.machines.map(renderMachine)}</div> : null}
@@ -570,11 +888,12 @@ function PlantTree({ plant, selected, onSelect }: { plant: PlantItem; selected: 
         <TreeButton
           icon={<Layers3 className="h-4 w-4" />}
           label={mu.name}
-          meta={mu.code}
+          meta={sensorCountLabel(muSensorCount(mu))}
           active={selected?.kind === "mu" && selected.id === mu.id}
           inactive={!mu.is_active}
           expanded={isExpanded(muKey)}
           onToggle={() => toggleNode(muKey)}
+          onDoubleClick={() => toggleSubtree(muSubtreeKeys(mu))}
           onClick={() => onSelect({ kind: "mu", id: mu.id })}
         />
         {isExpanded(muKey) ? <div className="ml-4 mt-1 space-y-1 border-l pl-2">{mu.hpts.map(renderHpt)}</div> : null}
@@ -582,21 +901,70 @@ function PlantTree({ plant, selected, onSelect }: { plant: PlantItem; selected: 
     );
   }
 
-  return (
-    <div className="rounded-md border bg-card p-2">
+  function renderPlant() {
+    return (
+      <div className="rounded-md border bg-card p-2">
       <TreeButton
         icon={<Factory className="h-4 w-4" />}
         label={plant.name}
-        meta={plant.code}
+        meta={sensorCountLabel(plantSensorCount(plant))}
         active={selected?.kind === "plant" && selected.id === plant.id}
         inactive={!plant.is_active}
         expanded={isExpanded(plantKey)}
         onToggle={() => toggleNode(plantKey)}
+        onDoubleClick={() => toggleSubtree(plantSubtreeKeys())}
         onClick={() => onSelect({ kind: "plant", id: plant.id })}
       />
       {isExpanded(plantKey) ? <div className="ml-4 mt-1 space-y-1 border-l pl-2">{plant.manufacturing_units.map(renderManufacturingUnit)}</div> : null}
-    </div>
-  );
+      </div>
+    );
+  }
+
+  if (!searchTerm || textMatches(searchTerm, plant.code, plant.name)) {
+    return renderPlant();
+  }
+
+  const matchedRoots: ReactNode[] = [];
+  for (const mu of plant.manufacturing_units) {
+    if (textMatches(searchTerm, mu.code, mu.name)) {
+      matchedRoots.push(renderManufacturingUnit(mu));
+      continue;
+    }
+    for (const hpt of mu.hpts) {
+      if (textMatches(searchTerm, hpt.code, hpt.name)) {
+        matchedRoots.push(renderHpt(hpt));
+        continue;
+      }
+      for (const machine of hpt.machines) {
+        if (
+          textMatches(
+            searchTerm,
+            machine.machine_id,
+            machine.name,
+            machine.serial_number,
+          )
+        ) {
+          matchedRoots.push(renderMachine(machine));
+          continue;
+        }
+        for (const location of machine.structure_assignment?.function_locations ?? []) {
+          if (textMatches(searchTerm, location.name)) {
+            matchedRoots.push(renderFunctionLocation(location));
+            continue;
+          }
+          for (const equipment of location.equipments) {
+            if (textMatches(searchTerm, equipment.name)) {
+              matchedRoots.push(renderEquipment(equipment));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return matchedRoots.length > 0 ? (
+    <div className="space-y-1 rounded-md border bg-card p-2">{matchedRoots}</div>
+  ) : null;
 }
 
 function TreeButton({
@@ -607,6 +975,7 @@ function TreeButton({
   inactive,
   expanded,
   onToggle,
+  onDoubleClick,
   onClick,
 }: {
   icon: ReactNode;
@@ -614,8 +983,9 @@ function TreeButton({
   meta: string;
   active: boolean;
   inactive: boolean;
-  expanded: boolean;
-  onToggle: () => void;
+  expanded?: boolean;
+  onToggle?: () => void;
+  onDoubleClick?: () => void;
   onClick: () => void;
 }) {
   return (
@@ -626,19 +996,32 @@ function TreeButton({
         inactive && "opacity-60"
       )}
     >
+      {onToggle ? (
+        <button
+          type="button"
+          aria-label={`${expanded ? "Collapse" : "Expand"} ${label}`}
+          aria-expanded={expanded}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggle();
+          }}
+          className="shrink-0 rounded-sm text-muted-foreground hover:bg-background/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+        </button>
+      ) : (
+        <span className="h-3.5 w-3.5 shrink-0" />
+      )}
       <button
         type="button"
-        aria-label={`${expanded ? "Collapse" : "Expand"} ${label}`}
-        aria-expanded={expanded}
-        onClick={(event) => {
+        onClick={onClick}
+        onDoubleClick={(event) => {
           event.stopPropagation();
-          onToggle();
+          onDoubleClick?.();
         }}
-        className="shrink-0 rounded-sm text-muted-foreground hover:bg-background/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        title={`${label} ${meta}`}
+        className="flex min-w-0 flex-1 items-center gap-2 text-left"
       >
-        {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-      </button>
-      <button type="button" onClick={onClick} title={`${label} ${meta}`} className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <span className="shrink-0 text-muted-foreground">{icon}</span>
         <span className="min-w-0 flex-1 truncate">{label}</span>
         <span className="shrink-0 rounded-sm bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{meta}</span>
@@ -665,13 +1048,46 @@ function ChildPanel({ selected, onSelect }: { selected: SelectedEntity; onSelect
   if (selected.kind === "hpt") {
     return (
       <div className="space-y-4">
-        <MachineList items={selected.item.machines} onSelect={onSelect} />
+        <StructureTemplateManager hpt={selected.item} />
       </div>
     );
   }
+  if (selected.kind === "function_location") {
+    return (
+      <div className="rounded-md border bg-background">
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <div>
+            <h3 className="text-sm font-semibold">Equipment</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {selected.parent.machine_id} / {selected.item.name}
+            </p>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {selected.item.equipments.length}
+          </span>
+        </div>
+        <div className="divide-y">
+          {selected.item.equipments.map((equipment) => (
+            <button
+              key={equipment.id}
+              type="button"
+              onClick={() => onSelect({ kind: "equipment", id: equipment.id! })}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent/60"
+            >
+              <Cog className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium">{equipment.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (selected.kind === "equipment") {
+    return <EquipmentSensorPanel equipment={selected.item} />;
+  }
   return (
     <div className="space-y-4">
-      <MachineProfile machine={selected.item} />
+      <MachineStructureEditor machine={selected.item} hpt={selected.parent} />
     </div>
   );
 }
@@ -709,49 +1125,6 @@ function EntityList({
             <StatusBadge active={item.is_active} />
           </button>
         ))}
-      </div>
-    </div>
-  );
-}
-
-function MachineList({ items, onSelect }: { items: MachineItem[]; onSelect: (selection: Selection) => void }) {
-  return (
-    <div className="rounded-md border bg-background">
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <h3 className="text-sm font-semibold">Machine IDs</h3>
-        <span className="text-xs text-muted-foreground">{items.length}</span>
-      </div>
-      <div className="divide-y">
-        {items.length === 0 ? <div className="p-4 text-sm text-muted-foreground">No records.</div> : null}
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onSelect({ kind: "machine", id: item.id })}
-            className="grid w-full grid-cols-[minmax(0,1fr)_120px_84px] items-center gap-3 px-4 py-3 text-left hover:bg-accent/60"
-          >
-            <div className="min-w-0">
-              <div className="truncate text-sm font-medium">{item.machine_id}</div>
-              <div className="mt-1 truncate text-xs text-muted-foreground">{item.name ?? "Machine"}</div>
-            </div>
-            <div className="truncate text-xs text-muted-foreground">{item.serial_number ?? "No serial"}</div>
-            <StatusBadge active={item.is_active} />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function MachineProfile({ machine }: { machine: MachineItem }) {
-  return (
-    <div className="rounded-md border bg-background p-4">
-      <h3 className="text-sm font-semibold">Machine Profile</h3>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <ReadOnlyField label="Machine ID" value={machine.machine_id} />
-        <ReadOnlyField label="Name" value={machine.name ?? "-"} />
-        <ReadOnlyField label="Serial" value={machine.serial_number ?? "-"} />
-        <ReadOnlyField label="Status" value={machine.is_active ? "Active" : "Inactive"} />
       </div>
     </div>
   );
@@ -809,15 +1182,21 @@ function DetailsPanel({
 }: {
   selected: SelectedEntity | null;
   busy: boolean;
-  onSave: (entity: SelectedEntity, draft: NamedDraft | MachineDraft) => void;
-  onToggleActive: (entity: SelectedEntity) => void;
-  onDelete: (entity: SelectedEntity) => void;
+  onSave: (entity: EditableSelectedEntity, draft: NamedDraft | MachineDraft) => void;
+  onToggleActive: (entity: EditableSelectedEntity) => void;
+  onDelete: (entity: EditableSelectedEntity) => void;
 }) {
   const [namedDraft, setNamedDraft] = useState<NamedDraft>(emptyNamedDraft);
   const [machineDraft, setMachineDraft] = useState<MachineDraft>(emptyMachineDraft);
 
   useEffect(() => {
     if (!selected) return;
+    if (
+      selected.kind === "function_location" ||
+      selected.kind === "equipment"
+    ) {
+      return;
+    }
     if (selected.kind === "machine") {
       setMachineDraft({
         machine_id: selected.item.machine_id,
@@ -837,6 +1216,37 @@ function DetailsPanel({
 
   if (!selected) {
     return <div className="text-sm text-muted-foreground">No record selected.</div>;
+  }
+
+  if (selected.kind === "function_location") {
+    return (
+      <div>
+        <PanelHeader title="Function Location" icon={<MapPin className="h-4 w-4" />} />
+        <div className="mt-4 space-y-3">
+          <ReadOnlyField label="Name" value={selected.item.name} />
+          <ReadOnlyField label="Machine" value={selected.parent.machine_id} />
+          <ReadOnlyField label="HPT" value={selected.hpt.name} />
+          <ReadOnlyField
+            label="Equipment"
+            value={String(selected.item.equipments.length)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (selected.kind === "equipment") {
+    return (
+      <div>
+        <PanelHeader title="Equipment" icon={<Cog className="h-4 w-4" />} />
+        <div className="mt-4 space-y-3">
+          <ReadOnlyField label="Name" value={selected.item.name} />
+          <ReadOnlyField label="Function Location" value={selected.parent.name} />
+          <ReadOnlyField label="Machine" value={selected.machine.machine_id} />
+          <ReadOnlyField label="HPT" value={selected.hpt.name} />
+        </div>
+      </div>
+    );
   }
 
   if (selected.kind === "machine") {

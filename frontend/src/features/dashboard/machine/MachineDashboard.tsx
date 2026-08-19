@@ -14,7 +14,7 @@ import {
   type WidgetUpdate,
 } from "@/features/dashboard/api";
 import { listKpis } from "@/features/simulator/api";
-import { BackButton, EmptyState } from "@/features/dashboard/hierarchy";
+import { BackButton, EmptyState } from "@/features/dashboard/shared";
 import { LayoutCanvas, hasGridCollision } from "@/features/dashboard/machine/LayoutCanvas";
 import {
   WidgetEditorDrawer,

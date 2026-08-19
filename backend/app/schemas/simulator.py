@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 KpiPattern = Literal["random_walk", "pure_random"]
 KpiOwnerKind = Literal["plant", "mu", "hpt", "machine"]
 KpiValueType = Literal["decimal", "integer"]
+KpiZeroHandling = Literal["include_zero", "exclude_zero"]
 KpiSourceType = Literal["automatic", "manual", "computed"]
 KpiManualFrequency = Literal["shift", "daily", "weekly", "monthly"]
 DerivedKind = Literal["rollup", "temporal"]
@@ -62,6 +63,7 @@ class DerivedKpiCreate(BaseModel):
     name: str = ""
     unit: str = ""
     value_type: KpiValueType = "decimal"
+    zero_handling: KpiZeroHandling = "exclude_zero"
     higher_better: bool = True
     computation_kind: DerivedKind
     agg_method: str  # rollup: sum|avg|min|max ; temporal: sum|avg|last
@@ -77,6 +79,7 @@ class DerivedKpiUpdate(BaseModel):
     name: str = ""
     unit: str = ""
     value_type: KpiValueType = "decimal"
+    zero_handling: KpiZeroHandling = "exclude_zero"
     higher_better: bool = True
     agg_method: str
     temporal_period: TemporalPeriod | None = None
@@ -172,6 +175,7 @@ class KpiDefinitionCreate(BaseModel):
     min_value: float
     max_value: float
     value_type: KpiValueType = "decimal"
+    zero_handling: KpiZeroHandling = "exclude_zero"
     higher_better: bool = True
     history_start: datetime
     history_end: datetime
@@ -212,6 +216,7 @@ class KpiDefinitionUpdate(BaseModel):
     min_value: float | None = None
     max_value: float | None = None
     value_type: KpiValueType | None = None
+    zero_handling: KpiZeroHandling | None = None
     higher_better: bool | None = None
     history_start: datetime | None = None
     history_end: datetime | None = None
@@ -236,6 +241,7 @@ class KpiDefinitionOut(BaseModel):
     min_value: float
     max_value: float
     value_type: KpiValueType
+    zero_handling: KpiZeroHandling = "exclude_zero"
     higher_better: bool = True
     history_start: datetime
     history_end: datetime
@@ -384,9 +390,17 @@ class AlarmEvaluationResult(BaseModel):
     critical: int
 
 
+class AlarmChecklistItemOut(BaseModel):
+    key: str
+    label: str
+    is_required: bool = False
+
+
 class AlarmEventOut(BaseModel):
     id: int
-    kpi_definition_id: int
+    kpi_definition_id: int | None = None
+    equipment_alarm_rule_id: int | None = None
+    source_type: str = "kpi"
     kpi_name: str
     unit: str
     kind: str
@@ -408,6 +422,15 @@ class AlarmEventOut(BaseModel):
     acknowledged_at: datetime | None = None
     closed_at: datetime | None = None
     resolution_type: str | None = None
+    closure_cause: str | None = None
+    handling_person_id: int | None = None
+    handling_person_name: str | None = None
+    handling_person_code: str | None = None
+    checklist_data: dict[str, bool] = Field(default_factory=dict)
+    checklist_items: list[AlarmChecklistItemOut] = Field(default_factory=list)
+    checklist_template_names: list[str] = Field(default_factory=list)
+    handling_description: str | None = None
+    root_cause: str | None = None
     required_action: str | None = None
     breach_count: int = 1
     last_value: float | None = None
@@ -419,12 +442,61 @@ class AlarmEventOut(BaseModel):
     hpt_name: str | None = None
     machine_code: str | None = None
     machine_name: str | None = None
+    function_location_name: str | None = None
+    equipment_name: str | None = None
+    primary_sensor_name: str | None = None
+    secondary_sensor_name: str | None = None
     # Standalone Why-Why report linkage (Close Loop → Why-Why workspace).
     whywhy_report_id: int | None = None
     whywhy_report_status: str | None = None
     whywhy_report_title: str | None = None
 
     model_config = {"from_attributes": True}
+
+
+class AlarmCloseWithCauseIn(BaseModel):
+    cause: str = Field(min_length=1, max_length=2000)
+
+
+class AlarmAssigneeIn(BaseModel):
+    user_id: int | None = None
+
+
+class AlarmHandlingUpdateIn(BaseModel):
+    handling_person_id: int | None = None
+    checklist_data: dict[str, bool] = Field(default_factory=dict)
+    description: str | None = Field(default=None, max_length=4000)
+    root_cause: str | None = Field(default=None, max_length=2000)
+
+
+class AlarmHandlingPersonOut(BaseModel):
+    id: int
+    worker_code: str
+    name: str
+    team_code: str
+
+
+class AlarmSeriesPointOut(BaseModel):
+    timestamp: datetime
+    value: float
+
+
+class AlarmSeriesOut(BaseModel):
+    name: str
+    unit: str
+    expected_interval_seconds: int
+    points: list[AlarmSeriesPointOut]
+
+
+class AlarmDetailChartOut(BaseModel):
+    start: datetime
+    end: datetime
+    source_type: str
+    series: list[AlarmSeriesOut]
+    warn_low: float | None = None
+    warn_high: float | None = None
+    crit_low: float | None = None
+    crit_high: float | None = None
 
 
 class AlarmWhyWhyReportStart(BaseModel):

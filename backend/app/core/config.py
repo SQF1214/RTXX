@@ -15,10 +15,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # 逗号分隔字符串；通过 cors_origins_list 属性读取为 list
-    CORS_ORIGINS: str = "http://localhost:18080"
+    CORS_ORIGINS: str = "http://localhost:38080"
 
     SEED_ADMIN_EMAIL: str = "admin@example.com"
-    SEED_ADMIN_PASSWORD: str = "admin12345"
+    SEED_ADMIN_PASSWORD: str = "admin123"
 
     # Local filesystem directory for Why-Why photo uploads.
     WHYWHY_UPLOAD_DIR: str = "/app/uploads/whywhy"

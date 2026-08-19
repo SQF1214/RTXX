@@ -1,0 +1,30 @@
+---
+description: Core project governance, technology stack, and directory conventions
+alwaysApply: true
+---
+
+# Project Foundation
+
+## Rules and skills governance
+
+- Treat `.cursor/rules/` as the only source of project rules.
+- Before creating or changing a rule or skill, propose the exact change, destination, and reason.
+- Only write rule or skill changes after explicit user approval.
+
+## Technology stack
+
+Do not introduce a new framework or library without discussion.
+
+- Frontend: React 18, TypeScript, Vite, shadcn/ui, Tailwind CSS.
+- State: Zustand for local/UI state; TanStack Query for server state.
+- Charts and realtime: ECharts (`echarts-for-react`) and native WebSocket.
+- Backend: Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2.0, Alembic.
+- Infrastructure: PostgreSQL 16, Redis 7, JWT RS256, Nginx, Docker Compose.
+
+## Directory conventions
+
+- Backend code belongs under `backend/app/{core,db,models,schemas,api/v1,services,tests}`.
+- Frontend business modules belong under `frontend/src/features/<name>/`.
+- Put shared UI in `frontend/src/components/`, shared utilities in `frontend/src/lib/`,
+  hooks in `frontend/src/hooks/`, and route definitions in `frontend/src/routes/`.
+- Put reusable backend business logic in `backend/app/services/`, not API routes.

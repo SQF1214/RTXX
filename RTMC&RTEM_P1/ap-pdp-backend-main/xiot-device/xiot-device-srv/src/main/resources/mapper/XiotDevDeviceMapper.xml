@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.device.srv.mapper.XiotDevDeviceMapper">
+    <resultMap id="resultMapDto" type="com.goodyear.xiot.device.api.model.dto.XiotDevDeviceDto" autoMapping="true">
+        <id column="id" property="id"/>
+        <result column="deviceSeries" property="deviceSeries"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="deviceModel" property="deviceModel"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="exFactoryDate" property="exFactoryDate" jdbcType="LONGVARCHAR" javaType="java.time.LocalDate"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.LongTypeHandler"/>
+        <result column="deviceOnState" property="deviceOnState"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="buyDate" property="buyDate" jdbcType="LONGVARCHAR" javaType="java.time.LocalDate"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.LongTypeHandler"/>
+        <result column="belongDept" property="belongDept"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="operationDept" property="operationDept"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="reportDept" property="reportDept"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="report_date" property="reportDate"/>
+        <result column="pictures" property="pictures"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.ListTypeHandler"/>
+        <result column="deviceCompany" property="deviceCompany"/>
+        <association property="prodInfo" column="prodId" javaType="com.goodyear.xiot.device.api.model.dto.XiotDevProdDto" autoMapping="true"  />
+        <association property="gatewayInfo" column="gateway_id" select="selectGatewayDeviceByDevId"/>
+    </resultMap>
+
+
+    <sql id="resultMapSql">
+        select device.*,
+               prod.prod_name,
+               prod.prod_no,
+               prod.prod_key,
+               prod.prod_company,
+               prod.icon_path,
+               prod.node_type,
+               prod.network_type,
+               prod.verify_type,
+               prod.prod_type_id,
+               prodtype.prod_type_name,
+               pos.posX,
+               pos.posY,
+               pos.pos_name,
+               pos.node_code,
+               pos.lon,
+               pos.lat,
+               pos.y0000h,
+               pos.y0000z,
+               pos.road,
+               pos.monitor_range_id,
+               pos.monitor_obj,
+               range_type                         as systemtype,
+               device.status                      as deviceMonitorState,
+               extra_fields ->> '$.deviceSeries'  as deviceSeries,
+               extra_fields ->> '$.deviceModel'   as deviceModel,
+               extra_fields ->> '$.exFactoryDate' as exFactoryDate,
+               extra_fields ->> '$.deviceOnState' as deviceOnState,
+               extra_fields ->> '$.buyDate'       as buyDate,
+               extra_fields ->> '$.belongDept'    as belongDept,
+               extra_fields ->> '$.reportDept'    as reportDept,
+               extra_fields ->> '$.operationDept' as operationDept,
+               extra_fields ->> '$.pictures'      as pictures,
+               extra_fields ->> '$.deviceCompany' as deviceCompany,
+               p.user_id as create_by
+        from xiot_dev_device device
+                 join xiot_dev_prod prod on prod.prod_id = device.prod_id
+                 join xiot_dev_prod_type prodtype on prod.prod_type_id = prodtype.prod_type_id
+                 left join ps_monitor_pos pos on device.pos_id = pos.pos_id
+                 left join ps_monitor_range on ps_monitor_range.monitor_range_id = pos.monitor_range_id
+                 left join (select user_id, perm_id
+                            from xiot_dev_perms perms
+                            where perms.perm_type = 'device'
+                              and perms.user_type = 'user') p on p.perm_id = device.id
+    </sql>
+
+    <sql id="resultRpcSql">
+        SELECT device.*,
+               prod.*,
+               p.*,
+               regionDevice.region_id
+        FROM xiot_dev_device device
+                 JOIN xiot_dev_prod prod ON prod.prod_id = device.prod_id
+                 left join xiot_dev_region_device regionDevice on regionDevice.device_id = device.id
+                 left join xiot_dev_perms p on p.tenant_id = device.tenant_id
+    </sql>
+    <update id="updateDevStatusByIds">
+        update xiot_dev_device set status=#{status}
+        <if test="ids!=null and ids.size !=0">
+            where id in
+            <foreach collection="ids" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+    </update>
+    <select id="selectGatewayDeviceByDevId" parameterType="long" resultMap="resultMapDto">
+        select id, tenant_id, prod_id, gateway_id, dev_name, dev_no, dev_key
+        from xiot_dev_device
+        where id=#{gatewayId}
+    </select>
+
+    <select id="getPage" resultMap="resultMapDto">
+        select * from (
+        <include refid="resultMapSql"/>
+        ) t
+        ${ew.customSqlSegment}
+        order by update_time desc
+    </select>
+
+    <select id="findById" resultMap="resultMapDto">
+        <include refid="resultMapSql"/>
+        where device.id=#{id}
+    </select>
+    <!--不需要查询那么多字段，加快查询速度-->
+    <select id="findByNo" resultMap="resultMapDto">
+        SELECT device.id,
+               device.dev_access_mode,
+               dev_no,
+               status,
+               prod.heart,
+               device.tenant_id,
+               prod.prod_id,
+               prod.prod_no,
+               prod.prod_name,
+               pos.pos_name,
+               pos.y0000h,
+               pos.y0000z
+        FROM xiot_dev_device device
+                 JOIN xiot_dev_prod prod ON prod.prod_id = device.prod_id
+                 left join ps_monitor_pos pos on device.pos_id = pos.pos_id
+        where device.dev_no=#{devNo}
+    </select>
+
+    <select id="getDevPage" resultType="com.goodyear.xiot.device.api.model.dto.XiotDevDeviceDto">
+        SELECT device.* FROM xiot_dev_device device
+            ${ew.customSqlSegment}
+        order by update_time desc
+    </select>
+
+    <select id="getDevPage2" resultType="com.goodyear.xiot.device.api.model.dto.XiotDevDeviceDto">
+        select DISTINCT device.* from xiot_dev_device device
+                                          JOIN xiot_dev_perms p ON p.tenant_id = device.tenant_id
+            ${ew.customSqlSegment}
+        order by update_time desc
+    </select>
+
+    <select id="findByNos" resultMap="resultMapDto">
+        SELECT
+        dev_no,
+        dev_name,
+        prod.prod_no,
+        prod.heart,
+        pos.pos_name,
+        prod.prod_name,
+        pos.y0000h,
+        pos.y0000z
+        FROM xiot_dev_device device
+        JOIN xiot_dev_prod prod ON prod.prod_id = device.prod_id
+        left join ps_monitor_pos pos on device.pos_id = pos.pos_id
+        where device.dev_no in
+        <foreach collection="devNos" separator="," open="(" close=")" item="item">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="findByProdTypeNo" resultMap="resultMapDto">
+        select dev_no,
+               prod_no,
+               prod_type_no,
+               pos.y0000h,
+               pos.y0000z
+        from xiot_dev_device device
+                 join xiot_dev_prod prod on device.prod_id = prod.prod_id
+                 join xiot_dev_prod_type prod_type on prod.prod_type_id = prod_type.prod_type_id
+                 left join ps_monitor_pos pos on device.pos_id = pos.pos_id
+        where device.is_delete = 0
+          and prod.is_delete = 0
+          and prod_type_no = #{prodType}
+    </select>
+
+    <!--    导出和共享接口使用sql,需关联告警库，提高查询效率和根据状态排序-->
+    <sql id="deviceExportSql" >
+        select device.dev_no,
+               device.dev_name,
+               device.is_enabled,
+               device.asset_code,
+               device.is_lj,
+               device.sim_num,
+               device.operator,
+               prod.prod_no,
+               prod_name,
+               prod_type_name,
+               pos.pos_id,
+               pos.pos_name,
+               pos.monitor_obj,
+               pos.monitor_index,
+               range3.range_type                  as systemtype,
+               pos.street_name,
+               pos.description,
+               posX,
+               posY,
+               lon,
+               lat,
+               range3.monitor_range_name             wsLvel3,
+               range2.monitor_range_name             wsLvel2,
+               range1.monitor_range_name             wsLvel1,
+               pos.node_code,
+               pos.node_id,
+               pos.road,
+               pos.y0000h,
+               pos.y0000z,
+               report_date,
+               p.user_id as create_by,
+               device.create_time,
+               case
+                   when event_id is not null then '3'
+                   else device.status
+                   end                            as deviceMonitorState,
+               alarmlog.description               as alarm_info,
+               alarmlog.create_time               as alarmTime,
+               extra_fields ->> '$.buyDate'       as buyDate,
+               extra_fields ->> '$.belongDept'    as belongDept,
+               extra_fields ->> '$.reportDept'    as reportDept,
+               extra_fields ->> '$.operationDept' as operationDept,
+               extra_fields ->> '$.deviceCompany' as deviceCompany,
+               extra_fields ->> '$.deviceSeries'  as deviceSeries,
+               extra_fields ->> '$.deviceModel'   as deviceModel,
+               extra_fields ->> '$.exFactoryDate' as exFactoryDate,
+               extra_fields ->> '$.pictures'      as pictures,
+               extra_fields ->> '$.deviceOnState' as deviceOnState
+        from xiot_dev_device device
+                 left join ps_monitor_pos pos on device.pos_id = pos.pos_id
+                 join xiot_dev_prod prod on device.prod_id = prod.prod_id
+                 join xiot_dev_prod_type prodtype on prod.prod_type_id = prodtype.prod_type_id
+                 left join ps_monitor_range range3 on pos.monitor_range_id = range3.monitor_range_id
+                 left join ps_monitor_range range2 on range3.range_parent_id = range2.monitor_range_id
+                 left join ps_monitor_range range1 on range2.range_parent_id = range1.monitor_range_id
+                 left join (select user_id, perm_id
+                            from xiot_dev_perms perms
+                            where perms.perm_type = 'device'
+                              and perms.user_type = 'user') p on p.perm_id = device.id
+                 left join (select *
+                            from (select dev_ids,
+                                         event_id,
+                                         description,
+                                         create_time,
+                                         row_number() over (partition by dev_ids
+                                             order by create_time desc ) as rn
+                                  from xiot_alarm.xiot_alarm_log
+                                  where is_confirmed = false) A
+                            where A.rn = 1) alarmlog on alarmlog.dev_ids = device.id
+            ${ew.customSqlSegment}
+        order by case deviceMonitorState when '3' then '0' else deviceMonitorState end
+    </sql>
+    <resultMap id="deviceExportResultMap" type="com.goodyear.xiot.device.api.model.dto.DeviceExportDto" autoMapping="true">
+        <result column="deviceCompany" property="deviceCompany"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="deviceSeries" property="deviceSeries"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="deviceModel" property="deviceModel"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="exFactoryDate" property="exFactoryDate" jdbcType="LONGVARCHAR" javaType="java.time.LocalDate"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.LongTypeHandler"/>
+        <result column="buyDate" property="buyDate" jdbcType="LONGVARCHAR" javaType="java.time.LocalDate"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.LongTypeHandler"/>
+        <result column="deviceOnState" property="deviceOnState"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="reportDept" property="reportDept"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="belongDept" property="belongDept"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="operationDept" property="operationDept"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.StringTypeHandler"/>
+        <result column="deviceMonitorState" property="deviceMonitorState" javaType="string" jdbcType="VARCHAR"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.DeviceStateTypeHandler"/>
+        <result column="is_enabled" property="isEnabled" javaType="string" jdbcType="VARCHAR"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.DeviceEnableStateTypeHandler"/>
+        <result column="is_lj" property="isLj" javaType="string" jdbcType="VARCHAR"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.TrueOrFalseTypeHandler"/>
+    </resultMap>
+    <select id="getExportDevice" resultMap="deviceExportResultMap">
+        <include refid="deviceExportSql" >
+            <property name="ew" value="${ew}"/>
+        </include>
+        ,device.update_time desc
+    </select>
+
+
+    <resultMap id="shareMapDto" type="com.goodyear.xiot.device.srv.web.share.vo.ZHDeviceShareVo" autoMapping="true" extends="deviceExportResultMap">
+        <result column="deviceMonitorState" property="deviceMonitorState" />
+        <result column="is_enabled" property="isEnabled" />
+        <result column="is_lj" property="isLj"/>
+        <result column="pictures" property="pictures"
+                typeHandler="com.goodyear.xiot.device.srv.config.mybatisplus.typehandler.ListTypeHandler"/>
+    </resultMap>
+    <select id="deviceShare" resultMap="shareMapDto">
+        <include refid="deviceExportSql" >
+            <property name="ew" value="${ew}"/>
+        </include>
+    </select>
+
+
+    <select id="pageMapModelDevice" resultType="com.goodyear.xiot.device.api.model.vo.DevicePageMapModelVo">
+        select device.id,
+               pos.pos_name,
+               pos.lon,
+               pos.lat,
+               pos.posX,
+               pos.posY,
+               dev_name,
+               prod_name,
+               device.dev_no,
+               prod.prod_no,
+               prod.icon_path,
+               prod.prod_id,
+               case
+                   when event_id is not null then '3'
+                   else device.status
+                   end as status,
+               event_id
+        from xiot_dev_device device
+                 JOIN xiot_dev_prod prod ON prod.prod_id = device.prod_id
+                 LEFT JOIN ps_monitor_pos pos ON device.pos_id = pos.pos_id and pos.is_delete=0
+                 left join  (select dev_ids, event_id
+                             from (select dev_ids, event_id, ROW_NUMBER() over (partition by dev_ids ORDER BY create_time desc ) as rn
+                                   FROM xiot_alarm.xiot_alarm_log where is_confirmed = false) A
+                             WHERE A.rn = 1) alarmlog on alarmlog.dev_ids = device.id
+            ${ew.customSqlSegment}
+        order by case when event_id is not null then '0' else device.status end
+    </select>
+</mapper>

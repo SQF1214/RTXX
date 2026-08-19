@@ -1,0 +1,29 @@
+---
+description: Docker-first runtime and automatic rebuild workflow
+alwaysApply: true
+---
+
+# Docker Workflow
+
+- Run PostgreSQL, Redis, Nginx, and other dependency services through
+  `docker-compose.yml`.
+- Use `docker-compose.dev.yml` for source mounts and hot reload during development.
+- Default/production images must not mount source code. Build the frontend in
+  multiple stages and serve its output through Nginx.
+- The default external port is 18080. The SPC prototype uses 28080 through
+  `APP_PORT=28080`; do not disrupt the existing 18080 instance.
+
+## Rebuild after changes
+
+When a change requires a rebuild or restart, rebuild the affected Compose project
+without asking again. This includes Dockerfiles, Compose files, dependencies,
+Nginx configuration, frontend build inputs, and backend runtime code.
+
+For the SPC prototype, use:
+
+```bash
+APP_PORT=28080 docker compose -p pcvc-spc -f docker-compose.yml up --build -d
+```
+
+Ask first only when an operation may delete or overwrite data, such as removing a
+volume, resetting a database, or running a destructive migration.

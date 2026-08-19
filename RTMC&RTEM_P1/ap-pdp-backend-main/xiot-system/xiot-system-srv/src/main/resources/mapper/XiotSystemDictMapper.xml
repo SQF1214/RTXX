@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.system.srv.mapper.system.XiotSystemDictMapper">
+    <select id="getVOList" resultType="com.goodyear.xiot.system.api.model.vo.XiotSystemDictVo">
+        select b.*,u1.username as createName,u2.username as updateName from xiot_system_dict b
+        left join  xiot_system_user u1 on b.create_by=u1.user_id
+        left join  xiot_system_user u2 on b.update_by=u2.user_id
+        ${ew.customSqlSegment}
+     </select>
+    <select id="getTypeList" resultType="com.goodyear.xiot.system.api.model.vo.XiotSystemDictVo">
+        select distinct `type`,description from xiot_system_dict where tenant_id is null or tenant_id=#{tenant_id} and is_delete = 0
+    </select>
+</mapper>

@@ -97,10 +97,14 @@ export function HierarchyFilter<T extends HierarchyFields>({
   rows,
   value,
   onChange,
+  leafLabel = "KPI",
+  allLeafLabel = "All KPIs",
 }: {
   rows: T[];
   value: HierarchySelection;
   onChange: (next: HierarchySelection) => void;
+  leafLabel?: string;
+  allLeafLabel?: string;
 }) {
   const plants = useMemo(() => uniqueSorted(rows.map((r) => r.plant_name)), [rows]);
 
@@ -190,10 +194,10 @@ export function HierarchyFilter<T extends HierarchyFields>({
         onChange={(v) => onChange({ ...value, machine: v, kpi: "" })}
       />
       <FilterSelect
-        label="KPI"
+        label={leafLabel}
         value={value.kpi}
         options={kpis}
-        allLabel="All KPIs"
+        allLabel={allLeafLabel}
         onChange={(v) => onChange({ ...value, kpi: v })}
       />
       {anySelected ? (

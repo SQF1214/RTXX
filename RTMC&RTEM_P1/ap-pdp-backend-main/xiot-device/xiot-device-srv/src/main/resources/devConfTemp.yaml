@@ -1,0 +1,17 @@
+server:
+  port: 8899
+netty:
+  port: 7064
+#  是否在没有指令发送的时候自动退出调试模式，开发环境不自动退出false 生产环境开启自动退出true
+auto-exit-debug: true
+logging:
+  pattern:
+    console: '%d{MM-dd HH:mm:ss.SSS} [%thread] %-5level [%logger{5}] - %msg%n'
+    level: info
+kafka-conf:
+  bootstrap: 60.1.6.5:9092
+device-conf:
+  device-map:
+
+
+

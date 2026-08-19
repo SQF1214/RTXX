@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ap-pdp Modernization — As-Is vs To-Be</title>
+<style>
+  :root{
+    --navy:#0f2740; --blue:#1f6feb; --teal:#0e8a7d; --amber:#b8860b;
+    --red:#b3352e; --green:#1e7d46; --grey:#5b6b7b; --line:#e2e8f0;
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1b2733;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.55;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 24px 64px;}
+  header.hero{background:linear-gradient(135deg,var(--navy),#1b3d63);color:#fff;border-radius:14px;
+    padding:34px 34px;box-shadow:0 8px 24px rgba(15,39,64,.18);}
+  header.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:.2px;}
+  header.hero p{margin:6px 0 0;opacity:.9;font-size:15px;}
+  .pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+    padding:3px 10px;border-radius:999px;font-size:12px;margin-right:8px;margin-top:12px;}
+  h2{font-size:20px;margin:38px 0 14px;color:var(--navy);border-left:5px solid var(--blue);padding-left:12px;}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--navy);}
+  p.lead{font-size:16px;color:#33404d;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+    box-shadow:0 2px 8px rgba(16,40,64,.05);}
+  .area-card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);
+    border-radius:12px;padding:22px 24px;box-shadow:0 2px 8px rgba(16,40,64,.05);margin-bottom:20px;}
+  .area-card .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+    background:var(--blue);color:#fff;border-radius:8px;font-weight:700;font-size:15px;margin-right:10px;}
+  .area-card h2{border:none;padding:0;margin:0;display:flex;align-items:center;font-size:19px;}
+  .grid{display:grid;gap:16px;margin-top:16px;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr 1fr 1fr;}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;}
+  .mini h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;}
+  .mini.asis h4{color:var(--red);} .mini.tobe h4{color:var(--green);}
+  ul.clean{margin:6px 0 0;padding-left:18px;} ul.clean li{margin:5px 0;font-size:14px;}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;overflow:hidden;font-size:14.5px;}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#eef3f9;color:var(--navy);font-weight:600;}
+  tr:last-child td{border-bottom:none;}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap;}
+  .t-add{background:var(--green);} .t-rem{background:var(--red);}
+  .t-chg{background:var(--blue);} .t-keep{background:var(--grey);}
+  .note{border-left:4px solid var(--amber);background:#fff8e8;border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13.5px;}
+  .note.blue{border-color:var(--blue);background:#eef5ff;}
+  .note.teal{border-color:var(--teal);background:#e9f7f4;}
+  .benefit{display:inline-block;background:#e9f7f4;color:var(--teal);border:1px solid #bfe6df;
+    border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:600;margin-top:14px;}
+  .roles .card{display:flex;flex-direction:column;}
+  .roles .benefit{margin-top:auto;align-self:flex-start;}
+  .kpi{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;}
+  .kpi .box{flex:1;min-width:180px;background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .kpi .box b{display:block;font-size:20px;color:var(--blue);}
+  .box .small{color:var(--grey);font-size:13px;}
+  .roadmap{counter-reset:step;}
+  .roadmap .step{position:relative;padding:14px 16px 14px 54px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;margin-bottom:12px;}
+  .roadmap .step:before{counter-increment:step;content:counter(step);position:absolute;left:14px;top:50%;
+    transform:translateY(-50%);width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  .step h4{margin:0 0 3px;font-size:15px;color:var(--navy);}
+  .step p{margin:0;font-size:13.5px;color:#455565;}
+  footer{margin-top:40px;font-size:12.5px;color:var(--grey);text-align:center;border-top:1px solid var(--line);padding-top:18px;}
+  .muted{color:var(--grey);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>RTMC &amp; RTEM Phase I Reconstruction Plan (Backend Focusing)</h1>
+    <p style="font-size:13.5px;opacity:.8;margin-top:10px;">
+      Goal: evolve the RTMC &amp; RTEM product from a two-machine proof-of-concept, cloud-bound application into a
+      <strong>multi-machine, factory-deployable platform</strong> that ships alongside the Plant Data Hub (PDH).</p>
+  </header>
+
+  <h2>Background</h2>
+  <div class="card">
+    <p class="lead" style="margin-top:0;">
+      Today the product is a <strong>two-machine proof-of-concept</strong> — an <strong>extruder</strong>
+      (reliability use case) and a <strong>mixer</strong> (energy use case) — running <strong>in the cloud</strong>,
+      fed by <strong>CSV files</strong>, with <strong>alarm logic inside the app</strong> and machine identity
+      <strong>hardcoded</strong>. The reconstruction is organized into <strong>four areas of change</strong>, and every
+      section below is described against these four areas.</p>
+    <div class="kpi">
+      <div class="box"><b>1 · Cloud → Local Host</b><span class="small">Move from AWS to factory-local hosting, adding minimal high-availability &amp; database backup.</span></div>
+      <div class="box"><b>2 · CSV → PDH MQTT</b><span class="small">Replace CSV file parsing with live MQTT streaming from the Plant Data Hub.</span></div>
+      <div class="box"><b>3 · Machine Scalability</b><span class="small">Move from hardcoded machines to configurable machine types/IDs.</span></div>
+      <div class="box"><b>4 · PDH Alert Creation</b><span class="small">Move alarm creation/detection to the Plant Data Hub; app manages rules.</span></div>
+    </div>
+  </div>
+
+  <h2>The Four Areas at a Glance</h2>
+  <table>
+    <thead>
+      <tr><th style="width:22%;">Area</th><th style="width:30%;">Today (As-Is)</th><th style="width:33%;">Target (To-Be)</th><th style="width:15%;">Action</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>1. Cloud → Local Host</b></td>
+        <td class="asis">Cloud-only (AWS ECS); AWS-managed database, cache, and queue with built-in HA/backup.</td>
+        <td class="tobe">Factory-local hosting, deployable per plant with the PDH, plus minimal HA and database backup.</td>
+        <td><span class="tag t-chg">CHANGE</span></td>
+      </tr>
+      <tr>
+        <td><b>2. CSV → PDH MQTT</b></td>
+        <td class="asis">CSV files from cloud storage, parsed inside the app on a schedule.</td>
+        <td class="tobe">Real-time MQTT subscription from the Plant Data Hub (Unified Namespace).</td>
+        <td><span class="tag t-chg">CHANGE</span></td>
+      </tr>
+      <tr>
+        <td><b>3. Machine Scalability</b></td>
+        <td class="asis">Two PoC machines (extruder + mixer) hardcoded; new equipment needs code changes.</td>
+        <td class="tobe">Create machine types &amp; IDs in the UI and bind each to a data topic — no code change.</td>
+        <td><span class="tag t-add">ADD</span></td>
+      </tr>
+      <tr>
+        <td><b>4. PDH Alert Creation</b></td>
+        <td class="asis">Alarm detection executed inside the app.</td>
+        <td class="tobe">Alarms created/detected at the PDH edge; app manages rules and consumes alarm + recovery signals.</td>
+        <td><span class="tag t-rem">REMOVE</span> <span class="tag t-chg">CHANGE</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:8px;">Legend:
+    <span class="tag t-add">ADD</span> new capability ·
+    <span class="tag t-rem">REMOVE</span> retire existing logic ·
+    <span class="tag t-chg">CHANGE</span> replace/rework ·
+    <span class="tag t-keep">KEEP</span> unchanged.
+    <span style="margin-left:6px;"><span class="tag t-keep">KEEP</span> Single Sign-On (Azure AD) and email notifications are preserved across all four areas.</span>
+  </p>
+
+  <!-- AREA 1 -->
+  <div class="area-card">
+    <h2><span class="num">1</span> Cloud → Local Host <span style="font-size:13px;color:var(--grey);font-weight:400;margin-left:8px;">(incl. HA &amp; data backup)</span></h2>
+    <div class="grid g2">
+      <div class="mini asis">
+        <h4>As-Is</h4>
+        <ul class="clean">
+          <li>Runs on AWS (ECS): 13 containers + AWS-managed database, cache, and message queue.</li>
+          <li>High-availability, failover, and backups are handled automatically by AWS.</li>
+          <li>Not portable — tied to a single cloud environment.</li>
+        </ul>
+      </div>
+      <div class="mini tobe">
+        <h4>To-Be</h4>
+        <ul class="clean">
+          <li>Packaged for <b>factory-local hosting</b>, deployable per plant alongside the PDH.</li>
+          <li>Introduce <b>minimal high-availability</b> (multi-node, database primary-replica with automatic failover).</li>
+          <li>Introduce <b>database backup</b> (daily backups + point-in-time recovery + off-site copy).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <b>Why HA &amp; backup are now our responsibility:</b> once off AWS, the database/cache/queue lose AWS's built-in
+      high-availability and backup. We add a right-sized, on-prem equivalent. The edge (PDH) buffers recent data, so the
+      central app tolerates brief outages — we invest most in protecting the database, less in the rest.
+    </div>
+    <div class="note blue">
+      <b>Dependencies:</b> local hosting requires firewall/allow-list updates for SSO &amp; email (source IPs change);
+      and the current cloud database schema &amp; configuration must be extracted to seed each local site.
+    </div>
+    <span class="benefit">Benefit: portability per factory · data stays on-site</span>
+  </div>
+
+  <!-- AREA 2 -->
+  <div class="area-card">
+    <h2><span class="num">2</span> CSV Files → PDH MQTT</h2>
+    <div class="grid g2">
+      <div class="mini asis">
+        <h4>As-Is</h4>
+        <ul class="clean">
+          <li>Data arrives as <b>CSV files</b> in cloud storage.</li>
+          <li>The app <b>parses the files on a schedule</b> — brittle, delayed, and format-sensitive.</li>
+        </ul>
+      </div>
+      <div class="mini tobe">
+        <h4>To-Be</h4>
+        <ul class="clean">
+          <li>The app <b>subscribes to MQTT topics</b> published by the Plant Data Hub (Unified Namespace).</li>
+          <li><b>Real-time streaming</b> replaces scheduled file parsing; CSV parsing code is retired.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <b>Dependency:</b> agree with the PDH on message format and topic naming conventions so the app can interpret each stream.
+    </div>
+    <span class="benefit">Benefit: real-time · less brittle · decoupled from cloud storage</span>
+  </div>
+
+  <!-- AREA 3 -->
+  <div class="area-card">
+    <h2><span class="num">3</span> Machine Scalability</h2>
+    <div class="grid g2">
+      <div class="mini asis">
+        <h4>As-Is</h4>
+        <ul class="clean">
+          <li>Only <b>two PoC machines</b> — extruder (reliability) and mixer (energy).</li>
+          <li>Machine identity is <b>hardcoded</b> across data ingestion, alarms, and the UI.</li>
+          <li>Adding equipment requires <b>code changes and a release</b>.</li>
+        </ul>
+      </div>
+      <div class="mini tobe">
+        <h4>To-Be</h4>
+        <ul class="clean">
+          <li><b>Create machine types &amp; IDs in the UI</b> and bind each to its data topic.</li>
+          <li>Onboard new machines and types <b>by configuration — no code change</b>.</li>
+          <li>The same product scales across many machines and many factories.</li>
+        </ul>
+      </div>
+    </div>
+    <span class="benefit">Benefit: scale to many machine types/quantities · faster onboarding</span>
+  </div>
+
+  <!-- AREA 4 -->
+  <div class="area-card">
+    <h2><span class="num">4</span> PDH Alert Creation</h2>
+    <div class="grid g2">
+      <div class="mini asis">
+        <h4>As-Is</h4>
+        <ul class="clean">
+          <li>Alarm <b>detection logic runs inside the app</b> on the incoming data.</li>
+          <li>Heavy processing sits in the central application.</li>
+        </ul>
+      </div>
+      <div class="mini tobe">
+        <h4>To-Be</h4>
+        <ul class="clean">
+          <li>Alarms are <b>detected and raised at the Plant Data Hub</b> (edge).</li>
+          <li><b>Alarm rules &amp; thresholds remain maintained in the app</b> and are <b>synced to the PDH</b> on every change.</li>
+          <li>The PDH runs its <b>built-in alarm logic using the synced thresholds</b> (trigger &amp; recovery).</li>
+          <li>The app <b>subscribes to alarm and recovery signals</b> and pulls the relevant data for analysis.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note blue">
+      <b>Rule ownership stays with the app:</b> the app remains the single place to create and maintain alarm rule
+      types and thresholds. On change, those settings are <b>pushed/synced to the PDH</b>, and the PDH executes its
+      alarm program against the live data using exactly those synced thresholds. This keeps one source of truth for
+      rules while moving execution to the edge.
+    </div>
+    <div class="note teal">
+      <b>Trade-off:</b> complexity does not disappear — it <b>shifts from the app to the PDH edge</b>. The app becomes
+      lighter and more portable, but real-time alarming now depends on the reliability of the PDH at each factory.
+    </div>
+    <span class="benefit">Benefit: lighter app · real-time edge alarming · lower central storage</span>
+  </div>
+
+  <h2>Phased Roadmap</h2>
+  <div class="roadmap">
+    <div class="step"><h4>Area 1 — Foundation &amp; Local Host</h4><p>Package the system for factory-local hosting; establish database, configuration, and a local login path.</p></div>
+    <div class="step"><h4>Area 3 — Machine Scalability</h4><p>Introduce machine type/ID creation and topic binding; remove hardcoded single/dual-machine assumptions.</p></div>
+    <div class="step"><h4>Area 2 — CSV → PDH MQTT</h4><p>Replace CSV/cloud ingestion with real-time MQTT subscription from the Plant Data Hub.</p></div>
+    <div class="step"><h4>Area 4 — PDH Alert Creation</h4><p>Move alarm creation/detection to the PDH edge; app manages rules and consumes alarm/recovery signals.</p></div>
+    <div class="step"><h4>Area 1 — On-Prem Hardening</h4><p>Add minimal high-availability and database backup for reliable per-factory operation.</p></div>
+    <div class="step"><h4>Rollout per Factory</h4><p>Deploy the standardized package alongside the Plant Data Hub across sites.</p></div>
+  </div>
+
+  <h2>Resource Need Plan</h2>
+  <p class="muted" style="margin-top:0;">Delivering the four areas requires four dedicated roles across the app and the Plant Data Hub.</p>
+  <div class="grid g2 roles">
+    <div class="card">
+      <h3 style="margin-top:0;">IT Architect</h3>
+      <p class="muted">Owns the overall architecture: on-prem hosting, HA &amp; database backup, networking for
+      SSO &amp; email, the app&harr;PDH integration, and the restructuring of the app's internal services.</p>
+      <span class="benefit">Areas 1 (host + HA/backup), service re-architecture &amp; cross-cutting</span>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">AI Developer &mdash; App side</h3>
+      <p class="muted">Responsible for all app-side changes: local hosting enablement, MQTT ingestion, machine
+      type/ID configurability, alarm rule/threshold management and <b>sync to the PDH</b>, and analytics/visualization.</p>
+      <span class="benefit">Areas 1, 2, 3 &amp; app side of 4</span>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Developer &mdash; PDH side</h3>
+      <p class="muted">Responsible for the alarm functionality/logic on the Plant Data Hub: consuming the synced
+      thresholds, running detection &amp; recovery, and publishing alarm/recovery signals and downsampled data back to the app.</p>
+      <span class="benefit">PDH side of Area 4</span>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Data Engineer &mdash; PDH side</h3>
+      <p class="muted">Responsible for Area 2 on the source side: <b>acquiring the required machine/sensor data into the
+      PDH's MQTT data broker</b> (into the Unified Namespace), so the app can subscribe to it.</p>
+      <span class="benefit">PDH side of Area 2</span>
+    </div>
+  </div>
+
+  <footer>
+    ap-pdp (RTMC &amp; RTEM) Modernization · Design/Scoping stage — subject to refinement as open decisions are confirmed.
+    &nbsp;·&nbsp; PDH = Plant Data Hub · HA = High Availability
+  </footer>
+
+</div>
+</body>
+</html>

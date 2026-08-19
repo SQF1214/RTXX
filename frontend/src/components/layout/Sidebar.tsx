@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Activity, AlertTriangle, BookOpen, ChevronDown, ClipboardList, Database, FileSearch, FileSpreadsheet, Factory, GitBranch, Layers3, LayoutDashboard, Network, RefreshCw, Settings, Users } from "lucide-react";
+import { Activity, AlertTriangle, BarChart3, BookOpen, CalendarDays, ChevronDown, ClipboardList, Database, Factory, FileSearch, Gauge, GitBranch, LayoutDashboard, Network, RefreshCw, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const goodyearLogo = new URL("../../assets/goodyearlogo.png", import.meta.url).href;
@@ -15,16 +15,18 @@ type NavEntry = {
 
 const NAV_ITEMS = [
   { to: "/plant-machine-status-overview", label: "Plant Machine Status Overview", icon: Network },
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/simulator", label: "Data Connection & Setting", icon: Activity },
   { to: "/master-data", label: "Machine Master Data", icon: Database },
+  {
+    to: "/team-shift-arrangement",
+    label: "Team Shift Arrangement",
+    icon: CalendarDays,
+  },
   { to: "/user-roles", label: "User & Roles", icon: Users },
-  { to: "/settings", label: "System Settings", icon: Settings },
   { to: "/user-instruction", label: "User Instruction", icon: BookOpen },
 ];
 
 const CLOSE_LOOP_ITEMS: NavEntry[] = [
-  { to: "/close-loop", label: "KPI Warning & Alerts", icon: AlertTriangle, end: true },
+  { to: "/close-loop", label: "Warning & Alerts", icon: AlertTriangle, end: true },
   {
     label: "Why-Why Analysis",
     icon: GitBranch,
@@ -37,19 +39,35 @@ const CLOSE_LOOP_ITEMS: NavEntry[] = [
   { to: "/close-loop/analysis", label: "KPI History & Countermeasures", icon: Activity },
 ];
 
-const KPI_ITEMS = [
-  { to: "/kpi-record/plant", label: "Plant KPI", icon: Factory },
-  { to: "/kpi-record/mu", label: "MU & HPT KPI", icon: Layers3 },
-  { to: "/forms", label: "Form Center", icon: FileSpreadsheet },
+const DASHBOARD_ITEMS: NavEntry[] = [
+  {
+    to: "/dashboard/alert-analysis",
+    label: "Alert Handling Analysis",
+    icon: BarChart3,
+  },
+  { to: "/dashboard/mixer", label: "Mixer", icon: Factory },
+  { to: "/dashboard/extruder", label: "Extruder", icon: Gauge },
+  { to: "/dashboard/calendar", label: "Calendar", icon: CalendarDays },
+];
+
+const SYSTEM_SETTINGS_ITEMS: NavEntry[] = [
+  {
+    to: "/settings/alarm-sensor",
+    label: "Alarm & Sensor Settings",
+    icon: Settings,
+  },
 ];
 
 export function Sidebar() {
   const location = useLocation();
+  const dashboardActive = location.pathname.startsWith("/dashboard");
   const closeLoopActive = location.pathname.startsWith("/close-loop");
-  const kpiActive =
-    location.pathname.startsWith("/kpi-record") || location.pathname.startsWith("/forms");
+  const systemSettingsActive = location.pathname.startsWith("/settings");
+  const [dashboardOpen, setDashboardOpen] = useState(dashboardActive);
   const [closeLoopOpen, setCloseLoopOpen] = useState(closeLoopActive);
-  const [kpiOpen, setKpiOpen] = useState(kpiActive);
+  const [systemSettingsOpen, setSystemSettingsOpen] = useState(
+    systemSettingsActive,
+  );
 
   // Keep a group expanded whenever the user navigates into one of its routes,
   // so the open state never desyncs from the active route (which otherwise made
@@ -58,8 +76,11 @@ export function Sidebar() {
     if (closeLoopActive) setCloseLoopOpen(true);
   }, [closeLoopActive]);
   useEffect(() => {
-    if (kpiActive) setKpiOpen(true);
-  }, [kpiActive]);
+    if (dashboardActive) setDashboardOpen(true);
+  }, [dashboardActive]);
+  useEffect(() => {
+    if (systemSettingsActive) setSystemSettingsOpen(true);
+  }, [systemSettingsActive]);
 
   return (
     <aside className="flex h-full w-64 flex-col border-r border-[#e2e8f0] bg-white">
@@ -69,7 +90,16 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4">
         <div className="px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400">Main Menu</div>
 
-        {NAV_ITEMS.slice(0, 2).map((item) => (
+        <NavDropdown
+          label="Dashboard"
+          icon={LayoutDashboard}
+          active={dashboardActive}
+          open={dashboardOpen}
+          onToggle={() => setDashboardOpen((value) => !value)}
+          items={DASHBOARD_ITEMS}
+        />
+
+        {NAV_ITEMS.slice(0, 1).map((item) => (
           <NavItem key={item.to} {...item} />
         ))}
 
@@ -82,17 +112,19 @@ export function Sidebar() {
           items={CLOSE_LOOP_ITEMS}
         />
 
-        <NavDropdown
-          label="Manual Data Entry"
-          icon={ClipboardList}
-          active={kpiActive}
-          open={kpiOpen}
-          onToggle={() => setKpiOpen((v) => !v)}
-          items={KPI_ITEMS}
-        />
-
         <div className="pt-1">
-          {NAV_ITEMS.slice(2).map((item) => (
+          {NAV_ITEMS.slice(1, 4).map((item) => (
+            <NavItem key={item.to} {...item} />
+          ))}
+          <NavDropdown
+            label="System Settings"
+            icon={Settings}
+            active={systemSettingsActive}
+            open={systemSettingsOpen}
+            onToggle={() => setSystemSettingsOpen((value) => !value)}
+            items={SYSTEM_SETTINGS_ITEMS}
+          />
+          {NAV_ITEMS.slice(4).map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
         </div>
@@ -140,48 +172,54 @@ function NavDropdown({
       </button>
       {open ? (
         <div>
-          {items.map((item) =>
-            item.children ? (
-              <NavSubDropdown key={item.label} label={item.label} icon={item.icon} entries={item.children} />
-            ) : (
-              <NavItem key={item.to} {...item} to={item.to!} indentLevel={1} />
-            )
-          )}
+          {items.map((item) => (
+            <NavEntryNode key={item.to || item.label} entry={item} level={1} />
+          ))}
         </div>
       ) : null}
     </div>
   );
 }
 
-function NavSubDropdown({
-  label,
-  icon: Icon,
-  entries,
-}: {
-  label: string;
-  icon: typeof LayoutDashboard;
-  entries: NavEntry[];
-}) {
+function NavEntryNode({ entry, level }: { entry: NavEntry; level: 1 | 2 | 3 }) {
   const location = useLocation();
-  const childActive = entries.some((c) => c.to && location.pathname.startsWith(c.to));
-  const [open, setOpen] = useState(childActive);
+  const hasChildren = !!entry.children && entry.children.length > 0;
+  const selfActive = !!entry.to && location.pathname === entry.to;
+  const childActive = hasChildren ? isEntryActive(entry.children!, location.pathname) : false;
+  const active = selfActive || childActive;
+  const [open, setOpen] = useState(active);
+
   useEffect(() => {
-    if (childActive) setOpen(true);
-  }, [childActive]);
+    if (active) setOpen(true);
+  }, [active]);
+
+  if (!hasChildren && entry.to) {
+    return <NavItem to={entry.to} label={entry.label} icon={entry.icon} indentLevel={level} end={entry.end} />;
+  }
+
+  const Icon = entry.icon;
+
   return (
     <div>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex min-h-[42px] w-full items-center gap-[10px] border-l-4 border-transparent pl-14 pr-5 text-left text-[13px] font-medium transition-colors",
-          childActive
+          "flex min-h-[42px] w-full items-center gap-[10px] border-l-4 border-transparent pr-5 text-left text-[13px] font-medium transition-colors",
+          level === 1 ? "pl-14" : level === 2 ? "pl-[88px]" : "pl-[122px] text-[12px]",
+          active
             ? "border-l-[#004ea8] bg-[#f8fafc] text-[#004ea8]"
             : "text-slate-600 hover:bg-[#f8fafc] hover:text-slate-900"
         )}
       >
         <Icon className="h-4 w-4 shrink-0" />
-        {label}
+        {entry.to ? (
+          <NavLink to={entry.to} className="truncate" onClick={(e) => e.stopPropagation()}>
+            {entry.label}
+          </NavLink>
+        ) : (
+          <span className="truncate">{entry.label}</span>
+        )}
         <ChevronDown
           className={cn(
             "ml-auto h-3.5 w-3.5 shrink-0 transition-transform",
@@ -189,15 +227,27 @@ function NavSubDropdown({
           )}
         />
       </button>
-      {open ? (
+      {open && hasChildren ? (
         <div>
-          {entries.map((item) => (
-            <NavItem key={item.to} {...item} to={item.to!} indentLevel={2} />
+          {entry.children!.map((child) => (
+            <NavEntryNode
+              key={child.to || child.label}
+              entry={child}
+              level={level === 1 ? 2 : 3}
+            />
           ))}
         </div>
       ) : null}
     </div>
   );
+}
+
+function isEntryActive(entries: NavEntry[], pathname: string): boolean {
+  for (const entry of entries) {
+    if (entry.to && pathname.startsWith(entry.to)) return true;
+    if (entry.children && isEntryActive(entry.children, pathname)) return true;
+  }
+  return false;
 }
 
 function NavItem({
@@ -210,7 +260,7 @@ function NavItem({
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
-  indentLevel?: 0 | 1 | 2;
+  indentLevel?: 0 | 1 | 2 | 3;
   end?: boolean;
 }) {
   return (
@@ -222,6 +272,7 @@ function NavItem({
           "flex min-h-[42px] items-center gap-[10px] border-l-4 border-transparent px-5 text-left text-[14px] font-medium transition-colors",
           indentLevel === 1 ? "pl-14 text-[13px] font-medium" : "",
           indentLevel === 2 ? "pl-[88px] text-[13px] font-medium" : "",
+          indentLevel === 3 ? "pl-[122px] text-[12px] font-medium" : "",
           isActive
             ? "border-l-[#004ea8] bg-[#f8fafc] text-[#004ea8]"
             : "text-slate-600 hover:bg-[#f8fafc] hover:text-slate-900"

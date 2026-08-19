@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.machine_structure import MachineStructureOut
+
 CODE_PATTERN = r"^[A-Z0-9][A-Z0-9_-]{1,31}$"
 MACHINE_ID_PATTERN = r"^[A-Z0-9][A-Z0-9_.-]{1,63}$"
 
@@ -55,6 +57,7 @@ class MachineOut(BaseModel):
     display_order: int = 0
     is_active: bool
     updated_at: datetime
+    structure_assignment: MachineStructureOut | None = None
 
 
 class HighPerformanceTeamOut(BaseModel):

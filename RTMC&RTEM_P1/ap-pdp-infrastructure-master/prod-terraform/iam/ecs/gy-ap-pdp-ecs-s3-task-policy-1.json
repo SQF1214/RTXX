@@ -1,0 +1,14 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "sts:AssumeRole",
+                "sts:GetCallerIdentity",
+                "sts:DecodeAuthorizationMessage"
+            ],
+            "Resource": "arn:aws:iam::417518835493:role/gy-ap-pdp-s3-sfactory-role"
+        }
+    ]
+}

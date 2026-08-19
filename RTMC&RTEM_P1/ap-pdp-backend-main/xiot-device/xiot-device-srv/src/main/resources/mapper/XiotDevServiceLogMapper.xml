@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.device.srv.mapper.XiotDevServiceLogMapper">
+
+    <select id="detail" resultType="com.goodyear.xiot.device.api.model.vo.DeviceServiceLogDetailVo">
+        select *
+        from (SELECT servicelog.trace_id,
+                     dev_name,
+                     device.dev_no,
+                     servicelog.create_time,
+                     servicelog.type,
+                     servicelog.output_data,
+                     servicelog.remark,
+                     servicelog.complete_time,
+                     input_data ->> '$.INS'      as ins,
+                     input_data ->> '$.taskType' as taskType
+              from xiot_dev_device device
+                       left join xiot_dev_service_log servicelog on device.dev_no = servicelog.dev_no
+              where device.is_delete = 0
+                and srv_type = 1) t
+        ${ew.customSqlSegment}
+        order by create_time desc
+    </select>
+
+    <select id="page" resultType="com.goodyear.xiot.device.api.model.vo.DeviceServiceVo">
+        SELECT trace_id,
+               dev_name,
+               device.dev_no,
+               device.status,
+               prod.prod_no,
+               prod_name,
+               input_data ->> '$.taskType' as taskType,
+               servicelog.create_time,
+               servicelog.type,
+               servicelog.complete_time,
+               servicelog.create_by
+        from xiot_dev_device device
+                 join xiot_dev_prod prod on prod.prod_id = device.prod_id
+                 left join (select *
+                            from (select *,
+                                         ROW_NUMBER() over (
+                                             partition by dev_no
+                                             ORDER BY
+                                                 create_time desc
+                                             ) as rn
+                                  FROM xiot_dev_service_log where srv_type= #{srvType}) A
+                            WHERE A.rn = 1 ) servicelog on device.dev_no = servicelog.dev_no
+            ${ew.customSqlSegment}
+    order by servicelog.create_time desc
+    </select>
+
+    <select id="getBeforeFxConf" resultType="com.goodyear.xiot.device.api.model.dto.FxServLogDto">
+        select device.dev_no,
+               servicelog.prod_no,
+               device.tenant_id,
+               prod.heart,
+               output_data ->> '$.RtdInterval'     rtdInterval,
+               output_data ->> '$.SendRtdInterval' sendRtdInterval
+        from xiot_dev_device device
+                 join (select *
+                       from (select *,
+                                    ROW_NUMBER() over ( partition by dev_no ORDER BY create_time desc ) as rn
+                             FROM xiot_dev_service_log
+                             where srv_type = 3
+                               and type = 2
+                               and input_data ->> '$.taskType' = '保存配置') A
+                       WHERE A.rn = 1) servicelog on servicelog.dev_no = device.dev_no
+                 join xiot_dev_prod prod on servicelog.prod_no = prod.prod_no
+        where device.is_delete = '0'
+          and is_startfx = '1'
+    </select>
+
+    <select id="pageServiceLog" resultType="com.goodyear.xiot.device.api.model.vo.DeviceServiceLogDetailVo">
+        SELECT servicelog.trace_id,
+               dev_name,
+               device.dev_no,
+               device.status,
+               servicelog.create_time,
+               servicelog.srv_type,
+               servicelog.type,
+               servicelog.output_data,
+               servicelog.remark,
+               servicelog.complete_time,
+               input_data ->> '$.taskType' as taskType,
+               input_data ->> '$.INS'      as ins
+        from xiot_dev_service_log servicelog
+                 join xiot_dev_device device on servicelog.dev_no = device.dev_no
+                 join xiot_dev_prod prod on device.prod_id = prod.prod_id
+            ${ew.customSqlSegment}
+    </select>
+</mapper>

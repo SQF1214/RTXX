@@ -1,0 +1,22 @@
+【通知】${title}
+
+${title}产生，并已经持续超过30分钟，请您尽快协调资源配合现场问题处置。
+
+报警基本信息：
+    报警名称：  ${title}
+    报警等级：  ${level}
+    设备名称：  ${equipment}
+    部件名称：  ${part}
+    子部件名称：${subPart}
+    报警产生时间：${triggerTime}
+    报警持续时间：${duration}
+    报警触发条件：${triggerCondition}
+    报警阈值要求：${threshold}
+
+报警处置信息：
+    报警处置人员：${handler}
+    报警确认时间：${handleTime}
+    报警确认情况：${handleDescription}
+
+报警处置过程：
+${comments}

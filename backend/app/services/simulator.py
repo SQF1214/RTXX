@@ -223,6 +223,7 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
         if active is not None and active.recovered_at is None:
             active.recovered_at = timestamp
             active.last_value = value
+            active.status = "to_be_closed"
             db.commit()
         return None
 
@@ -234,6 +235,10 @@ def evaluate_alarm(db: Session, kpi_id: int, value: float, timestamp: datetime) 
         active.last_triggered_at = timestamp
         active.breach_count += 1
         active.recovered_at = None
+        if active.status == "to_be_closed":
+            active.status = (
+                "acknowledged" if active.acknowledged_at is not None else "open"
+            )
         if value_is_more_extreme(kind, value, active.value):
             active.value = value
         # Escalate to critical if the breach worsened past the red band.

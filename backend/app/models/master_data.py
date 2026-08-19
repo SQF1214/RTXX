@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.machine_structure import MachineStructureAssignment
 
 
 class Plant(Base):
@@ -99,3 +103,8 @@ class Machine(Base):
     )
 
     hpt: Mapped[HighPerformanceTeam] = relationship(back_populates="machines")
+    structure_assignment: Mapped[MachineStructureAssignment | None] = relationship(
+        back_populates="machine",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )

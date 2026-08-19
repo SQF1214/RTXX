@@ -1,0 +1,8 @@
+# 使用命令行参数覆盖远程配置
+server:
+  port: 7006
+spring:
+  application:
+    name: xiot-device-srv
+  main:
+    allow-bean-definition-overriding: true #当遇到同样名字的时候，是否允许覆盖注册

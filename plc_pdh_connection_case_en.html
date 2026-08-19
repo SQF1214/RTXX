@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New PLC &amp; IoT Sensors into PDH — Case Overview</title>
+<style>
+  :root{
+    --navy:#0f2740; --blue:#1f6feb; --teal:#0e8a7d; --amber:#b8860b;
+    --red:#b3352e; --green:#1e7d46; --grey:#5b6b7b; --line:#e2e8f0;
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1b2733;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.55;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 24px 64px;}
+  header.hero{background:linear-gradient(135deg,var(--navy),#1b3d63);color:#fff;border-radius:14px;
+    padding:34px;box-shadow:0 8px 24px rgba(15,39,64,.18);}
+  header.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:.2px;}
+  header.hero p{margin:6px 0 0;opacity:.9;font-size:15px;}
+  .pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+    padding:3px 10px;border-radius:999px;font-size:12px;margin-right:8px;margin-top:12px;}
+  h2{font-size:20px;margin:38px 0 14px;color:var(--navy);border-left:5px solid var(--blue);padding-left:12px;}
+  h3{font-size:16px;margin:20px 0 8px;color:var(--navy);}
+  p.lead{font-size:16px;color:#33404d;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+    box-shadow:0 2px 8px rgba(16,40,64,.05);}
+  .grid{display:grid;gap:16px;margin-top:16px;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:15px 17px;background:#fbfdff;}
+  .mini h3{margin:0 0 8px;font-size:15px;}
+  .mini.asis{border-top:4px solid var(--red);}
+  .mini.target{border-top:4px solid var(--green);}
+  ul.clean{margin:6px 0 0;padding-left:18px;}
+  ul.clean li{margin:6px 0;font-size:14px;}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;overflow:hidden;font-size:14px;}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#eef3f9;color:var(--navy);font-weight:600;}
+  tr:last-child td{border-bottom:none;}
+  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:stretch;}
+  .flow .step{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);
+    border-radius:10px;padding:13px 11px;font-size:12.5px;}
+  .flow .step b{display:block;color:var(--navy);font-size:13.5px;margin-bottom:4px;}
+  @media(max-width:900px){.flow{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.flow{grid-template-columns:1fr;}}
+  .stage{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);
+    border-radius:12px;padding:21px 23px;margin-bottom:18px;box-shadow:0 2px 8px rgba(16,40,64,.05);}
+  .stage h3{margin:0 0 8px;font-size:17px;}
+  .stage .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+    margin-right:9px;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;}
+  .note{border-left:4px solid var(--amber);background:#fff8e8;border-radius:8px;padding:12px 14px;
+    margin-top:13px;font-size:13.5px;}
+  .note.blue{border-color:var(--blue);background:#eef5ff;}
+  .note.teal{border-color:var(--teal);background:#e9f7f4;}
+  .decision{border:2px solid var(--red);background:#fff2f1;border-radius:10px;padding:13px 15px;
+    margin-top:14px;color:#5e2420;font-size:13.5px;}
+  .decision b{color:var(--red);}
+  td.owner-confirmed{background:#e8f5ec;color:var(--green);font-weight:700;}
+  td.owner-unconfirmed{background:#f1f3f5;color:var(--grey);}
+  .benefit{display:inline-block;background:#e9f7f4;color:var(--teal);border:1px solid #bfe6df;
+    border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:600;margin-top:13px;}
+  footer{margin-top:40px;font-size:12.5px;color:var(--grey);text-align:center;border-top:1px solid var(--line);padding-top:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>New PLC &amp; IoT Sensor Integration into PDH</h1>
+    <p>
+      Case overview for introducing a dedicated Inovance PLC and new analog / RS-485 monitoring sensors,
+      collecting and contextualizing their data through Litmus Edge, publishing it to the Unified Namespace,
+      and processing it for application consumption.
+    </p>
+    <div>
+      <span class="pill">Inovance PLC</span>
+      <span class="pill">Analog + RS-485 Sensors</span>
+      <span class="pill">Litmus Edge</span>
+      <span class="pill">UNS / MQTT</span>
+      <span class="pill">Ownership Alignment Required</span>
+    </div>
+  </header>
+
+  <h2>Case Background</h2>
+  <div class="grid g2">
+    <div class="mini asis">
+      <h3>Current Situation</h3>
+      <ul class="clean">
+        <li>Most factory sensors participate directly in <b>process control</b>; there are relatively few sensors dedicated to IoT condition monitoring.</li>
+        <li>Most existing field sensors use <b>analog signals connected to Rockwell process PLCs</b>.</li>
+        <li>Changes to process PLCs can introduce engineering effort and potential impact to production-control systems.</li>
+        <li>Tags in the current process PLCs are generally created and governed by <b>Global Engineering</b>.</li>
+      </ul>
+    </div>
+    <div class="mini target">
+      <h3>Proposed Direction</h3>
+      <ul class="clean">
+        <li>Introduce a dedicated <b>Inovance PLC</b> for IoT monitoring use cases.</li>
+        <li>Connect new monitoring sensors using <b>analog signals and/or RS-485</b>, selected according to use-case needs.</li>
+        <li>Reduce hardware and implementation cost where appropriate.</li>
+        <li>Reduce changes and operational impact on the existing process PLC environment.</li>
+        <li>Deliver contextualized, processed data and alarms through PDH / UNS for subscribing applications.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Target End-to-End Data Flow</h2>
+  <div class="flow">
+    <div class="step"><b>1 · Field Layer</b>New analog or RS-485 IoT monitoring sensors</div>
+    <div class="step"><b>2 · PLC Layer</b>Inovance PLC polls, reads and structures sensor values</div>
+    <div class="step"><b>3 · Edge Collection</b>Litmus Edge connects to the PLC and acquires tags</div>
+    <div class="step"><b>4 · Contextualization</b>Raw PLC data is mapped into the UNS naming and context model</div>
+    <div class="step"><b>5 · UNS Broker</b>Contextualized data is published to the MQTT broker</div>
+    <div class="step"><b>6 · Processing &amp; Use</b>Node-RED or analytics processes data and alarms for application subscriptions</div>
+  </div>
+
+  <h2>Implementation Scope by Stage</h2>
+
+  <div class="stage">
+    <h3><span class="num">1</span>Field Layer</h3>
+    <ul class="clean">
+      <li>Confirm monitoring use cases, measurement points, ranges, accuracy, sampling needs and environmental constraints.</li>
+      <li>Select and procure the <b>new Inovance PLC, electrical cabinet, power/network components and IoT sensors</b>.</li>
+      <li>Assess whether <b>analog or RS-485</b> is more suitable for each sensor, considering cost, wiring distance, noise immunity, diagnostics, update rate, maintainability and available PLC interfaces.</li>
+      <li>Install the PLC cabinet and sensors, complete wiring, network connection, electrical checks and commissioning.</li>
+      <li>Complete field-level checks for sensor power, wiring, signal stability and physical installation quality.</li>
+    </ul>
+    <div class="note teal">
+      <b>Confirmed responsibility:</b> sensor selection, electrical cabinet work and field installation will be handled
+      jointly by the <b>Local Plant Team + Supplier</b>.
+    </div>
+  </div>
+
+  <div class="stage">
+    <h3><span class="num">2</span>PLC Layer</h3>
+    <ul class="clean">
+      <li>Configure the Inovance PLC interfaces for the selected analog channels and/or RS-485 devices.</li>
+      <li>Configure sensor addresses/channels, scaling, units, polling intervals, communication-error handling and PLC tags.</li>
+      <li>Implement PLC polling and data structuring without introducing unnecessary changes to the existing process PLCs.</li>
+      <li>Validate PLC values, quality and update behavior against expected sensor readings and operating conditions.</li>
+      <li>Document PLC code, tags, communication settings and maintenance procedures.</li>
+    </ul>
+    <div class="decision">
+      <b>OWNERSHIP MUST BE CONFIRMED:</b> Global Engineering currently manages process PLC tags. The project must decide
+      whether the local factory will have trained resources to engineer and maintain the new IoT PLC, sensor configuration
+      and tags, or whether Global Engineering will retain this responsibility.
+    </div>
+  </div>
+
+  <div class="stage">
+    <h3><span class="num">3</span>Edge Collection</h3>
+    <ul class="clean">
+      <li>Establish network and protocol connectivity from <b>Litmus Edge</b> to the Inovance PLC.</li>
+      <li>Configure PLC tag acquisition, collection frequency, quality indicators, timestamps and reconnect behavior.</li>
+      <li>Test connection stability, collection completeness, timestamp consistency and data quality.</li>
+      <li>Define operational monitoring for PLC communication loss, stale values, bad quality and edge-collection failures.</li>
+    </ul>
+    <div class="decision">
+      <b>OWNERSHIP MUST BE CONFIRMED:</b> align whether PLC-to-Litmus integration and ongoing connection support belong
+      to the local factory, the PDH Central Team, or a jointly operated support model. Installation responsibility,
+      remote access, credentials, change approval and incident support must be explicit.
+    </div>
+  </div>
+
+  <div class="stage">
+    <h3><span class="num">4</span>Contextualization</h3>
+    <ul class="clean">
+      <li>Map raw PLC tags to the required <b>Unified Namespace (UNS)</b> hierarchy and naming convention.</li>
+      <li>Add context such as plant, MU, HPT, machine, component, sensor, measurement, engineering unit and data-quality status.</li>
+      <li>Normalize tag names, units, timestamps and payload structures before publication.</li>
+      <li>Validate that every required data point has complete, consistent and application-ready context.</li>
+    </ul>
+    <div class="decision">
+      <b>OWNERSHIP MUST BE CONFIRMED:</b> the factory and PDH Central Team must align who creates and approves UNS mappings,
+      who configures Litmus contextualization, and who owns naming standards and later changes. Without one accountable
+      owner and an approval process, inconsistent context will make downstream applications unreliable.
+    </div>
+  </div>
+
+  <div class="stage">
+    <h3><span class="num">5</span>UNS Broker</h3>
+    <ul class="clean">
+      <li>Publish contextualized data to the <b>MQTT broker</b> using governed UNS topics and payload schemas.</li>
+      <li>Configure topic access, retained-message behavior, quality handling and schema/version management.</li>
+      <li>Validate message delivery, topic correctness, payload completeness and subscriber access.</li>
+      <li>Monitor publishing failures, broker connectivity, stale topics and abnormal message rates.</li>
+    </ul>
+    <div class="decision">
+      <b>OWNERSHIP MUST BE CONFIRMED:</b> define who configures and supports UNS publication, manages topic permissions
+      and schema changes, and resolves publishing or broker-side incidents between the Local Plant Team and PDH Central Team.
+    </div>
+  </div>
+
+  <div class="stage">
+    <h3><span class="num">6</span>Processing &amp; Use</h3>
+    <ul class="clean">
+      <li>Use <b>Node-RED, PDH analytics or another agreed processing service</b> to validate, transform, aggregate and combine UNS data.</li>
+      <li>Configure alarm thresholds and logic, including alarm trigger, persistence/debounce and alarm recovery behavior.</li>
+      <li>Publish processed measurements, derived values, alarm triggers and alarm recoveries back to governed MQTT topics for application subscription.</li>
+      <li>Preserve <b>full-frequency detailed data during alarm periods</b> to support diagnosis and alarm-impact analysis.</li>
+      <li>Configure <b>downsampling/compression for non-alarm periods</b> so long-term trends can be retained efficiently.</li>
+      <li>Monitor processing jobs and alarm rules, including failures, delayed data, missing inputs and configuration changes.</li>
+    </ul>
+    <div class="decision">
+      <b>RESOURCE AND OWNERSHIP MUST BE CONFIRMED:</b> decide who builds, validates, deploys and maintains processing flows,
+      alarm logic, thresholds, alarm-period detail retention and non-alarm downsampling. The responsible team also needs
+      capacity for ongoing tuning when sensors, machines, use cases or operating conditions change.
+    </div>
+  </div>
+
+  <h2>Responsibility Decisions Required</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30%;">Work Package</th>
+        <th style="width:28%;">Owner</th>
+        <th style="width:42%;">Decision Needed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Sensor selection, cabinet and field installation</td>
+        <td class="owner-confirmed">Local Plant Team + Supplier</td>
+        <td>Jointly handle sensor selection, cabinet work and field installation.</td>
+      </tr>
+      <tr>
+        <td>Inovance PLC programming, polling and tag management</td>
+        <td class="owner-unconfirmed">Local Plant Team / Global Engineering</td>
+        <td>Decide whether local capability will be established or central governance will continue.</td>
+      </tr>
+      <tr>
+        <td>Litmus Edge connectivity and data acquisition</td>
+        <td class="owner-unconfirmed">Local Plant Team / PDH Central Team / Shared</td>
+        <td>Define who configures, supports and troubleshoots PLC-to-edge communication.</td>
+      </tr>
+      <tr>
+        <td>Data contextualization and UNS mapping</td>
+        <td class="owner-unconfirmed">PDH Central Team</td>
+        <td>Assign mapping execution, naming approval and context change control.</td>
+      </tr>
+      <tr>
+        <td>UNS broker publication</td>
+        <td class="owner-unconfirmed">PDH Central Team</td>
+        <td>Assign topic, payload, permission, publishing support and schema governance ownership.</td>
+      </tr>
+      <tr>
+        <td>Processing, alarm configuration and data retention</td>
+        <td class="owner-unconfirmed">PDH Central Team</td>
+        <td>Confirm processing and alarm build/run ownership, plus alarm-detail retention, non-alarm downsampling and ongoing tuning resources.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Key Alignment Questions</h2>
+  <div class="card">
+    <ul class="clean">
+      <li><b>Local versus central ownership:</b> which activities require local factory capability, and which remain under Global Engineering or the PDH Central Team?</li>
+      <li><b>Engineering governance:</b> who approves PLC code, tags, polling rates, UNS mappings, processing logic and alarm-rule changes?</li>
+      <li><b>Analog versus RS-485:</b> what selection criteria and reference architecture will be used for each sensor class?</li>
+      <li><b>Support model:</b> who owns incidents at each boundary—sensor, PLC, network, Litmus Edge, UNS broker and processing layer?</li>
+      <li><b>Resource commitment:</b> which named teams have capacity for initial delivery and long-term maintenance?</li>
+      <li><b>Data policy:</b> what sampling, alarm-detail window, downsampling and retention rules apply to each use case?</li>
+      <li><b>Acceptance:</b> who signs off signal accuracy, data completeness, contextualization, alarm behavior and application readiness?</li>
+    </ul>
+    <div class="note">
+      <b>Critical point:</b> the technical flow crosses factory automation, PDH, data-platform and application boundaries.
+      Hardware selection alone does not complete the case. Named owners, interfaces, support procedures and ongoing
+      engineering resources must be agreed before scaling beyond a pilot.
+    </div>
+  </div>
+
+  <h2>Expected Outcome</h2>
+  <div class="card">
+    <p class="lead" style="margin:0;">
+      A lower-cost, lower-impact IoT monitoring path that avoids unnecessary modification of process PLCs, while delivering
+      governed and contextualized sensor data, processed values, alarm events, full-detail alarm-period evidence and efficient
+      long-term trend data through PDH and the UNS broker.
+    </p>
+    <span class="benefit">Benefit: lower process-system impact · flexible IoT expansion · governed UNS data · reusable application subscriptions</span>
+  </div>
+
+  <footer>
+    RTMC &amp; RTEM · New PLC to PDH Connection Case — Design/Scoping stage, subject to ownership and architecture alignment.
+  </footer>
+
+</div>
+</body>
+</html>

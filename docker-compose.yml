@@ -53,11 +53,15 @@ services:
       - backend
       - frontend
     ports:
-      - "18080:80"
+      - "${APP_PORT:-38080}:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
 volumes:
   pgdata:
+    name: rtxx_pcvc_pgdata
+    external: true
   backend_secrets:
   backend_uploads:
+    name: rtxx_pcvc_backend_uploads
+    external: true

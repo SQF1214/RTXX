@@ -1,0 +1,16 @@
+【通知】${title}
+
+ ${title}产生，请您尽快提供远程支持或协调资源配合现场问题处置。
+
+报警基本信息：
+    报警名称：  ${title}
+    报警等级：  ${level}
+    设备名称：  ${equipment}
+    部件名称：  ${part}
+    子部件名称：${subPart}
+    传感器数据触发时间：${triggerTime}
+    触发数据：${triggerCondition}
+    阈值要求：${threshold}
+
+报警处置过程：
+${comments}

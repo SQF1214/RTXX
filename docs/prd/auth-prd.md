@@ -76,7 +76,7 @@ On startup `scripts/seed.py` creates an admin account if the email does not
 already exist:
 
 - Email: `SEED_ADMIN_EMAIL` (default `admin@example.com`).
-- Password: `SEED_ADMIN_PASSWORD` (default `admin12345`), stored hashed.
+- Password: `SEED_ADMIN_PASSWORD` (default `admin123`), stored hashed.
 - Full name: `Administrator`; role: `admin`; active: true.
 
 > SECURITY: the default seed password is for local/dev only and must be overridden

@@ -8,8 +8,18 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
+from app.models.equipment_sensor import (
+    EquipmentAlarmRule,
+    EquipmentAlarmRuleSample,
+    EquipmentSensorDataPoint,
+)
 from app.models.master_data import HighPerformanceTeam, Machine, ManufacturingUnit, Plant
 from app.models.simulator import AlarmEvent, AlarmInvestigation, AlarmWhyWhy, KpiAlarmThreshold, KpiDataPoint, KpiDefinition
+from app.models.team_shift_arrangement import (
+    MachineCurrentTeam,
+    MachineCurrentTeamMember,
+    ShiftWorker,
+)
 from app.models.user import User
 from app.models.whywhy import (
     WhyWhyCountermeasureLevel,
@@ -21,7 +31,13 @@ from app.models.whywhy import (
     WhyWhyTaskKpi,
 )
 from app.schemas.simulator import (
+    AlarmHandlingPersonOut,
     AlarmEventOut,
+    AlarmCloseWithCauseIn,
+    AlarmDetailChartOut,
+    AlarmHandlingUpdateIn,
+    AlarmSeriesOut,
+    AlarmSeriesPointOut,
     AlarmInvestigationIn,
     AlarmInvestigationOut,
     AlarmWhyWhyIn,
@@ -29,6 +45,7 @@ from app.schemas.simulator import (
     AlarmWhyWhyReportStart,
     InvestigationListItemOut,
 )
+from app.services.alarm_checklist import resolve_alarm_checklist
 from app.services.kpi_metric import compute_series, descendant_kpi_ids
 from app.services.simulator import escalation_info
 from app.services.whywhy import (
@@ -82,7 +99,91 @@ def _resolve_location(db: Session, kpi: KpiDefinition) -> dict[str, str | None]:
     return location
 
 
-def _to_out(db: Session, event: AlarmEvent, kpi: KpiDefinition) -> AlarmEventOut:
+def _to_out(db: Session, event: AlarmEvent, kpi: KpiDefinition | None) -> AlarmEventOut:
+    handling_person = (
+        db.get(ShiftWorker, event.handling_person_id)
+        if event.handling_person_id is not None
+        else None
+    )
+    if kpi is None and event.kpi_definition_id is not None:
+        kpi = db.get(KpiDefinition, event.kpi_definition_id)
+    if kpi is None:
+        rule = db.get(EquipmentAlarmRule, event.equipment_alarm_rule_id)
+        if rule is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Alarm source no longer exists",
+            )
+        equipment = rule.equipment
+        function_location = equipment.function_location
+        machine = function_location.assignment.machine
+        hpt = machine.hpt
+        mu = hpt.manufacturing_unit
+        plant = mu.plant
+        ref_ts = event.last_triggered_at or event.triggered_at
+        yellow_value = (
+            rule.warn_high if event.kind == "high" else rule.warn_low
+        )
+        red_value = rule.crit_high if event.kind == "high" else rule.crit_low
+        checklist_items, checklist_template_names = resolve_alarm_checklist(
+            db,
+            sensor_type_id=rule.primary_sensor.sensor_type_id,
+            alert_type_id=rule.alert_type_id,
+        )
+        return AlarmEventOut(
+            id=event.id,
+            kpi_definition_id=None,
+            equipment_alarm_rule_id=rule.id,
+            source_type="equipment_sensor",
+            kpi_name=rule.name,
+            unit=rule.primary_sensor.unit or "",
+            kind=event.kind,
+            severity=event.severity,
+            threshold_value=event.threshold_value,
+            value=event.value,
+            status=event.status,
+            triggered_at=event.triggered_at,
+            kpi_date=ref_ts.date().isoformat(),
+            trigger_kind=rule.trigger_mode,
+            escalation_count=rule.trigger_count,
+            escalation_window=rule.trigger_window_minutes,
+            yellow_value=yellow_value,
+            red_value=red_value,
+            acknowledged_at=event.acknowledged_at,
+            closed_at=event.closed_at,
+            resolution_type=event.resolution_type,
+            closure_cause=event.closure_cause,
+            handling_person_id=event.handling_person_id,
+            handling_person_name=(
+                handling_person.name if handling_person is not None else None
+            ),
+            handling_person_code=(
+                handling_person.worker_code if handling_person is not None else None
+            ),
+            checklist_data=event.checklist_data or {},
+            checklist_items=checklist_items,
+            checklist_template_names=checklist_template_names,
+            handling_description=event.handling_description,
+            root_cause=event.root_cause,
+            required_action=event.required_action,
+            breach_count=event.breach_count,
+            last_value=event.last_value,
+            last_triggered_at=event.last_triggered_at,
+            recovered_at=event.recovered_at,
+            owner_kind="machine",
+            plant_name=plant.name,
+            mu_name=mu.name,
+            hpt_name=hpt.name,
+            machine_code=machine.machine_id,
+            machine_name=machine.name,
+            function_location_name=function_location.name,
+            equipment_name=equipment.name,
+            primary_sensor_name=rule.primary_sensor.name,
+            secondary_sensor_name=(
+                rule.secondary_sensor.name if rule.secondary_sensor else None
+            ),
+            whywhy_report_id=event.whywhy_report_id,
+        )
     location = _resolve_location(db, kpi)
     report_status: str | None = None
     report_title: str | None = None
@@ -119,6 +220,8 @@ def _to_out(db: Session, event: AlarmEvent, kpi: KpiDefinition) -> AlarmEventOut
     return AlarmEventOut(
         id=event.id,
         kpi_definition_id=event.kpi_definition_id,
+        equipment_alarm_rule_id=None,
+        source_type="kpi",
         kpi_name=kpi.name,
         unit=kpi.unit,
         kind=event.kind,
@@ -136,6 +239,17 @@ def _to_out(db: Session, event: AlarmEvent, kpi: KpiDefinition) -> AlarmEventOut
         acknowledged_at=event.acknowledged_at,
         closed_at=event.closed_at,
         resolution_type=event.resolution_type,
+        closure_cause=event.closure_cause,
+        handling_person_id=event.handling_person_id,
+        handling_person_name=(
+            handling_person.name if handling_person is not None else None
+        ),
+        handling_person_code=(
+            handling_person.worker_code if handling_person is not None else None
+        ),
+        checklist_data=event.checklist_data or {},
+        handling_description=event.handling_description,
+        root_cause=event.root_cause,
         required_action=event.required_action,
         breach_count=event.breach_count,
         last_value=event.last_value,
@@ -155,19 +269,30 @@ def _to_out(db: Session, event: AlarmEvent, kpi: KpiDefinition) -> AlarmEventOut
 
 @router.get("/alarms", response_model=list[AlarmEventOut])
 def list_alarms(
-    status_filter: str | None = Query(default=None, alias="status", pattern="^(open|acknowledged|closed)$"),
+    status_filter: str | None = Query(
+        default=None,
+        alias="status",
+        pattern="^(open|acknowledged|to_be_closed|closed)$",
+    ),
     limit: int = Query(default=100, ge=1, le=100),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> list[AlarmEventOut]:
-    q = select(AlarmEvent, KpiDefinition).join(
-        KpiDefinition, AlarmEvent.kpi_definition_id == KpiDefinition.id
-    )
+    q = select(AlarmEvent)
     if status_filter is not None:
         q = q.where(AlarmEvent.status == status_filter)
     q = q.order_by(AlarmEvent.triggered_at.desc()).limit(limit)
-    rows = db.execute(q).all()
-    return [_to_out(db, event, kpi) for event, kpi in rows]
+    events = db.scalars(q).all()
+    return [
+        _to_out(
+            db,
+            event,
+            db.get(KpiDefinition, event.kpi_definition_id)
+            if event.kpi_definition_id is not None
+            else None,
+        )
+        for event in events
+    ]
 
 
 @router.post("/alarms/{alarm_id}/acknowledge", response_model=AlarmEventOut)
@@ -179,12 +304,116 @@ def acknowledge_alarm(
     event = db.get(AlarmEvent, alarm_id)
     if event is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alarm event not found")
-    if event.status != "acknowledged":
+    if event.status == "open":
         event.status = "acknowledged"
         event.acknowledged_at = datetime.now(tz=timezone.utc)
         db.commit()
         db.refresh(event)
-    kpi = db.get(KpiDefinition, event.kpi_definition_id)
+    kpi = (
+        db.get(KpiDefinition, event.kpi_definition_id)
+        if event.kpi_definition_id is not None
+        else None
+    )
+    return _to_out(db, event, kpi)
+
+
+def _alarm_machine_id(db: Session, event: AlarmEvent) -> int | None:
+    if event.equipment_alarm_rule_id is not None:
+        rule = db.get(EquipmentAlarmRule, event.equipment_alarm_rule_id)
+        if rule is not None:
+            return rule.equipment.function_location.assignment.machine_id
+    if event.kpi_definition_id is not None:
+        kpi = db.get(KpiDefinition, event.kpi_definition_id)
+        if kpi is not None:
+            return kpi.machine_id
+    return None
+
+
+@router.get(
+    "/alarms/{alarm_id}/handling-people",
+    response_model=list[AlarmHandlingPersonOut],
+)
+def list_alarm_handling_people(
+    alarm_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> list[AlarmHandlingPersonOut]:
+    event = _get_event_or_404(db, alarm_id)
+    machine_id = _alarm_machine_id(db, event)
+    if machine_id is None:
+        return []
+    rows = db.execute(
+        select(ShiftWorker, MachineCurrentTeam.team_code)
+        .join(
+            MachineCurrentTeamMember,
+            MachineCurrentTeamMember.worker_id == ShiftWorker.id,
+        )
+        .join(
+            MachineCurrentTeam,
+            MachineCurrentTeam.machine_id
+            == MachineCurrentTeamMember.machine_id,
+        )
+        .where(MachineCurrentTeam.machine_id == machine_id)
+        .order_by(ShiftWorker.worker_code)
+    ).all()
+    return [
+        AlarmHandlingPersonOut(
+            id=worker.id,
+            worker_code=worker.worker_code,
+            name=worker.name,
+            team_code=team_code,
+        )
+        for worker, team_code in rows
+    ]
+
+
+def _is_current_team_member(
+    db: Session, machine_id: int, worker_id: int
+) -> bool:
+    return (
+        db.scalar(
+            select(MachineCurrentTeamMember.worker_id).where(
+                MachineCurrentTeamMember.machine_id == machine_id,
+                MachineCurrentTeamMember.worker_id == worker_id,
+            )
+        )
+        is not None
+    )
+
+
+@router.put("/alarms/{alarm_id}/handling", response_model=AlarmEventOut)
+def update_alarm_handling(
+    alarm_id: int,
+    payload: AlarmHandlingUpdateIn,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> AlarmEventOut:
+    event = _get_event_or_404(db, alarm_id)
+    if event.status == "closed":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A closed alarm cannot be updated",
+        )
+    machine_id = _alarm_machine_id(db, event)
+    if payload.handling_person_id is not None:
+        if machine_id is None or not _is_current_team_member(
+            db, machine_id, payload.handling_person_id
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Select a confirmed member of this Machine's current Team",
+            )
+    event.handling_person_id = payload.handling_person_id
+    event.checklist_data = payload.checklist_data
+    event.handling_description = (payload.description or "").strip() or None
+    event.root_cause = (payload.root_cause or "").strip() or None
+    db.commit()
+    db.refresh(event)
+    kpi = (
+        db.get(KpiDefinition, event.kpi_definition_id)
+        if event.kpi_definition_id is not None
+        else None
+    )
     return _to_out(db, event, kpi)
 
 
@@ -202,8 +431,144 @@ def get_alarm(
     _: User = Depends(get_current_user),
 ) -> AlarmEventOut:
     event = _get_event_or_404(db, alarm_id)
-    kpi = db.get(KpiDefinition, event.kpi_definition_id)
+    kpi = (
+        db.get(KpiDefinition, event.kpi_definition_id)
+        if event.kpi_definition_id is not None
+        else None
+    )
     return _to_out(db, event, kpi)
+
+
+@router.get("/alarms/{alarm_id}/chart", response_model=AlarmDetailChartOut)
+def get_alarm_chart(
+    alarm_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> AlarmDetailChartOut:
+    event = _get_event_or_404(db, alarm_id)
+    start = event.triggered_at - timedelta(minutes=5)
+    end = (
+        event.recovered_at + timedelta(minutes=5)
+        if event.recovered_at is not None
+        else datetime.now(tz=timezone.utc)
+    )
+    if event.kpi_definition_id is not None:
+        kpi = db.get(KpiDefinition, event.kpi_definition_id)
+        if kpi is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Alarm KPI not found"
+            )
+        points = db.scalars(
+            select(KpiDataPoint)
+            .where(
+                KpiDataPoint.kpi_definition_id == kpi.id,
+                KpiDataPoint.timestamp >= start,
+                KpiDataPoint.timestamp <= end,
+            )
+            .order_by(KpiDataPoint.timestamp)
+        ).all()
+        threshold = db.scalar(
+            select(KpiAlarmThreshold).where(
+                KpiAlarmThreshold.kpi_definition_id == kpi.id
+            )
+        )
+        return AlarmDetailChartOut(
+            start=start,
+            end=end,
+            source_type="kpi",
+            series=[
+                AlarmSeriesOut(
+                    name=kpi.name,
+                    unit=kpi.unit,
+                    expected_interval_seconds=kpi.frequency_seconds,
+                    points=[
+                        AlarmSeriesPointOut(timestamp=point.timestamp, value=point.value)
+                        for point in points
+                    ],
+                )
+            ],
+            warn_low=threshold.warn_low if threshold else None,
+            warn_high=threshold.warn_high if threshold else None,
+            crit_low=threshold.crit_low if threshold else None,
+            crit_high=threshold.crit_high if threshold else None,
+        )
+
+    rule = db.get(EquipmentAlarmRule, event.equipment_alarm_rule_id)
+    if rule is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment alarm rule not found",
+        )
+
+    def sensor_series(sensor_id: int, name: str, unit: str, frequency: int):
+        points = db.scalars(
+            select(EquipmentSensorDataPoint)
+            .where(
+                EquipmentSensorDataPoint.equipment_sensor_id == sensor_id,
+                EquipmentSensorDataPoint.timestamp >= start,
+                EquipmentSensorDataPoint.timestamp <= end,
+            )
+            .order_by(EquipmentSensorDataPoint.timestamp)
+        ).all()
+        return AlarmSeriesOut(
+            name=name,
+            unit=unit,
+            expected_interval_seconds=frequency,
+            points=[
+                AlarmSeriesPointOut(timestamp=point.timestamp, value=point.value)
+                for point in points
+            ],
+        )
+
+    primary = rule.primary_sensor
+    series = [
+        sensor_series(
+            primary.id,
+            primary.name,
+            primary.unit or "",
+            primary.frequency_seconds,
+        )
+    ]
+    if rule.secondary_sensor is not None:
+        secondary = rule.secondary_sensor
+        series.append(
+            sensor_series(
+                secondary.id,
+                secondary.name,
+                secondary.unit or "",
+                secondary.frequency_seconds,
+            )
+        )
+        samples = db.scalars(
+            select(EquipmentAlarmRuleSample)
+            .where(
+                EquipmentAlarmRuleSample.equipment_alarm_rule_id == rule.id,
+                EquipmentAlarmRuleSample.timestamp >= start,
+                EquipmentAlarmRuleSample.timestamp <= end,
+            )
+            .order_by(EquipmentAlarmRuleSample.timestamp)
+        ).all()
+        series.append(
+            AlarmSeriesOut(
+                name=f"|{primary.name} - {secondary.name}|",
+                unit=primary.unit or "",
+                expected_interval_seconds=primary.frequency_seconds,
+                points=[
+                    AlarmSeriesPointOut(timestamp=sample.timestamp, value=sample.value)
+                    for sample in samples
+                ],
+            )
+        )
+    return AlarmDetailChartOut(
+        start=start,
+        end=end,
+        source_type="equipment_sensor",
+        series=series,
+        warn_low=rule.warn_low,
+        warn_high=rule.warn_high,
+        crit_low=rule.crit_low,
+        crit_high=rule.crit_high,
+    )
 
 
 @router.post("/alarms/{alarm_id}/close", response_model=AlarmEventOut)
@@ -230,7 +595,46 @@ def quick_close_alarm(
         event.closed_at = now
         db.commit()
         db.refresh(event)
-    kpi = db.get(KpiDefinition, event.kpi_definition_id)
+    kpi = (
+        db.get(KpiDefinition, event.kpi_definition_id)
+        if event.kpi_definition_id is not None
+        else None
+    )
+    return _to_out(db, event, kpi)
+
+
+@router.post("/alarms/{alarm_id}/close-with-cause", response_model=AlarmEventOut)
+def close_alarm_with_cause(
+    alarm_id: int,
+    payload: AlarmCloseWithCauseIn,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> AlarmEventOut:
+    event = _get_event_or_404(db, alarm_id)
+    if event.recovered_at is None or event.status != "to_be_closed":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The alarm cannot close before its recovery condition is satisfied",
+        )
+    root_cause = (event.root_cause or "").strip()
+    if not root_cause:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Save Root Cause before closing the alarm",
+        )
+    now = datetime.now(tz=timezone.utc)
+    event.status = "closed"
+    event.closure_cause = root_cause
+    event.resolution_type = "quick_close"
+    event.acknowledged_at = event.acknowledged_at or now
+    event.closed_at = now
+    db.commit()
+    db.refresh(event)
+    kpi = (
+        db.get(KpiDefinition, event.kpi_definition_id)
+        if event.kpi_definition_id is not None
+        else None
+    )
     return _to_out(db, event, kpi)
 
 
@@ -448,7 +852,11 @@ def start_why_why_report(
         # Pre-select the report's analysis machines from the alarm's owner (editable
         # later): a machine-level alarm → that machine; an HPT-level alarm → all
         # machines under that HPT. Also record the triggering alarm as free text.
-        kpi = db.get(KpiDefinition, event.kpi_definition_id)
+        kpi = (
+            db.get(KpiDefinition, event.kpi_definition_id)
+            if event.kpi_definition_id is not None
+            else None
+        )
         if kpi is not None:
             allowed = {o["id"] for o in md_machine_options(db, report.failure_mode_id)}
             target_machine_ids: list[int] = []
@@ -480,7 +888,11 @@ def start_why_why_report(
 
     db.commit()
     db.refresh(event)
-    kpi = db.get(KpiDefinition, event.kpi_definition_id)
+    kpi = (
+        db.get(KpiDefinition, event.kpi_definition_id)
+        if event.kpi_definition_id is not None
+        else None
+    )
     return _to_out(db, event, kpi)
 
 
@@ -502,7 +914,11 @@ def unlink_why_why_report(
         event.resolution_type = None
     db.commit()
     db.refresh(event)
-    kpi = db.get(KpiDefinition, event.kpi_definition_id)
+    kpi = (
+        db.get(KpiDefinition, event.kpi_definition_id)
+        if event.kpi_definition_id is not None
+        else None
+    )
     return _to_out(db, event, kpi)
 
 

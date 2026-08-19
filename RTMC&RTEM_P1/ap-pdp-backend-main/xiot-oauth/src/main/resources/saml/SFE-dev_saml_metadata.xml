@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" ID="SFE-dev_sp" entityID="SFE-dev:sp"><ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:SignedInfo><ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/><ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/><ds:Reference URI="#SFE-dev_sp"><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/><ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1"/><ds:DigestValue>gd5zLNWxAsbeU6ExSIgjfReb0NA=</ds:DigestValue></ds:Reference></ds:SignedInfo><ds:SignatureValue>WbK4MjCJa15SBLscDEFdn5fh/SkNPvszoOFh1a5trWhEUYkgts5vOynCsOC2DS/BgjbioLd0SOPRIbSAfk2uRSo9XyZjvkFn56SJ98JJG/V1CFr17k6hOewzY/1stGWpw8sH0+Y15I565yepvLdVxi+uWzFXKkLB46TYj6qYCu93TY66AZgiH3iEWVwGcH6udChNV/n49vxXxLgErgYtqn4JHnp8GA4r5kcH0gUG49w49Tozw6oTWgwcqDxyrTjiclqHu3VI6w0lDOSoJXwyjecPQVWf7MPVRvhV1emW4b2aW2ou94r5oRIhVyY10uW7XemjvFY33RNAclqlWGpmKg==</ds:SignatureValue><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIDeTCCAmGgAwIBAgIELcaYajANBgkqhkiG9w0BAQsFADBsMRAwDgYDVQQGEwdVbmtub3duMRAw
+DgYDVQQIEwdVbmtub3duMRAwDgYDVQQHEwdVbmtub3duMRAwDgYDVQQKEwdVbmtub3duMRAwDgYD
+VQQLEwdVbmtub3duMRAwDgYDVQQDEwdVbmtub3duMCAXDTIzMDYxMjAzMTM1NFoYDzIxMjMwNTE5
+MDMxMzU0WjBsMRAwDgYDVQQGEwdVbmtub3duMRAwDgYDVQQIEwdVbmtub3duMRAwDgYDVQQHEwdV
+bmtub3duMRAwDgYDVQQKEwdVbmtub3duMRAwDgYDVQQLEwdVbmtub3duMRAwDgYDVQQDEwdVbmtu
+b3duMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkH8I+A38emlLNiovnfDymBEr/mli
+a2xodu5RtMIZ1hqoqslUYmp8ZM9VIYGzE5uLdp9+6J9IUStsLnZ+lfiPcWQ0xNN1fnUDTYuKFwdM
+0mAFDlaeDMe8K9Myx2NdNtptgCeaproxuA0M1Iet4fOJX/ZbIvr5CHjwter+QfFEDOhwBf/xNII3
+u/RZTo6i4lEu+084DYgxuodW40vem7ifhSbSs4M5D2AlV6o7k3OHqFD57Dm2/FFOVyZazdIDszyC
+S6mWxPUiLdKX7rQseLj6vSQPNAx7qfH5ksyV4U3M9xaSJQIyLXNL7RCTfh21eP+klKm72wg8EEAP
+nuTFTe/0iwIDAQABoyEwHzAdBgNVHQ4EFgQUjUVxdk3HLAoYatGvXQmKJVhYgyowDQYJKoZIhvcN
+AQELBQADggEBAFzrAVLIaouHnBAVXnG2H1LCUKZhz1cZLMJh7jYZzAjsUlv7QdvaXASWkFs8Fe2g
+6jSLqh8gFEO8kXNXEGCFQJ+nfo2vizBDPZ3VIklcqtx+UFjaEGOnHBfa+xKe9NVRe5dstSq5vUIp
+ltecPs/NnPIluPP/j1gfAwTBMdgtYFnni9c6Amgg67gbe2xh2yKOsMe9EMGRffdVJ+jr8emFKJx3
+ZVF7rtZRNPjK+PGlEj+6TTBO2YNMzW+C6GW6Ly10OG/8gf6t6JbISuJ9poIL6Re49NH9mbv2Vb9d
+TP1y9+Ds4l8q6k6bNvmX1FHr+1BJRDyw/QcWEfpCcFRPN4oGaJ8=</ds:X509Certificate></ds:X509Data></ds:KeyInfo></ds:Signature><md:SPSSODescriptor AuthnRequestsSigned="true" WantAssertionsSigned="true" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol"><md:KeyDescriptor use="signing"><ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:X509Data><ds:X509Certificate>MIIDeTCCAmGgAwIBAgIELcaYajANBgkqhkiG9w0BAQsFADBsMRAwDgYDVQQGEwdVbmtub3duMRAw
+DgYDVQQIEwdVbmtub3duMRAwDgYDVQQHEwdVbmtub3duMRAwDgYDVQQKEwdVbmtub3duMRAwDgYD
+VQQLEwdVbmtub3duMRAwDgYDVQQDEwdVbmtub3duMCAXDTIzMDYxMjAzMTM1NFoYDzIxMjMwNTE5
+MDMxMzU0WjBsMRAwDgYDVQQGEwdVbmtub3duMRAwDgYDVQQIEwdVbmtub3duMRAwDgYDVQQHEwdV
+bmtub3duMRAwDgYDVQQKEwdVbmtub3duMRAwDgYDVQQLEwdVbmtub3duMRAwDgYDVQQDEwdVbmtu
+b3duMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkH8I+A38emlLNiovnfDymBEr/mli
+a2xodu5RtMIZ1hqoqslUYmp8ZM9VIYGzE5uLdp9+6J9IUStsLnZ+lfiPcWQ0xNN1fnUDTYuKFwdM
+0mAFDlaeDMe8K9Myx2NdNtptgCeaproxuA0M1Iet4fOJX/ZbIvr5CHjwter+QfFEDOhwBf/xNII3
+u/RZTo6i4lEu+084DYgxuodW40vem7ifhSbSs4M5D2AlV6o7k3OHqFD57Dm2/FFOVyZazdIDszyC
+S6mWxPUiLdKX7rQseLj6vSQPNAx7qfH5ksyV4U3M9xaSJQIyLXNL7RCTfh21eP+klKm72wg8EEAP
+nuTFTe/0iwIDAQABoyEwHzAdBgNVHQ4EFgQUjUVxdk3HLAoYatGvXQmKJVhYgyowDQYJKoZIhvcN
+AQELBQADggEBAFzrAVLIaouHnBAVXnG2H1LCUKZhz1cZLMJh7jYZzAjsUlv7QdvaXASWkFs8Fe2g
+6jSLqh8gFEO8kXNXEGCFQJ+nfo2vizBDPZ3VIklcqtx+UFjaEGOnHBfa+xKe9NVRe5dstSq5vUIp
+ltecPs/NnPIluPP/j1gfAwTBMdgtYFnni9c6Amgg67gbe2xh2yKOsMe9EMGRffdVJ+jr8emFKJx3
+ZVF7rtZRNPjK+PGlEj+6TTBO2YNMzW+C6GW6Ly10OG/8gf6t6JbISuJ9poIL6Re49NH9mbv2Vb9d
+TP1y9+Ds4l8q6k6bNvmX1FHr+1BJRDyw/QcWEfpCcFRPN4oGaJ8=</ds:X509Certificate></ds:X509Data></ds:KeyInfo></md:KeyDescriptor><md:KeyDescriptor use="encryption"><ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:X509Data><ds:X509Certificate>MIIDeTCCAmGgAwIBAgIELcaYajANBgkqhkiG9w0BAQsFADBsMRAwDgYDVQQGEwdVbmtub3duMRAw
+DgYDVQQIEwdVbmtub3duMRAwDgYDVQQHEwdVbmtub3duMRAwDgYDVQQKEwdVbmtub3duMRAwDgYD
+VQQLEwdVbmtub3duMRAwDgYDVQQDEwdVbmtub3duMCAXDTIzMDYxMjAzMTM1NFoYDzIxMjMwNTE5
+MDMxMzU0WjBsMRAwDgYDVQQGEwdVbmtub3duMRAwDgYDVQQIEwdVbmtub3duMRAwDgYDVQQHEwdV
+bmtub3duMRAwDgYDVQQKEwdVbmtub3duMRAwDgYDVQQLEwdVbmtub3duMRAwDgYDVQQDEwdVbmtu
+b3duMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkH8I+A38emlLNiovnfDymBEr/mli
+a2xodu5RtMIZ1hqoqslUYmp8ZM9VIYGzE5uLdp9+6J9IUStsLnZ+lfiPcWQ0xNN1fnUDTYuKFwdM
+0mAFDlaeDMe8K9Myx2NdNtptgCeaproxuA0M1Iet4fOJX/ZbIvr5CHjwter+QfFEDOhwBf/xNII3
+u/RZTo6i4lEu+084DYgxuodW40vem7ifhSbSs4M5D2AlV6o7k3OHqFD57Dm2/FFOVyZazdIDszyC
+S6mWxPUiLdKX7rQseLj6vSQPNAx7qfH5ksyV4U3M9xaSJQIyLXNL7RCTfh21eP+klKm72wg8EEAP
+nuTFTe/0iwIDAQABoyEwHzAdBgNVHQ4EFgQUjUVxdk3HLAoYatGvXQmKJVhYgyowDQYJKoZIhvcN
+AQELBQADggEBAFzrAVLIaouHnBAVXnG2H1LCUKZhz1cZLMJh7jYZzAjsUlv7QdvaXASWkFs8Fe2g
+6jSLqh8gFEO8kXNXEGCFQJ+nfo2vizBDPZ3VIklcqtx+UFjaEGOnHBfa+xKe9NVRe5dstSq5vUIp
+ltecPs/NnPIluPP/j1gfAwTBMdgtYFnni9c6Amgg67gbe2xh2yKOsMe9EMGRffdVJ+jr8emFKJx3
+ZVF7rtZRNPjK+PGlEj+6TTBO2YNMzW+C6GW6Ly10OG/8gf6t6JbISuJ9poIL6Re49NH9mbv2Vb9d
+TP1y9+Ds4l8q6k6bNvmX1FHr+1BJRDyw/QcWEfpCcFRPN4oGaJ8=</ds:X509Certificate></ds:X509Data></ds:KeyInfo></md:KeyDescriptor><md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://dev-be-sfe.goodyear.com.cn/sfe-api-business/saml/SingleLogout"/><md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://dev-be-sfe.goodyear.com.cn/sfe-api-business/saml/SingleLogout"/><md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress</md:NameIDFormat><md:NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</md:NameIDFormat><md:NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:persistent</md:NameIDFormat><md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</md:NameIDFormat><md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:X509SubjectName</md:NameIDFormat><md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://dev-be-sfe.goodyear.com.cn/sfe-api-business/saml/SSO" index="0" isDefault="true"/><md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Artifact" Location="https://dev-be-sfe.goodyear.com.cn/sfe-api-business/saml/SSO" index="1"/></md:SPSSODescriptor></md:EntityDescriptor>

@@ -331,6 +331,7 @@ def create_derived_kpi(
         name=name,
         unit=payload.unit,
         value_type=payload.value_type,
+        zero_handling=payload.zero_handling,
         higher_better=payload.higher_better,
         source_type="computed",
         computation_kind=payload.computation_kind,
@@ -390,6 +391,7 @@ def update_derived_kpi(
     kpi.name = name
     kpi.unit = payload.unit
     kpi.value_type = payload.value_type
+    kpi.zero_handling = payload.zero_handling
     kpi.higher_better = payload.higher_better
     kpi.agg_method = payload.agg_method
     kpi.temporal_period = temporal_period

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+
+  <!-- 镜像仓库配置（按优先级排序） -->
+  <mirrors>
+    <!-- 1. 阿里云镜像（国内推荐） -->
+    <mirror>
+      <id>aliyun</id>
+      <name>Aliyun Maven Mirror</name>
+      <url>https://maven.aliyun.com/repository/public</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+
+    <!-- 2. 华为云镜像 -->
+    <mirror>
+      <id>huaweicloud</id>
+      <name>HuaweiCloud Maven Mirror</name>
+      <url>https://repo.huaweicloud.com/repository/maven/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+
+    <!-- 3. 腾讯云镜像 -->
+    <mirror>
+      <id>tencent</id>
+      <name>Tencent Maven Mirror</name>
+      <url>https://mirrors.cloud.tencent.com/nexus/repository/maven-public/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+
+    <!-- 4. Maven 官方中央仓库（备用） -->
+    <mirror>
+      <id>maven-central</id>
+      <name>Maven Central</name>
+      <url>https://repo.maven.apache.org/maven2</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+
+    <!-- 5. JBoss 仓库镜像 -->
+    <mirror>
+      <id>jboss</id>
+      <name>JBoss Repository</name>
+      <url>https://repository.jboss.org/nexus/content/repositories/public/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+
+    <!-- 6. Google 仓库镜像 -->
+    <mirror>
+      <id>google</id>
+      <name>Google Maven</name>
+      <url>https://maven.google.com/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+  </mirrors>
+
+  <!-- 显式声明中央仓库（即使被镜像覆盖也建议保留） -->
+  <profiles>
+    <profile>
+      <id>central-repo</id>
+      <repositories>
+        <repository>
+          <id>central</id>
+          <name>Maven Central</name>
+          <url>https://repo.maven.apache.org/maven2</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+      </repositories>
+    </profile>
+  </profiles>
+
+  <activeProfiles>
+    <activeProfile>central-repo</activeProfile>
+  </activeProfiles>
+</settings>

@@ -37,15 +37,13 @@ change set so it continues to describe the actual product behavior.
 - A floating **status label** on every machine that adapts to the **global zoom**
   level: a bare status dot when zoomed out, the dot + machine name when zoomed in
   (all machines toggle together, independent of view angle). Clicking the tag
-  opens a closable **status board** (看板) with KPIs and active alarms; several
+  opens a closable **status board** (看板) with legacy demo metrics and active alarms; several
   boards can be open at once. The zoom tiers keep name tags from stacking.
   *Status/alarm data is demo-only* (deterministic placeholder) until live
   telemetry is wired in.
-- A collapsible **plant performance board** overlay (top-right of the scene)
-  showing a demo snapshot of plant-wide KPIs — per-HPT performance, overall OEE,
-  inventory and quality — each compared against its target, with an on-target
-  count. It can be opened, collapsed and closed. *All figures are demo-only*
-  (static placeholders) and not linked to live system data.
+- A collapsible legacy **plant performance board** overlay remains in the current
+  scene. Its OEE, inventory, quality, and per-HPT figures are static demo
+  placeholders and are not realtime machine measurements.
 - Camera navigation (pan / orbit / zoom) and explicit **Save Layout** to the
   backend.
 

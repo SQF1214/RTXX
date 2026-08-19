@@ -37,6 +37,40 @@ def build_widget_data(
     else:
         range_end = range_end.astimezone(timezone.utc)
 
+    if widget.display_mode == "last_value":
+        latest = db.execute(
+            select(KpiDataPoint)
+            .where(KpiDataPoint.kpi_definition_id == widget.kpi_definition_id)
+            .order_by(KpiDataPoint.timestamp.desc())
+            .limit(1)
+        ).scalar_one_or_none()
+
+        if latest is None:
+            return MachineDashboardWidgetDataOut(
+                widget_id=widget.id,
+                range_start=range_start,
+                range_end=range_end,
+                total_points=0,
+                summary=None,
+                series=[],
+            )
+
+        value = round(latest.value, 4)
+        return MachineDashboardWidgetDataOut(
+            widget_id=widget.id,
+            range_start=range_start,
+            range_end=range_end,
+            total_points=1,
+            summary=DashboardWidgetSummaryOut(
+                latest=value,
+                min=value,
+                max=value,
+                avg=value,
+                count=1,
+            ),
+            series=[],
+        )
+
     points = db.execute(
         select(KpiDataPoint)
         .where(KpiDataPoint.kpi_definition_id == widget.kpi_definition_id)

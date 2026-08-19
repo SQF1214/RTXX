@@ -9,7 +9,6 @@ import {
   Cpu,
   Eye,
   RefreshCw,
-  Trash2,
   Users2,
   Zap,
 } from "lucide-react";
@@ -33,19 +32,11 @@ import {
   applyHierarchyFilter,
 } from "@/features/close-loop/HierarchyFilter";
 
-type StatusFilter = AlarmStatus | "all";
-
-const FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: "open", label: "Open" },
-  { value: "acknowledged", label: "In Progress" },
-  { value: "closed", label: "Closed" },
-  { value: "all", label: "All" },
-];
-
 /** Human-facing status label; the "acknowledged" backend state reads as "in progress". */
 const STATUS_LABEL: Record<AlarmStatus, string> = {
   open: "open",
   acknowledged: "in progress",
+  to_be_closed: "to be closed",
   closed: "closed",
 };
 
@@ -59,7 +50,7 @@ const RESOLUTION_LABEL: Record<AlarmResolutionType, string> = {
 export function CloseLoopPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<StatusFilter>("open");
+  const [showClosed, setShowClosed] = useState(false);
   const [hierarchy, setHierarchy] = useState<HierarchySelection>(DEFAULT_HIERARCHY);
   const [whyWhyAlarmId, setWhyWhyAlarmId] = useState<number | null>(null);
 
@@ -68,15 +59,32 @@ export function CloseLoopPage() {
     queryFn: () => listAlarms(undefined),
     refetchInterval: 10_000,
   });
-
   const scoped = applyHierarchyFilter(allAlarms, hierarchy);
-  const statusCounts: Record<StatusFilter, number> = {
+  const statusCounts = {
+    critical: scoped.filter(
+      (alarm) =>
+        alarm.severity === "critical" &&
+        (alarm.status === "open" || alarm.status === "acknowledged"),
+    ).length,
+    warning: scoped.filter(
+      (alarm) =>
+        alarm.severity === "warning" &&
+        (alarm.status === "open" || alarm.status === "acknowledged"),
+    ).length,
     open: scoped.filter((a) => a.status === "open").length,
     acknowledged: scoped.filter((a) => a.status === "acknowledged").length,
+    to_be_closed: scoped.filter((a) => a.status === "to_be_closed").length,
     closed: scoped.filter((a) => a.status === "closed").length,
-    all: scoped.length,
   };
-  const alarms = filter === "all" ? scoped : scoped.filter((a) => a.status === filter);
+  const alarms = scoped.filter((alarm) =>
+    showClosed
+      ? alarm.status === "closed"
+      : ["open", "acknowledged", "to_be_closed"].includes(alarm.status),
+  );
+  const displayRows = [...alarms].sort(
+    (left, right) =>
+      new Date(right.triggered_at).getTime() - new Date(left.triggered_at).getTime(),
+  );
 
   const closeMut = useMutation({
     mutationFn: (id: number) => quickCloseAlarm(id),
@@ -106,52 +114,100 @@ export function CloseLoopPage() {
               Alarm Monitoring
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Live alarm events raised when KPI values breach their configured thresholds.
+              KPI and Equipment Sensor alarms requiring operational attention.
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void refetch();
+            }}
+            disabled={isFetching}
+          >
             <RefreshCw className={cn("mr-1 h-4 w-4", isFetching && "animate-spin")} />
             Refresh
           </Button>
         </div>
 
-        <div className="mt-4 flex items-center gap-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              onClick={() => setFilter(f.value)}
-              className={cn(
-                "inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors",
-                filter === f.value
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-              )}
-            >
-              {f.label}
-              <span
-                className={cn(
-                  "inline-flex min-w-[1.5rem] justify-center rounded-full px-1.5 py-0.5 text-xs font-bold",
-                  filter === f.value ? "bg-white/25 text-primary-foreground" : "bg-slate-100 text-slate-600",
-                )}
-              >
-                {statusCounts[f.value]}
-              </span>
-            </button>
-          ))}
+        <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-6">
+          <AlarmSummaryCard
+            label="Red"
+            value={statusCounts.critical}
+            className="border-red-200 bg-red-50 text-red-700"
+          />
+          <AlarmSummaryCard
+            label="Yellow"
+            value={statusCounts.warning}
+            className="border-amber-200 bg-amber-50 text-amber-700"
+          />
+          <AlarmSummaryCard
+            label="Open"
+            value={statusCounts.open}
+            className="border-red-200 bg-red-50 text-red-700"
+          />
+          <AlarmSummaryCard
+            label="In Progress"
+            value={statusCounts.acknowledged}
+            className="border-orange-200 bg-orange-50 text-orange-700"
+          />
+          <AlarmSummaryCard
+            label="To Be Closed"
+            value={statusCounts.to_be_closed}
+            className="border-blue-200 bg-blue-50 text-blue-700"
+          />
+          <button
+            type="button"
+            onClick={() => setShowClosed((current) => !current)}
+            aria-pressed={showClosed}
+            title={
+              showClosed
+                ? "Return to Open, In Progress, and To Be Closed alarms"
+                : "View Closed alarms"
+            }
+            className={cn(
+              "rounded-lg border px-3 py-2 text-center transition hover:border-slate-400",
+              showClosed
+                ? "border-slate-600 bg-slate-700 text-white shadow-sm"
+                : "border-slate-200 bg-slate-50 text-slate-700",
+            )}
+          >
+            <div className="text-lg font-bold leading-none">
+              {statusCounts.closed}
+            </div>
+            <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide">
+              Closed
+            </div>
+          </button>
         </div>
 
         <div className="mt-3">
-          <HierarchyFilter rows={allAlarms} value={hierarchy} onChange={setHierarchy} />
+          <HierarchyFilter
+            rows={allAlarms}
+            value={hierarchy}
+            onChange={setHierarchy}
+            leafLabel="Alarm"
+            allLeafLabel="All Alarms"
+          />
         </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-6">
+        <div className="mb-3">
+          <h2 className="text-sm font-semibold text-slate-700">
+            {showClosed ? "Closed Alarm History" : "Active Alarm Queue"}
+          </h2>
+          {!showClosed ? (
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Open, In Progress, and To Be Closed alarms
+            </p>
+          ) : null}
+        </div>
         {isLoading ? (
           <div className="text-sm text-muted-foreground">Loading...</div>
-        ) : alarms.length === 0 ? (
+        ) : displayRows.length === 0 ? (
           <div className="rounded-md border border-dashed bg-white p-10 text-center text-sm text-muted-foreground">
-            No alarm events. Configure thresholds in the Simulator and run live KPIs to generate alarms.
+            No alarm events.
           </div>
         ) : (
           <div className="overflow-visible rounded-md border bg-white">
@@ -159,31 +215,31 @@ export function CloseLoopPage() {
               <thead className="bg-slate-50 text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2 text-left">HPT / Machine</th>
-                  <th className="px-4 py-2 text-left">KPI</th>
+                  <th className="px-4 py-2 text-left">Category</th>
+                  <th className="px-4 py-2 text-left">KPI / Production Run</th>
                   <th className="px-4 py-2 text-left">Date</th>
-                  <th className="px-4 py-2 text-left">Severity</th>
                   <th className="px-4 py-2 text-left">Type</th>
-                  <th className="px-4 py-2 text-right">Value</th>
-                  <th className="px-4 py-2 text-right">Threshold</th>
                   <th className="px-4 py-2 text-left">Status</th>
-                  <th className="px-4 py-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {alarms.map((alarm) => (
-                  <AlarmRow
-                    key={alarm.id}
-                    alarm={alarm}
-                    onQuickClose={() => closeMut.mutate(alarm.id)}
-                    onInvestigate={() => navigate(`/close-loop/alarms/${alarm.id}/investigation`)}
-                    onWhyWhy={() => setWhyWhyAlarmId(alarm.id)}
-                    onOpenReport={() => openReport(alarm.whywhy_report_id)}
-                    onUnlink={() => unlinkMut.mutate(alarm.id)}
-                    onDelete={() => deleteMut.mutate(alarm.id)}
-                    unlinking={unlinkMut.isPending && unlinkMut.variables === alarm.id}
-                    deleting={deleteMut.isPending && deleteMut.variables === alarm.id}
-                    closing={closeMut.isPending && closeMut.variables === alarm.id}
-                  />
+                {displayRows.map((alarm) => (
+                    <AlarmRow
+                      key={`kpi-${alarm.id}`}
+                      alarm={alarm}
+                      onOpen={() => navigate(`/close-loop/alarms/${alarm.id}`)}
+                      onQuickClose={() => closeMut.mutate(alarm.id)}
+                      onInvestigate={() =>
+                        navigate(`/close-loop/alarms/${alarm.id}/investigation`)
+                      }
+                      onWhyWhy={() => setWhyWhyAlarmId(alarm.id)}
+                      onOpenReport={() => openReport(alarm.whywhy_report_id)}
+                      onUnlink={() => unlinkMut.mutate(alarm.id)}
+                      onDelete={() => deleteMut.mutate(alarm.id)}
+                      unlinking={unlinkMut.isPending && unlinkMut.variables === alarm.id}
+                      deleting={deleteMut.isPending && deleteMut.variables === alarm.id}
+                      closing={closeMut.isPending && closeMut.variables === alarm.id}
+                    />
                 ))}
               </tbody>
             </table>
@@ -208,8 +264,28 @@ export function CloseLoopPage() {
   );
 }
 
+function AlarmSummaryCard({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: number;
+  className: string;
+}) {
+  return (
+    <div className={cn("rounded-lg border px-3 py-2 text-center", className)}>
+      <div className="text-lg font-bold leading-none">{value}</div>
+      <div className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wide">
+        {label}
+      </div>
+    </div>
+  );
+}
+
 function AlarmRow({
   alarm,
+  onOpen,
   onQuickClose,
   onInvestigate,
   onWhyWhy,
@@ -221,6 +297,7 @@ function AlarmRow({
   closing,
 }: {
   alarm: AlarmEvent;
+  onOpen: () => void;
   onQuickClose: () => void;
   onInvestigate: () => void;
   onWhyWhy: () => void;
@@ -232,28 +309,62 @@ function AlarmRow({
   closing: boolean;
 }) {
   const linked = alarm.whywhy_report_id != null && alarm.status !== "closed";
+  void [
+    linked,
+    onQuickClose,
+    onInvestigate,
+    onWhyWhy,
+    onOpenReport,
+    onUnlink,
+    onDelete,
+    unlinking,
+    deleting,
+    closing,
+    LinkedWhyWhy,
+    RequiredActionButton,
+    ResolveMenu,
+    ClosedResolution,
+    withUnit,
+  ];
   return (
-    <tr className="border-t hover:bg-slate-50">
+    <tr
+      className="cursor-pointer border-t hover:bg-slate-50"
+      onClick={onOpen}
+      title="Open alarm details"
+    >
       <td className="px-4 py-2">
         <AlarmLocation alarm={alarm} />
       </td>
       <td className="px-4 py-2">
-        <div className="font-medium">{alarm.kpi_name}</div>
-        <div className="text-xs text-muted-foreground">{alarm.unit}</div>
-      </td>      <td className="px-4 py-2 text-xs font-bold text-slate-700">{alarm.kpi_date ?? formatTime(alarm.triggered_at)}</td>      <td className="px-4 py-2">
-        <span
-          className={cn(
-            "rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase",
-            alarm.severity === "critical" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"
-          )}
-        >
-          {alarm.severity === "critical" ? "Red" : "Yellow"}
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                  {alarm.source_type === "equipment_sensor" ? "Sensor Alarm" : "KPI Threshold"}
         </span>
       </td>
       <td className="px-4 py-2">
-        {alarm.trigger_kind === "escalation" ? (
+        <div className="font-medium">{alarm.kpi_name}</div>
+        <div className="text-xs text-muted-foreground">{alarm.unit}</div>
+        {alarm.source_type === "equipment_sensor" ? (
+          <div className="mt-1 text-[11px] text-muted-foreground">
+            {[alarm.function_location_name, alarm.equipment_name].filter(Boolean).join(" / ")}
+            {alarm.primary_sensor_name
+              ? ` · ${alarm.primary_sensor_name}${alarm.secondary_sensor_name ? ` vs ${alarm.secondary_sensor_name}` : ""}`
+              : ""}
+          </div>
+        ) : null}
+      </td>
+      <td className="px-4 py-2 text-xs font-bold text-slate-700">
+        {alarm.kpi_date ?? formatTime(alarm.triggered_at)}
+      </td>
+      <td className="px-4 py-2">
+        {alarm.trigger_kind !== "single" ? (
           <span className="inline-flex items-center gap-1 text-xs font-medium text-purple-700">
-            Escalation
+            {alarm.trigger_kind === "consecutive_points"
+              ? "Consecutive points"
+              : alarm.trigger_kind === "continuous_duration"
+                ? "Continuous duration"
+                : alarm.trigger_kind === "exceedances_in_window"
+                  ? "Window exceedances"
+                  : "Escalation"}
             {alarm.escalation_count != null ? (
               <span className="text-[11px] text-muted-foreground">
                 ({alarm.escalation_count}
@@ -262,30 +373,10 @@ function AlarmRow({
             ) : null}
           </span>
         ) : (
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 text-xs font-medium",
-              alarm.severity === "critical" ? "text-red-600" : "text-amber-600",
-            )}
-          >
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">
             Single value
-            <span className="text-[11px] text-muted-foreground">
-              ({alarm.severity === "critical" ? "Red" : "Yellow"})
-            </span>
           </span>
         )}
-      </td>
-      <td className="px-4 py-2 text-right font-semibold tabular-nums">{withUnit(alarm.value, alarm.unit)}</td>
-      <td className="px-4 py-2 text-right text-xs tabular-nums">
-        {alarm.red_value != null ? (
-          <div className="text-red-600">R {alarm.red_value.toFixed(1)}</div>
-        ) : null}
-        {alarm.yellow_value != null ? (
-          <div className="text-amber-600">Y {alarm.yellow_value.toFixed(1)}</div>
-        ) : null}
-        {alarm.red_value == null && alarm.yellow_value == null ? (
-          <span className="text-muted-foreground">{alarm.threshold_value.toFixed(1)}</span>
-        ) : null}
       </td>
       <td className="px-4 py-2">
         <span
@@ -295,61 +386,34 @@ function AlarmRow({
               ? "bg-red-100 text-red-700"
               : alarm.status === "closed"
                 ? "bg-emerald-100 text-emerald-700"
-                : "bg-slate-100 text-slate-500"
+                : alarm.status === "to_be_closed"
+                  ? "bg-blue-100 text-blue-700"
+                  : "bg-amber-100 text-amber-700"
           )}
         >
           {STATUS_LABEL[alarm.status]}
         </span>
-        {alarm.recovered_at && alarm.status !== "closed" ? (
-          <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-amber-700">
-            Recovered
-          </span>
-        ) : null}
-        {alarm.breach_count > 1 ? (
-          <span className="ml-1 text-[11px] text-muted-foreground">×{alarm.breach_count}</span>
-        ) : null}
-      </td>
-      <td className="px-4 py-2">
-        <div className="flex items-center justify-end gap-1">
-          {alarm.status === "closed" ? (
-            <ClosedResolution alarm={alarm} onInvestigate={onInvestigate} onOpenReport={onOpenReport} />
-          ) : linked ? (
-            <LinkedWhyWhy
-              alarm={alarm}
-              onOpenReport={onOpenReport}
-              onUnlink={onUnlink}
-              unlinking={unlinking}
-            />
-          ) : alarm.required_action ? (
-            <RequiredActionButton
-              action={alarm.required_action}
-              onQuickClose={onQuickClose}
-              onInvestigate={onInvestigate}
-              onWhyWhy={onWhyWhy}
-              closing={closing}
-            />
-          ) : (
-            <ResolveMenu
-              onQuickClose={onQuickClose}
-              onInvestigate={onInvestigate}
-              onWhyWhy={onWhyWhy}
-              closing={closing}
-            />
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
-            title="Delete alarm"
-            disabled={deleting}
-            onClick={onDelete}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+        <div className="mt-1 text-[11px] text-muted-foreground">
+          Duration: {formatAlarmDuration(alarm.triggered_at, alarm.recovered_at)}
         </div>
       </td>
     </tr>
   );
+}
+
+function formatAlarmDuration(startIso: string, endIso: string | null) {
+  const seconds = Math.max(
+    0,
+    Math.floor(
+      ((endIso ? new Date(endIso) : new Date()).getTime() -
+        new Date(startIso).getTime()) /
+        1000,
+    ),
+  );
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainder = seconds % 60;
+  return `${hours ? `${hours}h ` : ""}${minutes ? `${minutes}m ` : ""}${remainder}s`;
 }
 
 function LinkedWhyWhy({

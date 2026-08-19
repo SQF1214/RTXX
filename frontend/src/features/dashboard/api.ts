@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api";
 
-export type DisplayMode = "today_summary" | "trend_chart";
+export type DisplayMode = "today_summary" | "last_value" | "trend_chart" | "period_bars";
 export type ChartType = "line" | "bar";
 export type YAxisMode = "auto" | "zero" | "tight";
 
@@ -34,6 +34,86 @@ export interface DashboardWidget {
   kpi: DashboardWidgetKpi;
 }
 
+export interface FunctionLocationSensorStatus {
+  id: number;
+  sensor_id: string;
+  name: string;
+  unit: string | null;
+  latest_value: number | null;
+  latest_timestamp: string | null;
+  alarm_count: number;
+  alarm_severity: "warning" | "critical" | null;
+  alarm_workflow_status: "open" | "acknowledged" | "to_be_closed" | null;
+  alarms: Array<{
+    id: number;
+    rule_name: string;
+    severity: "warning" | "critical";
+    workflow_status: "open" | "acknowledged" | "to_be_closed";
+    kind: "low" | "high";
+    value: number;
+    threshold_value: number;
+    triggered_at: string;
+  }>;
+}
+
+export interface FunctionLocationEquipmentStatus {
+  id: number;
+  name: string;
+  sensor_count: number;
+  alarm_count: number;
+  critical_count: number;
+  warning_count: number;
+  open_count: number;
+  in_progress_count: number;
+  to_be_closed_count: number;
+  alarming_sensor_names: string[];
+  sensors: FunctionLocationSensorStatus[];
+}
+
+export interface FunctionLocationStatus {
+  id: number;
+  name: string;
+  display_order: number;
+  equipments: FunctionLocationEquipmentStatus[];
+}
+
+export interface MachineFunctionLocationDashboard {
+  machine_id: number;
+  machine_code: string;
+  function_locations: FunctionLocationStatus[];
+}
+
+export interface MachineAlarmSummary {
+  machine_id: number;
+  critical_count: number;
+  warning_count: number;
+  open_count: number;
+  in_progress_count: number;
+  to_be_closed_count: number;
+  function_locations: Array<{
+    function_location_id: number;
+    critical_count: number;
+    warning_count: number;
+    open_count: number;
+    in_progress_count: number;
+    to_be_closed_count: number;
+    red_equipment_count: number;
+    yellow_equipment_count: number;
+  }>;
+}
+
+export function getMachineAlarmSummaries(): Promise<MachineAlarmSummary[]> {
+  return apiFetch<MachineAlarmSummary[]>("/dashboard/machines/alarm-summaries");
+}
+
+export function getMachineFunctionLocationDashboard(
+  machineId: number,
+): Promise<MachineFunctionLocationDashboard> {
+  return apiFetch<MachineFunctionLocationDashboard>(
+    `/dashboard/machines/${machineId}/function-locations`,
+  );
+}
+
 export interface WidgetDataSummary {
   latest: number;
   min: number;
@@ -54,6 +134,18 @@ export interface WidgetData {
   total_points: number;
   summary: WidgetDataSummary | null;
   series: WidgetDataSeriesPoint[];
+}
+
+export interface WidgetPeriodBars {
+  widget_id: number;
+  kpi_definition_id: number;
+  kpi_name: string;
+  year: number;
+  unit: string;
+  ytd_avg: number | null;
+  months: Oee2BarPoint[];
+  weeks: Oee2BarPoint[];
+  last5: Oee2BarPoint[];
 }
 
 export interface WidgetCreate {
@@ -111,127 +203,12 @@ export function getWidgetData(widgetId: number, since: string, until: string, ma
   return apiFetch<WidgetData>(`/dashboard/widgets/${widgetId}/data?${params.toString()}`);
 }
 
-// ---- MIXING HPT OEE2 machine cards (real OEE2 Database data) ----
-
-export interface Oee2TrendPoint {
-  date: string;
-  value: number;
-}
-
-export interface Oee2Metric {
-  value: number | null;
-  unit: string;
-  status: "ok" | "warn" | "crit" | "none";
-  warn_limit: number | null;
-  crit_limit: number | null;
-  higher_better: boolean | null;
-  trend_delta: number | null;
-  trend_dir: "up" | "down" | "flat";
-  improving: boolean | null;
-  trend_from: number | null;
-  trend: Oee2TrendPoint[];
-}
-
-export interface Oee2MachineCardData {
-  machine_id: number;
-  machine_code: string;
-  name: string | null;
-  latest_date: string | null;
-  open_alarms: number;
-  ar: Oee2Metric | null;
-  pr: Oee2Metric | null;
-  qr: Oee2Metric | null;
-  oee2: Oee2Metric | null;
-  output: Oee2Metric | null;
-  bd: Oee2Metric | null;
-  minor_stop: Oee2Metric | null;
-  oee2_status: "ok" | "warn" | "crit" | "none";
-}
-
-export interface Oee2HptCards {
-  hpt_id: number;
-  days: number;
-  machines: Oee2MachineCardData[];
-}
-
-export function getHptOee2MachineCards(hptId: number, days = 7): Promise<Oee2HptCards> {
-  return apiFetch<Oee2HptCards>(`/dashboard/hpt/${hptId}/oee2-machines?days=${days}`);
-}
-
-export interface Oee2NamedMetric {
-  name: string;
-  metric: Oee2Metric;
-}
-
-export interface Oee2HptSummary {
-  hpt_id: number;
-  days: number;
-  latest_date: string | null;
-  open_alarms: number;
-  machine_open_alarms: number;
-  oee2: Oee2Metric | null;
-  ar: Oee2Metric | null;
-  pr: Oee2Metric | null;
-  qr: Oee2Metric | null;
-  oee2_status: "ok" | "warn" | "crit" | "none";
-  others: Oee2NamedMetric[];
-}
-
-export function getHptOee2Summary(hptId: number, days = 7): Promise<Oee2HptSummary> {
-  return apiFetch<Oee2HptSummary>(`/dashboard/hpt/${hptId}/oee2-summary?days=${days}`);
-}
-
-export interface KpiHighlight {
-  key: string;
-  name: string;
-  unit: string;
-  today: number | null;
-  today_status: "ok" | "warn" | "crit" | "none";
-  avg_7d: number | null;
-  trend_7d: "improving" | "worsening" | "flat";
-  trend_7d_slope: number | null;
-  trend_30d: "improving" | "worsening" | "flat";
-  trend_30d_slope: number | null;
-  higher_better: boolean;
-}
-
-export interface HptKpiHighlights {
-  hpt_id: number;
-  days_avg: number;
-  days_trend_short: number;
-  days_trend_long: number;
-  flat_eps: number;
-  latest_date: string | null;
-  open_alarms: number;
-  highlights: KpiHighlight[];
-}
-
-export function getHptKpiHighlights(hptId: number): Promise<HptKpiHighlights> {
-  return apiFetch<HptKpiHighlights>(`/dashboard/hpt/${hptId}/kpi-highlights`);
+export function getWidgetPeriodBars(widgetId: number): Promise<WidgetPeriodBars> {
+  return apiFetch<WidgetPeriodBars>(`/dashboard/widgets/${widgetId}/period-bars`);
 }
 
 export interface Oee2BarPoint {
   label: string;
   value: number | null;
   status?: string | null;
-}
-
-export interface Oee2ProductionV2Series {
-  kind: string;
-  label: string;
-  unit: string;
-  ytd_avg: number | null;
-  months: Oee2BarPoint[];
-  weeks: Oee2BarPoint[];
-  last5: Oee2BarPoint[];
-}
-
-export interface Oee2ProductionV2 {
-  hpt_id: number;
-  year: number;
-  metrics: Oee2ProductionV2Series[];
-}
-
-export function getHptOee2ProductionV2(hptId: number): Promise<Oee2ProductionV2> {
-  return apiFetch<Oee2ProductionV2>(`/dashboard/hpt/${hptId}/oee2-production-v2`);
 }

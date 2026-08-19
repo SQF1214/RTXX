@@ -136,8 +136,6 @@ export const PERMISSION_MODULES: { key: string; label: string }[] = [
   { key: "dashboard", label: "Dashboard" },
   { key: "plant-twin", label: "Plant Machine Status Overview" },
   { key: "master-data", label: "Master Data" },
-  { key: "kpi-record", label: "KPI Record" },
-  { key: "simulator", label: "Data Connection" },
   { key: "close-loop", label: "Close Loop" },
   { key: "user-roles", label: "User & Roles" },
 ];

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.goodyear.xiot.system.srv.mapper.system.XiotSystemMenuMapper">
+        <select id="getPermsByUserId" parameterType="java.lang.Long" resultType="java.lang.String">
+            select m.perms from xiot_admin_menu m
+            inner  join  xiot_system_role_menu rm on m.menu_id=rm.menu_id
+            inner join xiot_system_user_role ur on rm.role_id=ur.role_id
+            where ur.user_id=#{userId} and (m.perms!='' or m.perms!=NULL)
+        </select>
+
+    <select id="getButtonPermsByRoleId" resultType="java.lang.String">
+        select perms
+        from xiot_system_menu menu
+                 left join xiot_system_role_menu role_menu on menu.menu_id=role_menu.menu_id
+        where type=2 and role_menu.role_id in
+              <foreach collection="roleIds" open="(" close=")" item="item" separator=",">
+                #{item}
+              </foreach>
+    </select>
+
+        <select id="getMenusByRoleId" resultType="com.goodyear.xiot.system.api.model.vo.XiotSystemMenuVo">
+          select menu.*
+          from xiot_system_menu menu
+                 left join xiot_system_role_menu role_menu on menu.menu_id=role_menu.menu_id
+          where role_menu.role_id = #{roleId}
+  </select>
+</mapper>

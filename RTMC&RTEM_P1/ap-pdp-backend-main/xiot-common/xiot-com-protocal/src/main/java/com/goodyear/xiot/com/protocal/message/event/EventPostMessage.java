@@ -1,0 +1,32 @@
+package com.goodyear.xiot.com.protocal.message.event;
+
+import com.goodyear.xiot.com.protocal.message.Message;
+import com.goodyear.xiot.com.protocal.message.Message;
+import lombok.Data;
+import lombok.ToString;
+
+import java.util.Map;
+
+/**
+ * 〈功能概述〉<br>
+ *
+ * @className: EventPostMessage
+ * @package: com.goodyear.xiot.com.protocal.message.event
+ * @author: fred
+ * @date: 2021/11/9 8:46
+ */
+@Data
+@ToString
+public class EventPostMessage extends Message {
+
+    private String eventId;
+
+    private String eventType;
+
+    private Map<String, Object> content;
+
+    @Override
+    public Type getType() {
+        return Type.MODEL_EVENT_POST;
+    }
+}

@@ -1,0 +1,8 @@
+server:
+  port: 7005
+
+spring:
+  application:
+    name: xiot-system-srv
+  main:
+    allow-bean-definition-overriding: true #当遇到同样名字的时候，是否允许覆盖注册
